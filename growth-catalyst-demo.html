@@ -540,7 +540,7 @@ table.prog tr.declined td { opacity: 0.5; }
   <section class="cobrand" aria-label="Who runs Growth Catalyst">
     <div class="cb-cell"><span class="cb-k">Funded by</span><img src="gni-logo.png" alt="Google News Initiative" class="cb-gni"></div>
     <div class="cb-cell"><span class="cb-k">Run by</span><img src="project-c_lockup_color.png" alt="Project C" class="cb-pc"></div>
-    <div class="cb-cell cb-note">Part of the GNI x Emerging News Voices program for independent news creators in North America.</div>
+    <div class="cb-cell cb-note">Part of the GNI x Emerging News Voices program for independent news creators in North America. <span class="st part" style="margin-left:0.4rem">GNI logo: placeholder until Google approves</span></div>
   </section>
 
   <section class="whoband">
@@ -1103,7 +1103,7 @@ var GAPPERS = {}; APPS.forEach(function (a, i) { if (i % 9 === 4) GAPPERS[a.id] 
 var ALUM_BONUS = 1;
 
 /* ---------------- state ---------------- */
-var KEY = 'gc-demo-v5';
+var KEY = 'gc-demo-v6';
 function freshState() {
   var s = {
     view: 'landing', mode: 'C', phase: 'announced', allowlistCount: 64, alumOverride: [],
@@ -1182,8 +1182,9 @@ function recPlan() {
     return true;
   }
   function countBy(k) { var c = {}; top.forEach(function (a) { c[a[k]] = (c[a[k]] || 0) + 1; }); return c; }
-  /* every region gets at least one creator */
+  /* floors from the plan: one creator per U.S. region and Canada; Mexico only on strength */
   REGIONS.forEach(function (rg) {
+    if (rg.c === 'Mexico') return;
     if (top.some(function (a) { return a.region === rg.r; })) return;
     var inn = rest.find(function (a) { return a.region === rg.r; }); if (!inn) return;
     var c = countBy('region'), big = Object.keys(c).sort(function (x, y) { return c[y] - c[x]; })[0];
@@ -1273,7 +1274,7 @@ RENDER.landing = function () {
   $('whoMode').textContent = MODES[m].short;
   if (m === 'A') body = '<p><b>Any independent news creator based in the United States, Canada or Mexico.</b> You publish news or information regularly on your own, on any platform, and you have a project that grows your audience, your revenue or your use of AI tools.</p>';
   if (m === 'B') body = '<p><b>This round is open to creators who took part in a Google-supported lab:</b> the Journalism Creators Startup Lab, an Emerging Voices lab or the mature creator lab. Apply with the email address you used for the lab and we\'ll match it against the participant list. If we don\'t recognize you, write to info@projectc.com and we\'ll sort it out by hand.</p>';
-  if (m === 'C') body = '<p><b>Open to every independent news creator in North America, with lab alumni getting priority in scoring.</b> If you took part in the Journalism Creators Startup Lab, an Emerging Voices lab or the mature creator lab, apply with the email you used for the lab and we\'ll match it. Everyone applies in the same window, January 4 to 25.</p>';
+  if (m === 'C') body = '<p><b>Open to every independent news creator in North America.</b> Lab alumni receive a small scoring priority. If you took part in the Journalism Creators Startup Lab, an Emerging Voices lab or the mature creator lab, apply with the email you used for the lab and we\'ll match it. Everyone applies in the same window, January 4 to 25.</p>';
   $('whoBody').innerHTML = body;
   $('landWin').innerHTML = open
     ? '<span class="gw-tag">Applications open &middot; close Jan 25</span><h2>Start with a few questions</h2><p>Two minutes to check whether you qualify, then about twenty to apply. You can save a draft and come back. The form closes at 11:59 p.m. Eastern on January 25.</p><div class="form"><button class="btn btn-coral" data-go="eligibility">Check if I can apply &rarr;</button><button class="linkbtn" data-go="status">Already applied? Sign in to see your status</button></div>'
@@ -1296,7 +1297,7 @@ RENDER.landing = function () {
 function questions() {
   var q = [];
   if (S.mode === 'B') q.push({ k: 'alum', t: 'Did you take part in a Google-supported lab?', s: 'The Journalism Creators Startup Lab, an Emerging Voices lab or the mature creator lab.' });
-  if (S.mode === 'C') q.push({ k: 'alum', t: 'Did you take part in a Google-supported lab?', s: 'Either answer is fine. Lab alumni get priority in scoring.' });
+  if (S.mode === 'C') q.push({ k: 'alum', t: 'Did you take part in a Google-supported lab?', s: 'Either answer is fine. Lab alumni receive a small scoring priority.' });
   q.push({ k: 'na', t: 'Are you based in the United States, Canada or Mexico?' });
   q.push({ k: 'indie', t: 'Do you publish news or information regularly as an independent creator?', s: 'On your own or with a small team, not as staff of a newsroom.' });
   q.push({ k: 'notEditorial', t: 'Is your project about growing your audience, your revenue or your use of AI tools?', s: 'The funding can\'t pay for reporting or editorial projects.' });
@@ -1777,7 +1778,7 @@ ADMIN.settings = function (root) {
     }).join('') + '</div>' +
     '<div class="setgrid"><div' + (S.mode === 'A' ? ' style="opacity:.45"' : '') + '><h4>Lab alumni list</h4><p class="small" style="margin-bottom:0.7rem">Used by options B and C. One email per row. Emails never leave Project C.</p><div class="rowflex"><input type="file" id="allowFile" accept=".csv,text/csv"><span class="st yes" id="allowCount">' + S.allowlistCount + ' emails loaded</span></div>' +
     '<h4 style="margin-top:1rem">Match someone by hand</h4><p class="small" style="margin-bottom:0.6rem">For alumni who applied from a different address and wrote to info@projectc.com.</p><div class="rowflex"><select id="ovrPick" style="font:inherit;border:2px solid var(--ink);padding:0.4rem">' + APPS.filter(function (a) { return !a.alum && S.alumOverride.indexOf(a.id) < 0; }).slice(0, 12).map(function (a) { return '<option value="' + a.id + '">' + esc(a.name + ' · ' + a.id) + '</option>'; }).join('') + '</select><button class="mini go" id="ovrBtn">Mark as lab alum</button></div>' + (S.alumOverride.length ? '<p class="small">Matched by hand: ' + S.alumOverride.map(function (id) { return esc(APP[id].name); }).join(', ') + '</p>' : '') + '</div>' +
-    '<div' + (S.mode !== 'C' ? ' style="opacity:.45"' : '') + '><h4>Alumni priority (option C)</h4><p class="small" style="margin-bottom:0.7rem">Reviewers score every application as written. Priority is added afterward, so it\'s visible and the same for everyone.</p><div class="rowflex"><span class="small">Points added to a lab alum\'s average (out of 25)</span><select id="bonusSel" style="font:inherit;border:2px solid var(--ink);padding:0.3rem">' + [0.5, 1, 2].map(function (v) { return '<option' + (v === ALUM_BONUS ? ' selected' : '') + '>' + v + '</option>'; }).join('') + '</select></div><p class="small" style="color:var(--coral-deep);font-weight:700">Proposed rule for the demo. The plan doesn\'t set the size of the priority yet.</p></div></div>' +
+    '<div' + (S.mode !== 'C' ? ' style="opacity:.45"' : '') + '><h4>Alumni priority (option C)</h4><p class="small" style="margin-bottom:0.7rem">Reviewers score every application as written. Priority is added afterward, so it\'s visible and the same for everyone.</p><div class="rowflex"><span class="st yes">+1 point out of 25</span><span class="small">added to a matched lab alum\'s average after scoring</span></div><h4 style="margin-top:1rem">Mix floors for the recommended 30</h4><ul class="rlist" style="border-top:none"><li><b>At least 6 projects of each type</b><span>Audience, revenue and AI tools.</span></li><li><b>At least 1 creator from each region</b><span>U.S. Northeast, South, Midwest and West, plus Canada. Mexico only if strong applications come in.</span></li><li><b>No floors for platforms or communities</b><span>Project C still weighs them when breaking ties.</span></li></ul></div></div>' +
     '<div class="box" style="border-top:none"><h4>Data</h4><ul class="rlist" style="border-top:none"><li><b>Google\'s access to the hub ends July 31, 2027</b></li><li><b>Applicants not selected</b><span>Data deleted 12 months after the program ends.</span></li><li><b>Funded creators</b><span>Kept through the three- and six-month follow-up surveys, then deleted 12 months after the last one.</span></li><li><b>Anyone, any time</b><span>Deleted on request.</span></li></ul></div>';
   root.querySelectorAll('input[name=mode]').forEach(function (r) { r.onchange = function () { setMode(r.value); }; });
   $('allowFile').onchange = function () {
@@ -1786,7 +1787,6 @@ ADMIN.settings = function (root) {
     rd.readAsText(f);
   };
   var ob = $('ovrBtn'); if (ob) ob.onclick = function () { var id = $('ovrPick').value; S.alumOverride.push(id); log('Liz Kelly Nelson', 'Matched ' + id + ' as a lab alum by hand'); save(); RENDER.admin(); };
-  $('bonusSel').onchange = function () { ALUM_BONUS = +this.value; S.bonus = ALUM_BONUS; log('Liz Kelly Nelson', 'Set alumni priority to +' + ALUM_BONUS); save(); RENDER.admin(); };
 };
 ADMIN.screen = function (root) {
   var P = pool(), flags = P.filter(function (a) { var s = screenStatus(a); return s !== 'pass' || S.screen[a.id]; });
@@ -1902,8 +1902,7 @@ ADMIN.export = function (root) {
   $('xReset').onclick = function () { try { localStorage.removeItem(KEY); } catch (e) {} location.hash = 'landing'; location.reload(); };
 };
 
-/* restore reassignments and the alumni priority setting across reloads */
-if (S.bonus) ALUM_BONUS = S.bonus;
+/* restore reassignments across reloads */
 if (S.reassign) Object.keys(S.reassign).forEach(function (id) { if (APP[id]) APP[id].assigned = S.reassign[id]; });
 
 var start = (location.hash || '').slice(1);

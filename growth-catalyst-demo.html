@@ -189,6 +189,16 @@ table.prog tr.declined td { opacity: 0.5; }
 .toast { position: fixed; bottom: 1.4rem; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 0.8rem 1.2rem; font-size: 0.84rem; font-weight: 700; z-index: 4000; border: 2px solid var(--yellow); max-width: 90vw; }
 
 /* ================= LANDING ================= */
+.hub-label img.gni { height: 20px; width: auto; display: block; }
+.cobrand { display: grid; grid-template-columns: auto auto 1fr; border-bottom: var(--rule); background: var(--white); }
+.cb-cell { display: flex; align-items: center; gap: 1.1rem; padding: 1.3rem 2.5rem; border-right: var(--rule); }
+.cb-cell:last-child { border-right: none; }
+.cb-k { font-size: 0.66rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.cb-gni { height: 30px; width: auto; }
+.cb-pc { height: 40px; width: auto; }
+.cb-note { font-size: 0.88rem; color: var(--muted); line-height: 1.5; }
+@media (max-width: 1000px) { .cobrand { grid-template-columns: 1fr; } .cb-cell { border-right: none; border-bottom: var(--rule-thin); padding: 1rem 1.25rem; } .cb-gni { height: 24px; } }
+@media (max-width: 760px) { .hub-label img.gni { height: 14px; } .hub-label .cmyk-dots { display: none; } }
 .whoband { display: grid; grid-template-columns: 260px 1fr; border-bottom: var(--rule); }
 .whoband-label { background: var(--magenta); color: var(--white); border-right: var(--rule); padding: 1.6rem; display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; }
 .whoband-label b { font-family: var(--display); text-transform: uppercase; font-size: 2rem; line-height: 1; font-weight: 400; }
@@ -481,11 +491,17 @@ table.prog tr.declined td { opacity: 0.5; }
     <span class="demo-tag">Demo</span>
     <span class="demo-note">Made-up creators and scores. Nothing here is saved anywhere but this browser.</span>
     <div class="viewsw" id="viewsw" role="group" aria-label="Switch view"></div>
-    <label class="modepick">Who can apply
+    <label class="modepick">Date
+      <select id="phaseSel" aria-label="Demo date">
+        <option value="announced">Dec 15 · Announced</option>
+        <option value="open">Jan 4 · Applications open</option>
+      </select>
+    </label>
+    <label class="modepick" style="margin-left:0">Who can apply
       <select id="modeSel" aria-label="Who can apply">
         <option value="A">A · Open call</option>
         <option value="B">B · Lab alumni only</option>
-        <option value="C">C · Alumni first, then open</option>
+        <option value="C">C · Open, alumni priority</option>
       </select>
     </label>
   </div>
@@ -495,7 +511,7 @@ table.prog tr.declined td { opacity: 0.5; }
 <nav class="nav slim" id="mainNav">
   <div class="nav-inner">
     <a href="#" class="nav-logo" data-go="landing"><img src="project-c_lockup_color.png" alt="Project C"></a>
-    <div class="hub-label">Google News Initiative <span class="x">&times;</span> Project C <span class="cmyk-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
+    <div class="hub-label"><img class="gni" src="gni-logo.png" alt="Google News Initiative"> <span class="x">&times;</span> Project C <span class="cmyk-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
   </div>
 </nav>
 
@@ -509,24 +525,22 @@ table.prog tr.declined td { opacity: 0.5; }
     <div class="gh-copy">
       <div class="eyebrow"><svg class="target" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1"/><line x1="7" y1="0" x2="7" y2="14" stroke="currentColor" stroke-width="1"/><line x1="0" y1="7" x2="14" y2="7" stroke="currentColor" stroke-width="1"/></svg> GNI x Emerging News Voices</div>
       <h1>Growth <span class="coral">Catalyst</span></h1>
-      <p class="standfirst">Money and a coach for independent news creators in North America who have a plan for the business side of their work. Thirty creators get a grant to build it, plus a coach who checks in every month and a private Slack channel with the rest of the group.</p>
+      <p class="standfirst">Money and a coach for independent news creators in North America who have a plan for the business side of their work. Thirty creators get funding to build it, plus a coach who checks in every month and a private Slack channel with the rest of the group.</p>
       <div class="factrow" aria-label="Program at a glance">
-        <div><b>30</b><span>Grants</span></div>
+        <div><b>30</b><span>Funded creators</span></div>
         <div><b>$3K to $10K</b><span>Three sizes</span></div>
-        <div><b>Jan 8</b><span>Applications close</span></div>
+        <div><b>Jan 4 to 25</b><span>Applications open</span></div>
       </div>
     </div>
     <div class="gh-check">
-      <div class="gate-window crops">
-        <span class="gw-tag" id="landTag">Applications open Dec 15</span>
-        <h2 id="landCtaH">Start with three questions</h2>
-        <p id="landCtaP">Two minutes to check whether you qualify, then about twenty to apply. You can save a draft and come back.</p>
-        <div class="form">
-          <button class="btn btn-coral" data-go="eligibility">Check if I can apply &rarr;</button>
-          <button class="linkbtn" data-go="status">Already applied? Sign in to see your status</button>
-        </div>
-      </div>
+      <div class="gate-window crops" id="landWin"></div>
     </div>
+  </section>
+
+  <section class="cobrand" aria-label="Who runs Growth Catalyst">
+    <div class="cb-cell"><span class="cb-k">Funded by</span><img src="gni-logo.png" alt="Google News Initiative" class="cb-gni"></div>
+    <div class="cb-cell"><span class="cb-k">Run by</span><img src="project-c_lockup_color.png" alt="Project C" class="cb-pc"></div>
+    <div class="cb-cell cb-note">Part of the GNI x Emerging News Voices program for independent news creators in North America.</div>
   </section>
 
   <section class="whoband">
@@ -549,57 +563,69 @@ table.prog tr.declined td { opacity: 0.5; }
       <h2>Reporting projects</h2>
       <ul class="rlist no">
         <li><b>Editorial or reporting work</b><span>Investigations, a series, reporting trips or freelancer fees for stories. Applications built around these are screened out before scoring.</span></li>
-        <li><b>Covering a gap</b><span>Rent or last month's bills. Reviewers look for something that keeps paying off after the grant ends.</span></li>
+        <li><b>Covering a gap</b><span>Rent or last month's bills. Reviewers look for something that keeps paying off after the money is spent.</span></li>
       </ul>
     </div>
   </section>
 
-  <div class="shead"><div class="shead-inner"><div><span class="shead-k"><i class="c-yellow"></i>Three sizes</span><h2>The grants</h2><p>You pick the size that fits your project. Reviewers can recommend a different one. Every grant is paid in two parts: 75% when you start and 25% when you turn in your final report.</p></div></div></div>
+  <div class="shead" id="questions"><div class="shead-inner"><div><span class="shead-k"><i class="c-magenta"></i>Plan ahead</span><h2>The application questions</h2><p>Here is everything the form asks, so you can work on your answers before applications open on January 4. It takes about 20 minutes once you know what you want to say. Applications are in English for this round.</p></div></div></div>
+  <div class="sbody"><div class="ledger-wrap" id="qLedger">
+    <div class="lrow"><div class="ldate"><b>01</b><span>Who you are</span></div><div class="lbody"><p>Your name, city and country. Your outlet or channel and the platforms you publish on. Followers on your biggest single platform. Links to three recent pieces. Your Google creator profile link if your biggest platform has 10,000 or more followers.</p></div><div class="llinks"><span class="st hot">Profile link required at 10K+</span></div></div>
+    <div class="lrow"><div class="ldate"><b>02</b><span>Your business</span></div><div class="lbody"><p>Where your money comes from now, and roughly how much it brings in each month. We ask for a range, never an exact figure.</p></div><div class="llinks"><span class="st">Ranges only</span></div></div>
+    <div class="lrow"><div class="ldate"><b>03</b><span>The project</span></div><div class="lbody"><p>What you'll build, which goal it serves (audience, revenue or AI tools) and what will be different in three months. Make that last answer something we could count or see.</p></div><div class="llinks"><span class="st">No reporting projects</span></div></div>
+    <div class="lrow"><div class="ldate"><b>04</b><span>The budget</span></div><div class="lbody"><p>Which funding size you're applying for and how you'd spend it, line by line.</p></div><div class="llinks"><span class="st">$3K, $5K or $10K</span></div></div>
+    <div class="lrow"><div class="ldate"><b>05</b><span>After the money</span></div><div class="lbody"><p>How the project keeps paying off once the funding is spent.</p></div><div class="llinks"><span class="st">Sustainability</span></div></div>
+    <div class="lrow"><div class="ldate"><b>06</b><span>Your pitch</span></div><div class="lbody"><p>A two-minute video or a short written pitch. Your choice. Reviewers weigh them the same.</p></div><div class="llinks"><span class="st">Video or written</span></div></div>
+  </div></div>
+
+  <div class="shead"><div class="shead-inner"><div><span class="shead-k"><i class="c-yellow"></i>Three sizes</span><h2>The funding</h2><p>You pick the size that fits your project, and reviewers can recommend a different one. The split between sizes can shift, but total funding for the 30 creators is capped at $180,000. Funding is paid in two parts: 75% when you start and 25% when you turn in your final report.</p></div></div></div>
   <section class="tiers">
-    <div class="tier"><span class="idx">Growth &middot; 10 grants</span><div class="amt">$10K</div><p>For a project with real build costs: a membership launch, a product or a new show.</p></div>
-    <div class="tier"><span class="idx">Build &middot; 10 grants</span><div class="amt">$5K</div><p>For a focused push: a sponsorship kit and first sale, a new distribution channel.</p></div>
-    <div class="tier"><span class="idx">Starter &middot; 10 grants</span><div class="amt">$3K</div><p>For a first step: the tools and time to test one idea properly.</p></div>
+    <div class="tier"><span class="idx">Growth</span><div class="amt">$10K</div><p>For a project with real build costs: a membership launch, a product or a new show.</p></div>
+    <div class="tier"><span class="idx">Build</span><div class="amt">$5K</div><p>For a focused push: a sponsorship kit and first sale, a new distribution channel.</p></div>
+    <div class="tier"><span class="idx">Starter</span><div class="amt">$3K</div><p>For a first step: the tools and time to test one idea properly.</p></div>
   </section>
 
   <section class="enormous">
-    <div class="big">Apply by <span class="coral">Jan 8.</span> Start by Feb.</div>
+    <div class="big">Apply <span class="coral">Jan 4 to 25.</span> Build through April.</div>
     <ol>
-      <li><div><b>Dec 15 to Jan 8.</b> Applications open. The info session runs the first week.</div></li>
-      <li><div><b>January.</b> Project C and Google review every eligible application on the same rubric.</div></li>
-      <li><div><b>By Jan 31.</b> Google approves the final 30. You sign an agreement and send a tax form.</div></li>
-      <li><div><b>Feb 1 to Mar 31.</b> Monthly coaching calls, the Slack channel and the build.</div></li>
-      <li><div><b>By Apr 30.</b> Final report. The last 25% of your grant goes out.</div></li>
+      <li><div><b>Dec 15.</b> We announce the program and post the questions. Start planning.</div></li>
+      <li><div><b>Jan 4 to Jan 25.</b> Applications open. Info session on Jan 7. The form closes at 11:59 p.m. Eastern on Jan 25.</div></li>
+      <li><div><b>Jan 26 to Feb 5.</b> Project C and Google review every eligible application.</div></li>
+      <li><div><b>Feb 9.</b> Google approves the 30. You have five business days to accept and sign your agreement.</div></li>
+      <li><div><b>Feb 19.</b> First payment, 75% of your funding.</div></li>
+      <li><div><b>Feb 22 to Apr 9.</b> Monthly coaching calls and the Slack channel while you build.</div></li>
+      <li><div><b>Apr 15.</b> Final report due. The last 25% follows.</div></li>
     </ol>
   </section>
 
   <section class="two">
     <div>
-      <span class="shead-k"><i class="c-magenta"></i>Info session</span>
+      <span class="shead-k"><i class="c-magenta"></i>Info session &middot; Thursday, January 7</span>
       <h2 id="infoH">Ask us anything</h2>
       <div id="infoBody"></div>
     </div>
     <div class="faq">
       <span class="shead-k"><i class="c-ink"></i>Questions</span>
       <h2>FAQ</h2>
-      <details><summary>Can the grant pay for reporting?</summary><p>No. Grants fund projects that grow your audience, your revenue or your use of AI tools. Editorial and reporting projects are screened out before reviewers see them.</p></details>
-      <details><summary>What is a Google creator profile, and do I need one?</summary><p>If you have 10,000 or more followers on any platform, yes. Create and confirm your profile before you apply and paste the link into the form. The application won't submit without it.</p></details>
+      <details><summary>Can the funding pay for reporting?</summary><p>No. The money goes to projects that grow your audience, your revenue or your use of AI tools. Editorial and reporting projects are screened out before reviewers see them.</p></details>
+      <details><summary>What is a Google creator profile, and do I need one?</summary><p>You need one if your biggest single platform has 10,000 or more followers. We go by the number you report, and we spot-check the shortlist. Create and confirm your profile before you apply and paste the link into the form. The application won't submit without it.</p></details>
+      <details><summary>Can I apply more than once?</summary><p>One application per creator. If you submit twice, we use the latest version you submitted before the deadline.</p></details>
+      <details><summary>Can I apply in Spanish or French?</summary><p>Not this round. Applications are in English.</p></details>
       <details><summary>Who counts as North America?</summary><p>Creators based in the United States, Canada or Mexico.</p></details>
-      <details><summary>When does the money arrive?</summary><p>75% goes out after you sign your agreement and we receive Google's payment, expected in late January. The other 25% goes out when you submit your final report.</p></details>
+      <details><summary>When does the money arrive?</summary><p>75% goes out around February 19, after you sign your agreement and send your tax form. The other 25% goes out after you submit your final report, which is due April 15.</p></details>
       <details><summary>Do I need a tax form?</summary><p>Yes. A W-9 if you're in the U.S., a W-8BEN if you're not. You send it through our payment provider, not through this site.</p></details>
       <details><summary>Who sees my application?</summary><p>Project C and Google. Google sees your name, outlet, handles and answers. Your email address stays with Project C.</p></details>
     </div>
   </section>
 
-  <section class="cta-band">
-    <div><p>Have a plan? Bring it.</p><div class="sub">Check eligibility first. It takes two minutes.</div></div>
-    <button class="btn btn-coral" data-go="eligibility">Check if I can apply &rarr;</button>
-  </section>
+  <section class="cta-band" id="landCta"></section>
 </div>
 
 <!-- =================================================================
      2. ELIGIBILITY CHECK  (+ sign-in + consent, as in Inform the Feed)
      ================================================================= -->
 <div id="v-eligibility" class="view" hidden>
+  <div class="msg warn phasenote" hidden style="border-left:none;border-right:none;border-top:none;text-align:center;font-weight:700">Applications open January 4. On December 15 the landing page shows the questions and an interest form only. The demo lets you click through anyway.</div>
   <div class="brandband"><div class="brandband-inner"><span class="bb-name">Can I apply?</span><span class="bb-sub" id="eligSub"></span></div></div>
   <section class="elig" id="eligStep">
     <div class="elig-q">
@@ -614,7 +640,7 @@ table.prog tr.declined td { opacity: 0.5; }
     <div class="gh-copy">
       <span class="shead-k"><i class="c-cyan"></i>You qualify</span>
       <h1 style="font-size:clamp(2.4rem,5vw,4.2rem)">Now make your <span class="coral">account</span></h1>
-      <p class="standfirst">No password. We email you a six-digit code each time you sign in. The same account becomes your grantee dashboard if you're selected.</p>
+      <p class="standfirst">No password. We email you a six-digit code each time you sign in. The same account becomes your funded creator dashboard if you're selected.</p>
     </div>
     <div class="gh-check">
       <div class="gate-window crops">
@@ -651,7 +677,7 @@ table.prog tr.declined td { opacity: 0.5; }
       <p>You can ask us to delete your application at any time. Email <a href="mailto:info@projectc.com" style="color:var(--coral-deep);font-weight:700">info@projectc.com</a>.</p>
       <label class="checkrow"><input type="checkbox" id="consentBox"> I understand that my application and progress are shared with Google.</label>
       <button class="btn btn-fill" id="consentBtn" disabled>Start my application &rarr;</button>
-      <p class="small" style="margin-top:1rem">We store the time you agreed.</p>
+      <p class="small" style="margin-top:1rem">We store the time you agreed. Applications are in English for this round.</p>
     </div>
   </section>
 </div>
@@ -660,6 +686,7 @@ table.prog tr.declined td { opacity: 0.5; }
      3. APPLICATION FORM
      ================================================================= -->
 <div id="v-apply" class="view" hidden>
+  <div class="msg warn phasenote" hidden style="border-left:none;border-right:none;border-top:none;text-align:center;font-weight:700">Applications open January 4. On December 15 the landing page shows the questions and an interest form only. The demo lets you click through anyway.</div>
   <div class="brandband"><div class="brandband-inner"><span class="bb-name">Your application</span><span class="bb-sub" id="applySub">Growth Catalyst &middot; About 20 minutes</span></div></div>
   <div id="applyGate" hidden>
     <section class="consent"><div class="consent-card crops"><span class="gw-tag">Sign in first</span><h2>Check eligibility to start</h2><p>Applications start with the eligibility questions and a six-digit sign-in code.</p><div class="pair"><button class="btn btn-coral" data-go="eligibility">Check eligibility &rarr;</button><button class="btn" id="skipToForm">Demo: skip to the form</button></div></div></section>
@@ -704,7 +731,7 @@ table.prog tr.declined td { opacity: 0.5; }
       <section class="fsec" id="f-project">
         <span class="shead-k"><i class="c-yellow"></i>Section 3</span>
         <h2>The project</h2>
-        <p class="hint">What you'll build with the grant. Reporting and editorial projects aren't eligible.</p>
+        <p class="hint">What you'll build with the funding. Reporting and editorial projects aren't eligible.</p>
         <div class="fgrid">
           <div class="fld full"><span class="lbl">Which goal does it serve? <span class="req">*</span></span><div class="chips" id="a_goal"></div></div>
           <div class="fld full"><label class="lbl" for="a_title">Name it in a line <span class="req">*</span></label><input type="text" id="a_title" data-k="title"></div>
@@ -717,7 +744,7 @@ table.prog tr.declined td { opacity: 0.5; }
         <h2>The budget</h2>
         <p class="hint">Pick a size, then show how you'd spend it.</p>
         <div class="fgrid">
-          <div class="fld full"><span class="lbl">Grant size <span class="req">*</span></span><div class="chips" id="a_tier"></div></div>
+          <div class="fld full"><span class="lbl">Funding size <span class="req">*</span></span><div class="chips" id="a_tier"></div></div>
           <div class="fld full"><span class="lbl">How you'd spend it</span>
             <div class="budget-rows" id="budgetRows"></div>
             <div class="btotal"><span>Total</span><span id="bTotal">$0 of $0</span></div>
@@ -726,8 +753,8 @@ table.prog tr.declined td { opacity: 0.5; }
       </section>
       <section class="fsec" id="f-sustain">
         <span class="shead-k"><i class="c-cyan"></i>Section 5</span>
-        <h2>After the grant</h2>
-        <p class="hint">How does this keep paying off once the money is spent?</p>
+        <h2>After the money</h2>
+        <p class="hint">How does this keep paying off once the funding is spent?</p>
         <div class="fgrid"><div class="fld full"><label class="lbl" for="a_sustain">Sustainability <span class="req">*</span></label><textarea id="a_sustain" data-k="sustain"></textarea></div></div>
       </section>
       <section class="fsec" id="f-pitch">
@@ -781,7 +808,7 @@ table.prog tr.declined td { opacity: 0.5; }
     <div class="hq-plate">
       <div class="hq-slug"><span>Growth Catalyst panel</span><span class="cmyk-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
       <div class="big30" aria-hidden="true"><span class="c">30</span><span class="m">30</span><span class="y">30</span><span class="k">30</span></div>
-      <div class="hq-cap"><span>Grants to award</span><span>Winter 2027</span></div>
+      <div class="hq-cap"><span>Creators to fund</span><span>Winter 2027</span></div>
     </div>
     <div class="hq-copy">
       <span class="badge">Reviewer &middot; Personal link</span>
@@ -792,19 +819,19 @@ table.prog tr.declined td { opacity: 0.5; }
   </section>
   <section class="nx"><div class="nx-inner">
     <div class="nx-count" id="rvLeft">0<small>Left to score</small></div>
-    <div><div class="k">Next up</div><div class="nx-what" id="rvNext">Score your queue</div><div class="nx-when">Scores due Thursday, January 15. Calibration call Tuesday, January 20.</div></div>
+    <div><div class="k">Next up</div><div class="nx-what" id="rvNext">Score your queue</div><div class="nx-when">Scores due Friday, February 5. Google approves the list February 9.</div></div>
     <a class="btn btn-coral nx-go" href="#queue">Go to my queue &darr;</a>
   </div></section>
   <section class="psec"><div class="psec-inner">
     <div class="psec-label">Timeline</div>
     <div><h2>Selection timeline</h2>
       <ul class="tl">
-        <li class="done"><div class="tl-date">Jan 8</div><div class="tl-what">Applications close</div></li>
-        <li class="done"><div class="tl-date">Jan 9</div><div class="tl-what">Project C finishes the eligibility screen</div><div class="tl-det">Editorial projects and missing creator profiles are out before you see anything.</div></li>
-        <li class="now you"><div class="tl-date">Jan 9 to Jan 15</div><div class="tl-what">You score your queue</div><div class="tl-det">Two reviewers per application, spread evenly across the panel.</div></li>
-        <li><div class="tl-date">Jan 20</div><div class="tl-what">Calibration call</div><div class="tl-det">We look at the biggest gaps between paired scores together.</div></li>
-        <li><div class="tl-date">Jan 22</div><div class="tl-what">Project C sends Google the recommended 30 plus alternates</div></li>
-        <li><div class="tl-date">By Jan 31</div><div class="tl-what">Google approves the final list</div></li>
+        <li class="done"><div class="tl-date">Jan 25, 11:59 p.m. Eastern</div><div class="tl-what">Applications close</div></li>
+        <li class="done"><div class="tl-date">Jan 26</div><div class="tl-what">Project C screens for eligibility and sorts every application into yes, maybe or no</div><div class="tl-det">Only yes and maybe applications get two full scores. Editorial projects and missing creator profiles are out before you see anything.</div></li>
+        <li class="now you"><div class="tl-date">Jan 26 to Feb 5</div><div class="tl-what">You score your queue</div><div class="tl-det">Two reviewers per application, spread evenly across the panel.</div></li>
+        <li><div class="tl-date">As scores come in</div><div class="tl-what">Third reads</div><div class="tl-det">When two reviewers' averages differ by 2 or more points, a third reviewer scores the application.</div></li>
+        <li><div class="tl-date">Feb 6</div><div class="tl-what">Project C sends Google the straight ranking and a recommended 30, with a reason for every change</div></li>
+        <li><div class="tl-date">Feb 9</div><div class="tl-what">Google approves the final list</div></li>
       </ul>
     </div>
   </div></section>
@@ -813,9 +840,11 @@ table.prog tr.declined td { opacity: 0.5; }
     <div><h2>How we score</h2>
       <div class="rules">
         <div class="rule-c"><div class="k">Score the page</div><p>Judge what the creator wrote and linked, not what you've heard about them.</p></div>
-        <div class="rule-c"><div class="k">Flag conflicts</div><p>If you know them, work with them or compete with them, hit the conflict button. We'll reassign it.</p></div>
-        <div class="rule-c"><div class="k">Use the whole scale</div><p>A 3 means solid. Save 5 for the ones you'd fight for.</p></div>
+        <div class="rule-c"><div class="k">Flag conflicts</div><p>If you know them, work with them or compete with them, hit the conflict button and an admin reassigns it. The same goes for Google reviewers.</p></div>
+        <div class="rule-c"><div class="k">Blind until you submit</div><p>You won't see anyone else's scores until you submit your own. Then the panel's scores open up for your queue.</p></div>
+        <div class="rule-c"><div class="k">Big gaps get a third read</div><p>If your average and your partner's differ by 2 or more points, a third reviewer scores it. Nobody needs to argue it out.</p></div>
         <div class="rule-c"><div class="k">Notes help the group</div><p>One or two sentences on why. Google reads these when it approves the list.</p></div>
+        <div class="rule-c" id="alumRule"><div class="k">Alumni priority</div><p>Score every application as written. Under the current setting, lab alumni get their priority after scoring, so don't add it yourself.</p></div>
       </div>
     </div>
   </div></section>
@@ -842,14 +871,14 @@ table.prog tr.declined td { opacity: 0.5; }
     <div>
       <div class="eyebrow cyan">Google view &middot; Personal link for Priya Natarajan</div>
       <h1>Growth Catalyst applicants</h1>
-      <p>Every application with its scores, reviewer notes and status. You see names, outlets, handles and answers. Email addresses stay with Project C.</p>
+      <p>Every application with its scores, reviewer notes and status, the straight ranking and Project C's recommended 30. You see names, outlets, handles and answers. Email addresses stay with Project C. Your access ends July 31, 2027.</p>
     </div>
     <div class="ops-acts"><button class="btn btn-fill" id="gCsv">Download spreadsheet</button></div>
   </div>
   <div class="stats-row"><div class="inner" id="gStats"></div></div>
   <div class="subtabs"><div class="inner" role="tablist" id="gTabs">
     <button role="tab" data-t="rec" aria-selected="true">Recommended 30</button>
-    <button role="tab" data-t="all" aria-selected="false">All applicants</button>
+    <button role="tab" data-t="all" aria-selected="false">Straight ranking</button>
     <button role="tab" data-t="dash" aria-selected="false">Dashboard</button>
   </div></div>
   <div class="subpanel" id="g-rec"></div>
@@ -858,45 +887,45 @@ table.prog tr.declined td { opacity: 0.5; }
 </div>
 
 <!-- =================================================================
-     7. GRANTEE DASHBOARD (Inform the Feed pattern)
+     7. FUNDED CREATOR DASHBOARD (Inform the Feed pattern)
      ================================================================= -->
-<div id="v-grantee" class="view" hidden>
-  <div class="brandband"><div class="brandband-inner"><span class="bb-name">Growth Catalyst</span><span class="bb-sub">Your grant &middot; February to April 2027</span></div></div>
+<div id="v-funded" class="view" hidden>
+  <div class="brandband"><div class="brandband-inner"><span class="bb-name">Growth Catalyst</span><span class="bb-sub">Your funding &middot; February to April 2027</span></div></div>
   <section class="mast">
     <div class="mast-main">
-      <span class="shead-k"><i class="c-yellow"></i>Build tier &middot; The Laredo Ledger</span>
-      <h1>Your grant: <span class="coral">$5,000</span></h1>
-      <p class="mast-who">For <b>Ledger Insider, a paid membership with a members-only Sunday briefing in English and Spanish.</b> Your coach is Jordan Pike. You're one of 30 creators in this round.</p>
+      <span class="shead-k"><i class="c-yellow"></i>Build &middot; The Laredo Ledger</span>
+      <h1>Your funding: <span class="coral">$5,000</span></h1>
+      <p class="mast-who">For <b>Ledger Insider, a paid membership with a members-only Sunday briefing in English and Spanish.</b> Your coach is Eric Rynston-Lobel. You're one of 30 funded creators in this round.</p>
       <div class="mast-actions"><a class="btn btn-coral" href="#coaching">Book a coaching call</a><a class="btn" href="#" onclick="toast('Demo: opens #growth-catalyst in Slack');return false">Open the Slack channel</a></div>
     </div>
-    <div class="due-panel" id="gtDue"></div>
+    <div class="due-panel" id="fcDue"></div>
   </section>
   <section class="desk">
     <div class="desk-left">
       <span class="shead-k"><i class="c-cyan"></i>The money</span>
       <h2>Two payments</h2>
-      <div class="ledger-wrap" id="gtPay"></div>
+      <div class="ledger-wrap" id="fcPay"></div>
       <p class="small" style="margin-top:1rem">Agreements and tax forms go through our e-signature and payment tools. This page only shows that we received them. We never store tax forms or bank details here.</p>
     </div>
     <div class="desk-right">
-      <h3><span>Your checklist</span><span id="gtCount"></span></h3>
-      <div class="meter"><span id="gtMeter"></span></div>
-      <ul class="checklist" id="gtList"></ul>
+      <h3><span>Your checklist</span><span id="fcCount"></span></h3>
+      <div class="meter"><span id="fcMeter"></span></div>
+      <ul class="checklist" id="fcList"></ul>
     </div>
   </section>
-  <div class="shead" id="coaching"><div class="shead-inner"><div><span class="shead-k"><i class="c-magenta"></i>One on one</span><h2>Coaching calls</h2><p>A kickoff within two weeks of your first payment turns your application into a plan with milestones. Monthly calls after that double as check-ins.</p></div></div></div>
-  <div class="sbody" id="gtCoach"></div>
-  <div class="shead" id="finalreport"><div class="shead-inner"><div><span class="shead-k"><i class="c-coral"></i>Due April 15</span><h2>Final report</h2><p>Tell us what changed. Submitting it releases the last 25% of your grant.</p></div></div></div>
-  <div class="sbody" id="gtReport"></div>
+  <div class="shead" id="coaching"><div class="shead-inner"><div><span class="shead-k"><i class="c-magenta"></i>One on one &middot; Booked on Calendly</span><h2>Monthly coaching calls</h2><p>Your kickoff, within two weeks of your first payment, turns your application into a plan with milestones. Your coach also writes down where you're starting from, so your final report can show what changed. The monthly calls after that double as check-ins.</p></div></div></div>
+  <div class="sbody" id="fcCoach"></div>
+  <div class="shead" id="finalreport"><div class="shead-inner"><div><span class="shead-k"><i class="c-coral"></i>Due April 15</span><h2>Final report</h2><p>The same questions your coach asked at kickoff, so we can see what changed. Submitting it releases the last 25% of your funding.</p></div></div></div>
+  <div class="sbody" id="fcReport"></div>
   <section class="two">
     <div><h2>Resources</h2><ul class="rlist">
-      <li><b>Your grant agreement</b><span>Signed copy, through the e-signature tool.</span></li>
+      <li><b>Your funding agreement</b><span>Signed copy, through the e-signature tool. It includes your OK for a short case study.</span></li>
       <li><b>Kickoff worksheet</b><span>Fill it in before your first call.</span></li>
-      <li><b>Info session recording</b><span>The program walkthrough from December.</span></li>
-      <li><b>Final report questions</b><span>The same questions as the form below, so you can draft early.</span></li>
+      <li><b>Info session recording</b><span>The program walkthrough from January 7.</span></li>
+      <li><b>Final report questions</b><span>The same questions as the form above, so you can draft early.</span></li>
     </ul></div>
     <div><h2>Who to ask</h2><ul class="rlist">
-      <li><b>Jordan Pike, your coach</b><span>Anything about the plan or the build.</span></li>
+      <li><b>Eric Rynston-Lobel, your coach</b><span>Anything about the plan or the build.</span></li>
       <li><b>Project C</b><span>Payments, the agreement and this page: info@projectc.com.</span></li>
       <li><b>#growth-catalyst on Slack</b><span>The 30 of you, plus a weekly prompt from Project C every Monday.</span></li>
     </ul></div>
@@ -911,15 +940,16 @@ table.prog tr.declined td { opacity: 0.5; }
     <div>
       <div class="eyebrow">Admin console &middot; Project C only</div>
       <h1>Run Growth Catalyst</h1>
-      <p>Screening, reviewer assignments, tiers, payments, emails and exports. Every action here is logged.</p>
+      <p>Screening, the first-pass sort, reviewer assignments, funding sizes, payments, emails and exports. Every action here is logged.</p>
     </div>
   </div>
   <div class="stats-row"><div class="inner" id="aStats"></div></div>
   <div class="subtabs"><div class="inner" role="tablist" id="aTabs">
     <button role="tab" data-t="settings" aria-selected="true">Settings</button>
     <button role="tab" data-t="screen" aria-selected="false">Eligibility screen</button>
+    <button role="tab" data-t="first" aria-selected="false">First pass</button>
     <button role="tab" data-t="assign" aria-selected="false">Reviewers</button>
-    <button role="tab" data-t="tiers" aria-selected="false">Tiers and budget</button>
+    <button role="tab" data-t="tiers" aria-selected="false">Funding sizes</button>
     <button role="tab" data-t="pay" aria-selected="false">Payments</button>
     <button role="tab" data-t="coach" aria-selected="false">Coaching log</button>
     <button role="tab" data-t="mail" aria-selected="false">Emails</button>
@@ -927,6 +957,7 @@ table.prog tr.declined td { opacity: 0.5; }
   </div></div>
   <div class="subpanel" id="a-settings"></div>
   <div class="subpanel" id="a-screen" hidden></div>
+  <div class="subpanel" id="a-first" hidden></div>
   <div class="subpanel" id="a-assign" hidden></div>
   <div class="subpanel" id="a-tiers" hidden></div>
   <div class="subpanel" id="a-pay" hidden></div>
@@ -938,7 +969,7 @@ table.prog tr.declined td { opacity: 0.5; }
 </main>
 
 <footer class="hub-foot">
-  <div class="blk"><p>Growth Catalyst is funded by the Google News Initiative and run by <a href="https://projectc.com">Project C</a>. This is a clickable demo with made-up data. Questions: <a href="mailto:info@projectc.com">info@projectc.com</a>.</p></div>
+  <div class="blk"><img src="gni-logo.png" alt="Google News Initiative" style="height:22px;width:auto;margin-bottom:0.9rem"><p>Growth Catalyst is funded by the Google News Initiative and run by <a href="https://projectc.com">Project C</a>. This is a clickable demo with made-up data. Questions: <a href="mailto:info@projectc.com">info@projectc.com</a>.</p></div>
   <div class="blk">
     <svg class="reg-mark" viewBox="0 0 200 200" role="img" aria-label="Project C, independent by design, est. 2024">
       <defs><path id="rmring" d="M100,100 m -80,0 a 80,80 0 1,1 160,0 a 80,80 0 1,1 -160,0"/></defs>
@@ -975,7 +1006,7 @@ function csvDownload(name, rows) {
 
 /* ---------------- program constants (from the plan) ---------------- */
 var TIERS = { growth: { label: 'Growth', amt: 10000, n: 10 }, build: { label: 'Build', amt: 5000, n: 10 }, starter: { label: 'Starter', amt: 3000, n: 10 } };
-var GRANT_POOL = 180000;
+var FUND_POOL = 180000;
 var GOALS = { audience: 'Grow audience', revenue: 'Diversify revenue', ai: 'Integrate AI tools' };
 var CRIT = [
   { k: 'goal', t: 'Clear goal', d: 'A specific audience, revenue or AI outcome, not a general wish.' },
@@ -1039,13 +1070,13 @@ var APPS = [];
       outlet: (R() < 0.5 ? 'The ' : '') + place + ' ' + pick(NOUNS), handle: '@' + (fn + ln).toLowerCase().slice(0, 12),
       region: reg.r, country: reg.c, city: place, platform: plats[0], platforms: plats, followers: followers,
       needsProfile: followers >= 10000, profileConfirmed: followers >= 10000 ? R() < 0.9 : null,
-      goal: goal, tier: tier, alum: alum, window: alum ? 'Alumni' : 'Open', source: src,
+      goal: goal, tier: tier, alum: alum, source: src,
       project: editorial ? pick(EDITORIAL) : pick(PROJ[goal]), editorial: editorial, q: q,
       band: pick(['Under $500', '$500 to $2,000', '$2,000 to $5,000', '$5,000 to $10,000']),
-      submitted: 'Jan ' + (1 + Math.floor(R() * 8))
+      submitted: 'Jan ' + (4 + Math.floor(R() * 22))
     };
     a.diff = goal === 'audience' ? 'From ' + Math.round(followers * 0.3).toLocaleString() + ' to ' + Math.round(followers * 0.45).toLocaleString() + ' people reached each week.' : goal === 'revenue' ? 'A new revenue line bringing in ' + pick(['$400', '$900', '$1,500', '$2,500']) + ' a month.' : 'Save ' + pick(['6', '8', '10', '12']) + ' hours a week and publish in a second format.';
-    a.sustain = pick(['Members pay for it after the grant ends.', 'The sponsor package renews quarterly.', 'The workflow keeps running on free tools once it is set up.', 'The archive keeps bringing in search traffic on its own.']);
+    a.sustain = pick(['Members keep paying for it after the funding ends.', 'The sponsor package renews quarterly.', 'The workflow keeps running on free tools once it is set up.', 'The archive keeps bringing in search traffic on its own.']);
     APPS.push(a);
   }
   // The demo applicant's peers: two reviewers each, balanced round robin
@@ -1058,46 +1089,54 @@ var APPS = [];
 })();
 var APP = {}; APPS.forEach(function (a) { APP[a.id] = a; });
 
-function seedScores(a, salt) {
+function seedScores(a, salt, shift) {
   var r = rng(parseInt(a.id.slice(3), 10) * 31 + salt), o = {};
-  CRIT.forEach(function (c) { o[c.k] = clamp(Math.round(a.q + (r() - 0.5) * 1.8), 1, 5); });
+  CRIT.forEach(function (c) { o[c.k] = clamp(Math.round(a.q + (shift || 0) + (r() - 0.5) * 1.6), 1, 5); });
   return { scores: o, note: NOTES[Math.floor(r() * NOTES.length)], tier: r() < 0.2 ? (a.tier === 'growth' ? 'build' : 'starter') : '' };
 }
+/* first-pass sort (yes / maybe / no), seeded from quality */
+APPS.forEach(function (a, i) { var r = rng(500 + i)(); a.fp = a.q < 2.2 ? (r < 0.75 ? 'no' : 'maybe') : a.q < 3 ? (r < 0.5 ? 'maybe' : 'yes') : 'yes'; });
+/* one creator submitted twice; the latest version counts */
+APPS[11].versions = ['Jan 12', 'Jan 22'];
+/* a few pairs disagree enough to need a third read */
+var GAPPERS = {}; APPS.forEach(function (a, i) { if (i % 9 === 4) GAPPERS[a.id] = a.q > 3 ? -2.4 : 2.4; });
+var ALUM_BONUS = 1;
 
 /* ---------------- state ---------------- */
-var KEY = 'gc-demo-v3';
+var KEY = 'gc-demo-v5';
 function freshState() {
   var s = {
-    view: 'landing', mode: 'C', window: 'alumni', allowlistCount: 64,
-    altDates: { alumniOpen: '2026-12-15', alumniClose: '2026-12-26', openOpen: '2026-12-27', openClose: '2027-01-08' },
+    view: 'landing', mode: 'C', phase: 'announced', allowlistCount: 64, alumOverride: [],
     elig: {}, signedIn: false, email: '', consentAt: null,
-    form: { platforms: [], streams: [], budget: [['', ''], ['', ''], ['', '']], pitchType: 'video' }, submittedAt: null, statusStage: 1, outcome: 'selected',
-    reviewer: 'r1', reviews: {}, rvSubmitted: {}, conflicts: {},
-    screen: {}, decisions: {}, tierOverride: {}, pay: {},
-    grantee: { agreement: true, tax: true, pay1: true, kickoff: null, feb: null, mar: null, report: null, pay2: false },
-    coachLog: [{ who: 'Marisol Vega', date: '2027-02-04', type: 'Kickoff', notes: 'Set three milestones: pricing page live Feb 20, 50 founding members by Mar 15, Spanish edition by Apr 1.' }],
-    audit: [], session: 'signup'
+    form: { platforms: [], streams: [], budget: [['', ''], ['', ''], ['', '']], pitchType: 'video' }, submittedAt: null, versions: 0, statusStage: 1, outcome: 'selected',
+    reviewer: 'r1', reviews: {}, rvSubmitted: {}, conflicts: {}, third: {},
+    screen: {}, firstPass: {}, spot: {}, decisions: {}, tierOverride: {}, pay: {},
+    funded: { agreement: true, tax: true, pay1: true, kickoff: 'Tue Feb 23 · 11:00 AM ET', mar: null, apr: null, report: null, closing: false, pay2: false },
+    coachLog: [{ who: 'Marisol Vega', date: '2027-02-23', type: 'Kickoff', notes: 'Three milestones: pricing page live Mar 5, 40 founding members by Mar 31, Spanish edition by Apr 5.', base: { aud: '18,400 on Instagram', rev: '$500 to $2,000', streams: 'Sponsorships, platform payouts', ai: 'None yet' } }],
+    audit: [], session: 'signup', interest: 0
   };
-  // seed reviews: everyone scored except Suzanne's (r1) last items and some stragglers
-  var danaTotal = APPS.filter(function (a) { return a.assigned.indexOf('r1') >= 0; }).length, danaCount = 0;
+  var mine = APPS.filter(function (a) { return a.assigned.indexOf('r1') >= 0 && a.fp !== 'no' && !a.editorial; }), mineN = 0;
   APPS.forEach(function (a) {
     s.reviews[a.id] = {};
+    if (a.fp === 'no') return;
     a.assigned.forEach(function (rid, i) {
-      if (rid === 'r1') { danaCount++; if (danaCount > danaTotal - 6) return; }
+      if (rid === 'r1' && mine.indexOf(a) >= 0) { mineN++; if (mineN > mine.length - 6) return; }
       if (rid === 'g2' && R() < 0.3) return;
-      s.reviews[a.id][rid] = seedScores(a, i + 1);
+      s.reviews[a.id][rid] = seedScores(a, i + 1, i === 1 ? GAPPERS[a.id] : 0);
     });
   });
   return s;
 }
 var S;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
-if (!S || !S.reviews) S = freshState();
+var FIRST_LOAD = false;
+if (!S || !S.reviews) { S = freshState(); FIRST_LOAD = true; }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 function log(who, what) { S.audit.unshift({ at: new Date().toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }), who: who, what: what }); S.audit = S.audit.slice(0, 80); save(); }
 
 /* ---------------- derived ---------------- */
-function inPool(a) { return S.mode === 'B' ? !!a.alum : true; }
+function isAlum(a) { return !!a.alum || S.alumOverride.indexOf(a.id) >= 0; }
+function inPool(a) { return S.mode === 'B' ? isAlum(a) : true; }
 function pool() { return APPS.filter(inPool); }
 function screenStatus(a) {
   if (S.screen[a.id]) return S.screen[a.id];
@@ -1105,48 +1144,103 @@ function screenStatus(a) {
   if (a.needsProfile && !a.profileConfirmed) return 'flag-profile';
   return 'pass';
 }
-function eligible(a) { var s = screenStatus(a); return s === 'pass'; }
+function eligible(a) { return screenStatus(a) === 'pass'; }
+function fpOf(a) { return S.firstPass[a.id] || a.fp; }
+function inScoring(a) { return eligible(a) && fpOf(a) !== 'no'; }
+function readers(a) { var r = a.assigned.slice(); if (S.third[a.id]) r.push(S.third[a.id]); return r; }
 function scoresFor(a) {
   var rv = S.reviews[a.id] || {}, list = [];
-  a.assigned.forEach(function (rid) { if (rv[rid] && !S.conflicts[a.id + ':' + rid]) list.push(rv[rid]); });
+  readers(a).forEach(function (rid) { if (rv[rid] && !S.conflicts[a.id + ':' + rid]) list.push(rv[rid]); });
   return list;
 }
 function total(sc) { var t = 0; CRIT.forEach(function (c) { t += sc.scores[c.k] || 0; }); return t; }
 function avg(a) { var l = scoresFor(a); if (!l.length) return null; var t = 0; l.forEach(function (x) { t += total(x); }); return t / l.length; }
 function nScored(a) { return scoresFor(a).length; }
+/* gap between the first two readers' averages, on the 1-to-5 scale */
+function gapOf(a) {
+  var rv = S.reviews[a.id] || {}, two = a.assigned.map(function (r) { return rv[r]; });
+  if (!two[0] || !two[1]) return 0;
+  return Math.abs(total(two[0]) - total(two[1])) / 5;
+}
+function needsThird(a) { return inScoring(a) && gapOf(a) >= 2; }
+function thirdDone(a) { return S.third[a.id] && (S.reviews[a.id] || {})[S.third[a.id]]; }
+function fullyScored(a) { return nScored(a) >= 2 && (!needsThird(a) || thirdDone(a)); }
+function bonus(a) { return S.mode === 'C' && isAlum(a) ? ALUM_BONUS : 0; }
+function rankScore(a) { var v = avg(a); return v == null ? null : v + bonus(a); }
 function ranked() {
-  return pool().filter(function (a) { return eligible(a) && avg(a) != null; }).sort(function (x, y) { return avg(y) - avg(x); });
+  return pool().filter(function (a) { return inScoring(a) && avg(a) != null; }).sort(function (x, y) { return rankScore(y) - rankScore(x); });
 }
-function recommended() { return ranked().slice(0, 30); }
-function alternates() { return ranked().slice(30, 36); }
-function recTier(a) {
-  if (S.tierOverride[a.id]) return S.tierOverride[a.id];
-  return a.tier;
+/* Project C's recommended 30: the straight top 30, then swaps for regional mix, each with a reason */
+var MIX_GOAL_MIN = 6;
+function recPlan() {
+  var R2 = ranked(), top = R2.slice(0, 30), rest = R2.slice(30), reasons = {}, out = {};
+  function swap(inn, why, pickDrop) {
+    var drop = pickDrop(); if (!drop) return false;
+    top.splice(top.indexOf(drop), 1); top.push(inn); rest.splice(rest.indexOf(inn), 1); rest.unshift(drop);
+    reasons[inn.id] = 'Moved up from #' + (R2.indexOf(inn) + 1) + ': ' + why;
+    out[drop.id] = 'Moved to alternates from #' + (R2.indexOf(drop) + 1) + ' to make room for ' + inn.name + '.';
+    return true;
+  }
+  function countBy(k) { var c = {}; top.forEach(function (a) { c[a[k]] = (c[a[k]] || 0) + 1; }); return c; }
+  /* every region gets at least one creator */
+  REGIONS.forEach(function (rg) {
+    if (top.some(function (a) { return a.region === rg.r; })) return;
+    var inn = rest.find(function (a) { return a.region === rg.r; }); if (!inn) return;
+    var c = countBy('region'), big = Object.keys(c).sort(function (x, y) { return c[y] - c[x]; })[0];
+    swap(inn, 'adds a creator from ' + rg.r + ', which had none in the top 30.', function () { return top.slice().reverse().find(function (a) { return a.region === big && !reasons[a.id]; }); });
+  });
+  /* every project type gets at least a handful of slots */
+  Object.keys(GOALS).forEach(function (g) {
+    var guard = 0;
+    while (countBy('goal')[g] < MIX_GOAL_MIN && guard++ < 10) {
+      var have = countBy('goal')[g] || 0, inn = rest.find(function (a) { return a.goal === g; }); if (!inn) break;
+      var c = countBy('goal'), big = Object.keys(c).sort(function (x, y) { return c[y] - c[x]; })[0];
+      if (!swap(inn, 'project-type mix. The top 30 had only ' + have + ' "' + GOALS[g] + '" projects; the plan keeps at least ' + MIX_GOAL_MIN + '.', function () { return top.slice().reverse().find(function (a) { return a.goal === big && !reasons[a.id]; }); })) break;
+    }
+  });
+  top.sort(function (x, y) { return R2.indexOf(x) - R2.indexOf(y); });
+  return { rec: top, alt: rest.slice(0, 6), reasons: reasons, out: out, straight: R2 };
 }
+function recommended() { return recPlan().rec; }
+function alternates() { return recPlan().alt; }
+function recTier(a) { return S.tierOverride[a.id] || a.tier; }
+function totalFor(list) { var t = 0; list.forEach(function (a) { t += TIERS[recTier(a)].amt; }); return t; }
 function stageOf(a) {
-  var rec = recommended().map(function (x) { return x.id; }), alt = alternates().map(function (x) { return x.id; });
+  var p = recPlan(), rec = p.rec.map(function (x) { return x.id; }), alt = p.alt.map(function (x) { return x.id; });
   if (!eligible(a)) return 'Screened out';
+  if (fpOf(a) === 'no') return 'Not advanced';
   if (S.decisions[a.id] === 'approved') return 'Approved';
   if (S.decisions[a.id] === 'declined') return 'Declined';
+  if (!fullyScored(a)) return needsThird(a) && !thirdDone(a) ? 'Third read' : 'In review';
   if (rec.indexOf(a.id) >= 0) return 'Recommended';
   if (alt.indexOf(a.id) >= 0) return 'Alternate';
-  if (nScored(a) < 2) return 'In review';
   return 'Not shortlisted';
 }
 function stTag(s) {
-  var m = { 'Approved': 'yes', 'Recommended': 'hot', 'Alternate': 'part', 'Declined': 'no', 'Screened out': 'no', 'In review': 'wait', 'Not shortlisted': '' };
+  var m = { 'Approved': 'yes', 'Recommended': 'hot', 'Alternate': 'part', 'Declined': 'no', 'Screened out': 'no', 'Not advanced': 'no', 'In review': 'wait', 'Third read': 'mag', 'Not shortlisted': '' };
   return '<span class="st ' + (m[s] || '') + '">' + esc(s) + '</span>';
 }
 function approved() { return pool().filter(function (a) { return S.decisions[a.id] === 'approved'; }); }
 function payOf(id) { return S.pay[id] || (S.pay[id] = { agreement: false, tax: false, pay1: false, report: false, pay2: false }); }
+/* keep the recommended 30 under the cap on first load: Project C trims sizes from the bottom up */
+function fitCap() {
+  var rec = recommended().slice().reverse(), guard = 0;
+  while (totalFor(recommended()) > FUND_POOL && guard++ < 60) {
+    var a = rec.find(function (x) { return recTier(x) !== 'starter'; }); if (!a) break;
+    S.tierOverride[a.id] = recTier(a) === 'growth' ? 'build' : 'starter';
+    rec.splice(rec.indexOf(a), 1); rec.push(a);
+  }
+}
+if (FIRST_LOAD) { fitCap(); save(); }
 
 /* ---------------- view switching ---------------- */
-var VIEWS = [['landing', 'Landing'], ['eligibility', 'Eligibility'], ['apply', 'Application'], ['status', 'Status'], ['review', 'Reviewer'], ['google', 'Google'], ['grantee', 'Grantee'], ['admin', 'Admin']];
+var VIEWS = [['landing', 'Landing'], ['eligibility', 'Eligibility'], ['apply', 'Application'], ['status', 'Status'], ['review', 'Reviewer'], ['google', 'Google'], ['funded', 'Funded creator'], ['admin', 'Admin']];
 $('viewsw').innerHTML = VIEWS.map(function (v, i) { return '<button data-go="' + v[0] + '" aria-pressed="false"><b>' + (i + 1) + '</b>' + v[1] + '</button>'; }).join('');
 function go(v) {
   S.view = v; save();
   VIEWS.forEach(function (x) { $('v-' + x[0]).hidden = x[0] !== v; });
   document.querySelectorAll('#viewsw button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.go === v ? 'true' : 'false'); });
+  document.querySelectorAll('.phasenote').forEach(function (n) { n.hidden = S.phase !== 'announced'; });
   RENDER[v] && RENDER[v]();
   window.scrollTo(0, 0);
   if (location.hash !== '#' + v) history.replaceState(null, '', '#' + v);
@@ -1157,6 +1251,8 @@ document.addEventListener('click', function (e) {
 });
 $('modeSel').value = S.mode;
 $('modeSel').addEventListener('change', function () { setMode(this.value); });
+$('phaseSel').value = S.phase;
+$('phaseSel').addEventListener('change', function () { S.phase = this.value; save(); go(S.view); toast(S.phase === 'open' ? 'Demo date: January 4, applications open' : 'Demo date: December 15, announcement'); });
 function setMode(m) {
   S.mode = m; log('Liz Kelly Nelson', 'Changed who can apply to ' + MODES[m].name); save();
   $('modeSel').value = m;
@@ -1166,31 +1262,31 @@ function setMode(m) {
 var MODES = {
   A: { name: 'Option A, open call', short: 'Open call' },
   B: { name: 'Option B, lab alumni only', short: 'Lab alumni only' },
-  C: { name: 'Option C, alumni first, then open', short: 'Alumni first, then open' }
+  C: { name: 'Option C, open with alumni priority', short: 'Open, alumni priority' }
 };
-function fmtD(iso) { var d = new Date(iso + 'T12:00:00'); return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
 
 var RENDER = {};
 
 /* =================== 1. LANDING =================== */
 RENDER.landing = function () {
-  var m = S.mode, d = S.altDates, body = '', tag = 'Applications open Dec 15';
+  var m = S.mode, body = '', open = S.phase === 'open';
   $('whoMode').textContent = MODES[m].short;
   if (m === 'A') body = '<p><b>Any independent news creator based in the United States, Canada or Mexico.</b> You publish news or information regularly on your own, on any platform, and you have a project that grows your audience, your revenue or your use of AI tools.</p>';
-  if (m === 'B') body = '<p><b>This round is open to creators who took part in a Google-supported lab:</b> the Journalism Creators Startup Lab, an Emerging Voices lab or the mature creator lab. Use the email address you used for the lab. We check it against the participant list.</p><p class="small" style="margin-top:0.6rem">Not a lab alum? Join the Project C newsletter to hear about the next round.</p>';
-  if (m === 'C') {
-    var alumNow = S.window === 'alumni';
-    body = '<p><b>Lab alumni apply first. Then the call opens to every independent news creator in North America.</b> If you took part in the Journalism Creators Startup Lab, an Emerging Voices lab or the mature creator lab, apply in the first window.</p>' +
-      '<div class="wins"><div class="' + (alumNow ? 'now' : '') + '"><b>Window 1 &middot; Lab alumni</b>' + fmtD(d.alumniOpen) + ' to ' + fmtD(d.alumniClose) + (alumNow ? ' &middot; open now' : '') + '</div><div class="' + (!alumNow ? 'now' : '') + '"><b>Window 2 &middot; Everyone</b>' + fmtD(d.openOpen) + ' to ' + fmtD(d.openClose) + (!alumNow ? ' &middot; open now' : '') + '</div></div>';
-    tag = alumNow ? 'Alumni window open' : 'Open to everyone';
-  }
+  if (m === 'B') body = '<p><b>This round is open to creators who took part in a Google-supported lab:</b> the Journalism Creators Startup Lab, an Emerging Voices lab or the mature creator lab. Apply with the email address you used for the lab and we\'ll match it against the participant list. If we don\'t recognize you, write to info@projectc.com and we\'ll sort it out by hand.</p>';
+  if (m === 'C') body = '<p><b>Open to every independent news creator in North America, with lab alumni getting priority in scoring.</b> If you took part in the Journalism Creators Startup Lab, an Emerging Voices lab or the mature creator lab, apply with the email you used for the lab and we\'ll match it. Everyone applies in the same window, January 4 to 25.</p>';
   $('whoBody').innerHTML = body;
-  $('landTag').textContent = tag;
+  $('landWin').innerHTML = open
+    ? '<span class="gw-tag">Applications open &middot; close Jan 25</span><h2>Start with a few questions</h2><p>Two minutes to check whether you qualify, then about twenty to apply. You can save a draft and come back. The form closes at 11:59 p.m. Eastern on January 25.</p><div class="form"><button class="btn btn-coral" data-go="eligibility">Check if I can apply &rarr;</button><button class="linkbtn" data-go="status">Already applied? Sign in to see your status</button></div>'
+    : '<span class="gw-tag" style="background:var(--yellow)">Announced Dec 15</span><h2>Applications open January 4</h2><p>Read the questions now and start planning your project over the holidays. Leave your email and we\'ll tell you the day the form opens.</p><form class="form" id="interestForm"><label class="lbl" for="intEmail">Email</label><input type="email" id="intEmail" placeholder="you@example.com"><button class="btn btn-coral" type="submit">Tell me when it opens &rarr;</button><a class="linkbtn" href="#questions" onclick="document.getElementById(\'questions\').scrollIntoView({behavior:\'smooth\'});return false">Read the application questions &darr;</a></form>';
+  $('landCta').innerHTML = open
+    ? '<div><p>Have a plan? Bring it.</p><div class="sub">Check eligibility first. It takes two minutes. Applications close January 25.</div></div><button class="btn btn-coral" data-go="eligibility">Check if I can apply &rarr;</button>'
+    : '<div><p>Applications open January 4.</p><div class="sub">Get the questions now. We\'ll email you the morning the form opens.</div></div><a class="btn btn-coral" href="#" onclick="document.getElementById(\'intEmail\').focus();window.scrollTo(0,0);return false">Get the reminder &rarr;</a>';
+  var inf = $('interestForm'); if (inf) inf.onsubmit = function (e) { e.preventDefault(); S.interest++; log('Interest form', 'New signup (' + S.interest + ' so far in this demo)'); save(); toast('Demo: you\'re on the list. We\'ll email you January 4.'); };
   var sess = S.session;
   $('infoH').textContent = sess === 'recording' ? 'Watch the info session' : 'Ask us anything';
   $('infoBody').innerHTML = sess === 'recording'
-    ? '<p style="line-height:1.65;margin-bottom:1rem">The recording from the December session: what the money is for, how to write a strong application and forty minutes of your questions.</p><div style="border:var(--rule);aspect-ratio:16/9;background:var(--ink);color:#fff;display:grid;place-items:center;font-family:var(--display);font-size:1.6rem;text-transform:uppercase">&#9654; Recording</div><p class="small" style="margin-top:0.8rem"><button class="linkbtn" id="sessBack">Demo: show the sign-up instead</button></p>'
-    : '<p style="line-height:1.65;margin-bottom:1rem">One hour on Zoom in the first week of the call. What the money is for, how to write a strong application and live Q&amp;A. We post the recording here afterward.</p><form class="form" id="sessForm" style="max-width:420px"><label class="lbl" for="sessEmail">Email</label><input type="email" id="sessEmail" placeholder="you@example.com"><button class="btn btn-fill" type="submit">Save my spot &rarr;</button></form><p class="small" style="margin-top:0.8rem"><button class="linkbtn" id="sessRec">Demo: show the page after the session</button></p>';
+    ? '<p style="line-height:1.65;margin-bottom:1rem">The recording from January 7: what the money is for, how to write a strong application and forty minutes of your questions.</p><div style="border:var(--rule);aspect-ratio:16/9;background:var(--ink);color:#fff;display:grid;place-items:center;font-family:var(--display);font-size:1.6rem;text-transform:uppercase">&#9654; Recording</div><p class="small" style="margin-top:0.8rem"><button class="linkbtn" id="sessBack">Demo: show the sign-up instead</button></p>'
+    : '<p style="line-height:1.65;margin-bottom:1rem">One hour on Zoom, Thursday, January 7. What the money is for, how to write a strong application and live Q&amp;A. We post the recording here afterward.</p><form class="form" id="sessForm" style="max-width:420px"><label class="lbl" for="sessEmail">Email</label><input type="email" id="sessEmail" placeholder="you@example.com"><button class="btn btn-fill" type="submit">Save my spot &rarr;</button></form><p class="small" style="margin-top:0.8rem"><button class="linkbtn" id="sessRec">Demo: show the page after the session</button></p>';
   var f = $('sessForm'); if (f) f.onsubmit = function (e) { e.preventDefault(); toast('Demo: you would get a calendar invite.'); };
   var r = $('sessRec'); if (r) r.onclick = function () { S.session = 'recording'; save(); RENDER.landing(); };
   var b = $('sessBack'); if (b) b.onclick = function () { S.session = 'signup'; save(); RENDER.landing(); };
@@ -1199,30 +1295,29 @@ RENDER.landing = function () {
 /* =================== 2. ELIGIBILITY =================== */
 function questions() {
   var q = [];
-  var needAlum = S.mode === 'B' || (S.mode === 'C' && S.window === 'alumni');
-  if (needAlum) q.push({ k: 'alum', t: 'Did you take part in a Google-supported lab?', s: 'The Journalism Creators Startup Lab, an Emerging Voices lab or the mature creator lab.' });
+  if (S.mode === 'B') q.push({ k: 'alum', t: 'Did you take part in a Google-supported lab?', s: 'The Journalism Creators Startup Lab, an Emerging Voices lab or the mature creator lab.' });
+  if (S.mode === 'C') q.push({ k: 'alum', t: 'Did you take part in a Google-supported lab?', s: 'Either answer is fine. Lab alumni get priority in scoring.' });
   q.push({ k: 'na', t: 'Are you based in the United States, Canada or Mexico?' });
   q.push({ k: 'indie', t: 'Do you publish news or information regularly as an independent creator?', s: 'On your own or with a small team, not as staff of a newsroom.' });
-  q.push({ k: 'notEditorial', t: 'Is your project about growing your audience, your revenue or your use of AI tools?', s: 'Grants can\'t pay for reporting or editorial projects.' });
-  q.push({ k: 'big', t: 'Do you have 10,000 or more followers on any one platform?' });
+  q.push({ k: 'notEditorial', t: 'Is your project about growing your audience, your revenue or your use of AI tools?', s: 'The funding can\'t pay for reporting or editorial projects.' });
+  q.push({ k: 'big', t: 'Does your biggest single platform have 10,000 or more followers?', s: 'Count one platform, not all of them added up. Use your own number. We spot-check the shortlist.' });
   if (S.elig.big === 'yes') q.push({ k: 'profile', t: 'Have you created and confirmed your Google creator profile?', s: 'You\'ll paste the link into your application.', sub: true });
   return q;
 }
 function eligVerdict() {
   var e = S.elig, qs = questions(), open = qs.filter(function (q) { return !e[q.k]; });
-  if (e.alum === 'no' && qs.some(function (q) { return q.k === 'alum'; })) return S.mode === 'B' ? { v: 'fail', h: 'This round is for lab alumni', p: 'Google set this round aside for creators who took part in its labs. Join the Project C newsletter and we\'ll tell you when the next call opens.' } : { v: 'fail', h: 'Come back on ' + fmtD(S.altDates.openOpen), p: 'Right now only lab alumni can apply. The call opens to everyone on ' + fmtD(S.altDates.openOpen) + '. Leave your email and we\'ll remind you that morning.' };
+  if (S.mode === 'B' && e.alum === 'no') return { v: 'fail', h: 'This round is for lab alumni', p: 'Google set this round aside for creators who took part in its labs. Join the Project C newsletter and we\'ll tell you when the next call opens.' };
   if (e.na === 'no') return { v: 'fail', h: 'North America only', p: 'This round funds creators in the United States, Canada and Mexico.' };
   if (e.indie === 'no') return { v: 'fail', h: 'For independent creators', p: 'Growth Catalyst funds creators who run their own news operation.' };
   if (e.notEditorial === 'no') return { v: 'fail', h: 'We can\'t fund reporting', p: 'If you have a second idea that grows your audience, your revenue or your use of AI, that one qualifies. Editorial projects are screened out before review.' };
   if (open.length) return null;
-  if (e.big === 'yes' && e.profile === 'no') return { v: 'warn', h: 'You can start. Set up your profile before you submit.', p: 'Creators with 10,000 or more followers need a confirmed Google creator profile. You can fill in the form now, but it won\'t submit until you add the link.' };
-  return { v: 'pass', h: 'You can apply', p: 'Make an account with your email and we\'ll take you to the form. It saves as you go.' };
+  if (e.big === 'yes' && e.profile === 'no') return { v: 'warn', h: 'You can start. Set up your profile before you submit.', p: 'Your biggest platform has 10,000 or more followers, so you need a confirmed Google creator profile. You can fill in the form now, but it won\'t submit until you add the link.' };
+  return { v: 'pass', h: 'You can apply', p: 'Make an account with your email and we\'ll take you to the form. It saves as you go. One application per creator.' };
 }
 RENDER.eligibility = function () {
-  $('eligSub').textContent = 'Who can apply: ' + MODES[S.mode].short + (S.mode === 'C' ? ' · ' + (S.window === 'alumni' ? 'alumni window open' : 'open window') : '');
+  $('eligSub').textContent = 'Who can apply: ' + MODES[S.mode].short + ' · Closes Jan 25, 11:59 p.m. Eastern';
   var showStep = S.signedIn ? (S.consentAt ? 'done' : 'consent') : (S.eligStage || 'q');
-  $('eligStep').hidden = showStep !== 'q'; $('signinStep').hidden = showStep !== 'signin'; $('consentStep').hidden = showStep !== 'consent';
-  if (showStep === 'done') { $('eligStep').hidden = false; }
+  $('eligStep').hidden = showStep !== 'q' && showStep !== 'done'; $('signinStep').hidden = showStep !== 'signin'; $('consentStep').hidden = showStep !== 'consent';
   var qs = questions();
   $('qList').innerHTML = qs.map(function (q, i) {
     var v = S.elig[q.k] || '';
@@ -1236,11 +1331,11 @@ RENDER.eligibility = function () {
   if (!v) side = '<div class="verdict"><span class="gw-tag">Your answer</span><h3>Answer each question</h3><p>We don\'t store these answers until you make an account.</p></div>';
   else {
     side = '<div class="verdict ' + (v.v === 'fail' ? 'fail' : 'pass') + '"><span class="gw-tag">' + (v.v === 'fail' ? 'Not this time' : 'You qualify') + '</span><h3>' + esc(v.h) + '</h3><p>' + esc(v.p) + '</p>' +
-      (v.v === 'fail' ? '<form class="form" style="margin-top:1rem" onsubmit="toast(\'Demo: added to the reminder list\');return false"><input type="email" placeholder="you@example.com"><button class="btn btn-fill">Remind me</button></form>'
+      (v.v === 'fail' ? '<form class="form" style="margin-top:1rem" onsubmit="toast(\'Demo: added to the newsletter list\');return false"><input type="email" placeholder="you@example.com"><button class="btn btn-fill">Keep me posted</button></form>'
         : (S.signedIn && S.consentAt ? '<div class="pair" style="margin-top:1rem"><button class="btn btn-coral" data-go="apply">Go to my application &rarr;</button></div>' : '<div class="pair" style="margin-top:1rem"><button class="btn btn-coral" id="toSignin">Make my account &rarr;</button></div>')) + '</div>';
     if (v.v === 'warn') side += profileHowTo();
   }
-  if (S.mode !== 'A' && qs.some(function (q) { return q.k === 'alum'; })) side += '<div class="msg info"><b>How the alumni check works.</b> When you sign in, we match your email against the list of lab participants Google shares with us (' + S.allowlistCount + ' emails loaded). Demo: <b>marisol@laredoledger.test</b> is on the list.</div>';
+  if (S.mode !== 'A' && S.elig.alum === 'yes') side += '<div class="msg info"><b>How the alumni check works.</b> When you sign in, we match your email against the list of lab participants Google shares with us (' + S.allowlistCount + ' emails loaded). If we don\'t recognize you, write to info@projectc.com and we can match you by hand. Demo: <b>marisol@laredoledger.test</b> is on the list.</div>';
   $('eligSide').innerHTML = side;
   var ts = $('toSignin'); if (ts) ts.onclick = function () { S.eligStage = 'signin'; save(); RENDER.eligibility(); };
   $('sEmail').hidden = !!S.codeSent; $('sCode').hidden = !S.codeSent;
@@ -1252,9 +1347,11 @@ $('emailForm').onsubmit = function (e) {
   e.preventDefault();
   var em = $('emailIn').value.trim(), m = $('emailMsg');
   if (!/^\S+@\S+\.\S+$/.test(em)) { m.className = 'msg error'; m.textContent = 'That doesn\'t look like an email address.'; m.hidden = false; return; }
-  var needAlum = S.elig.alum === 'yes' && questions().some(function (q) { return q.k === 'alum'; });
-  if (needAlum && !/laredoledger|alum/i.test(em)) { m.className = 'msg error'; m.innerHTML = 'We couldn\'t find that address on the lab participant list. Try the email you used for the lab, or write to <b>info@projectc.com</b>.'; m.hidden = false; return; }
-  m.hidden = true; S.email = em; S.codeSent = true; save(); RENDER.eligibility();
+  var onList = /laredoledger|alum/i.test(em);
+  if (S.mode === 'B' && !onList) { m.className = 'msg error'; m.innerHTML = 'We couldn\'t find that address on the lab participant list. Try the email you used for the lab, or write to <b>info@projectc.com</b> and we\'ll check by hand.'; m.hidden = false; return; }
+  if (S.mode === 'C' && S.elig.alum === 'yes' && !onList) { m.className = 'msg info'; m.innerHTML = 'That address isn\'t on the lab list, so you\'ll apply without alumni priority for now. Write to <b>info@projectc.com</b> and we can match you by hand.'; m.hidden = false; }
+  else m.hidden = true;
+  S.email = em; S.codeSent = true; save(); RENDER.eligibility();
 };
 $('codeForm').onsubmit = function (e) {
   e.preventDefault();
@@ -1265,7 +1362,7 @@ $('consentBox').onchange = function () { $('consentBtn').disabled = !this.checke
 $('consentBtn').onclick = function () { S.consentAt = new Date().toISOString(); log(S.email || 'Applicant', 'Agreed to share application with Google'); save(); go('apply'); };
 
 /* =================== 3. APPLICATION =================== */
-var NAV = [['f-who', 'Who you are'], ['f-biz', 'Your business'], ['f-project', 'The project'], ['f-budget', 'The budget'], ['f-sustain', 'After the grant'], ['f-pitch', 'Your pitch']];
+var NAV = [['f-who', 'Who you are'], ['f-biz', 'Your business'], ['f-project', 'The project'], ['f-budget', 'The budget'], ['f-sustain', 'After the money'], ['f-pitch', 'Your pitch']];
 function chipSet(el, name, opts, multi, key) {
   $(el).innerHTML = opts.map(function (o) {
     var val = o[0], on = multi ? (S.form[key] || []).indexOf(val) >= 0 : S.form[key] === val;
@@ -1283,7 +1380,7 @@ function autosave() { save(); $('saveNote').textContent = 'Draft saved ' + new D
 function needsProfileNow() { return S.elig.big === 'yes' || (+S.form.followers || 0) >= 10000; }
 function missing() {
   var f = S.form, m = [];
-  [['name', 'Your name'], ['outlet', 'Outlet'], ['city', 'City'], ['country', 'Country'], ['followers', 'Followers'], ['links', 'Links to recent work'], ['band', 'Revenue band'], ['goal', 'Goal'], ['title', 'Project name'], ['what', 'What you\'ll build'], ['diff', 'Three-month change'], ['tier', 'Grant size'], ['sustain', 'Sustainability']].forEach(function (x) { if (!f[x[0]]) m.push(x[1]); });
+  [['name', 'Your name'], ['outlet', 'Outlet'], ['city', 'City'], ['country', 'Country'], ['followers', 'Followers'], ['links', 'Links to recent work'], ['band', 'Revenue band'], ['goal', 'Goal'], ['title', 'Project name'], ['what', 'What you\'ll build'], ['diff', 'Three-month change'], ['tier', 'Funding size'], ['sustain', 'Sustainability']].forEach(function (x) { if (!f[x[0]]) m.push(x[1]); });
   if (!(f.platforms || []).length) m.push('Platforms');
   if (needsProfileNow() && !/^https?:\/\/\S+/.test(f.gprofile || '')) m.push('Google creator profile link (required at 10,000+ followers)');
   if (f.pitchType === 'video' ? !f.video : !f.pitch) m.push('Your pitch');
@@ -1313,13 +1410,13 @@ RENDER.apply = function () {
   var gated = !S.signedIn || !S.consentAt;
   $('applyGate').hidden = !gated; $('applyForm').hidden = gated || !!S.submittedAt; $('applyDone').hidden = !S.submittedAt;
   if (S.submittedAt) {
-    $('applyDone').innerHTML = '<section class="consent"><div class="consent-card crops"><span class="gw-tag" style="background:var(--cyan)">Submitted</span><h2>Got it. Your application is in.</h2><p>We sent a confirmation to <b>' + esc(S.email || 'your email') + '</b> with a copy of your answers. Reviews start after the call closes on January 8. You\'ll hear from us by January 31.</p><div class="pair"><button class="btn btn-fill" data-go="status">See my status &rarr;</button><button class="btn" id="unsubmit">Demo: reopen the draft</button></div></div></section>';
+    $('applyDone').innerHTML = '<section class="consent"><div class="consent-card crops"><span class="gw-tag" style="background:var(--cyan)">Submitted</span><h2>Got it. Your application is in.</h2><p>We sent a confirmation to <b>' + esc(S.email || 'your email') + '</b> with a copy of your answers. Reviews start after applications close on January 25. You\'ll hear from us by February 9.</p><p><b>One application per creator.</b> You can change your answers and submit again until 11:59 p.m. Eastern on January 25. We\'ll use your latest submitted version' + (S.versions > 1 ? ' (you\'ve submitted ' + S.versions + ' times so far)' : '') + '.</p><div class="pair"><button class="btn btn-fill" data-go="status">See my status &rarr;</button><button class="btn" id="unsubmit">Edit and submit a new version</button></div></div></section>';
     $('unsubmit').onclick = function () { S.submittedAt = null; save(); RENDER.apply(); };
     return;
   }
   if (gated) { $('skipToForm').onclick = function () { S.signedIn = true; S.consentAt = new Date().toISOString(); S.email = 'marisol@laredoledger.test'; save(); RENDER.apply(); }; return; }
   chipSet('a_platforms', 'plat', PLATFORMS.map(function (p) { return [p, p]; }), true, 'platforms');
-  chipSet('a_streams', 'str', [['ads', 'Ads'], ['sponsor', 'Sponsorships'], ['members', 'Subscriptions or memberships'], ['payouts', 'Platform payouts'], ['grants', 'Grants'], ['events', 'Events'], ['none', 'None yet']], true, 'streams');
+  chipSet('a_streams', 'str', [['ads', 'Ads'], ['sponsor', 'Sponsorships'], ['members', 'Subscriptions or memberships'], ['payouts', 'Platform payouts'], ['foundation', 'Foundation support'], ['events', 'Events'], ['none', 'None yet']], true, 'streams');
   chipSet('a_goal', 'goal', [['audience', 'Grow my audience'], ['revenue', 'Diversify my revenue'], ['ai', 'Integrate AI tools']], false, 'goal');
   chipSet('a_tier', 'tier', Object.keys(TIERS).map(function (k) { return [k, TIERS[k].label + ' &middot; ' + money(TIERS[k].amt)]; }), false, 'tier');
   chipSet('a_pitchType', 'pt', [['video', 'Two-minute video'], ['written', 'Written pitch']], false, 'pitchType');
@@ -1337,36 +1434,36 @@ RENDER.apply = function () {
   syncForm();
 };
 $('fillSample').onclick = function () {
-  Object.assign(S.form, { name: 'Marisol Vega', outlet: 'The Laredo Ledger', city: 'Laredo, Texas', country: 'United States', followers: '18400', handle: '@laredoledger', platforms: ['Newsletter', 'Instagram', 'YouTube'], links: 'https://laredoledger.test/council-budget\nhttps://laredoledger.test/bridge-wait-times\nhttps://youtube.com/@laredoledger', gprofile: '', streams: ['sponsor', 'payouts'], band: '$500 to $2,000', goal: 'revenue', title: 'Ledger Insider: a paid membership with a Sunday briefing in English and Spanish', what: 'A membership tier on beehiiv with a members-only Sunday briefing, a bilingual edition and a quarterly live Q&A on YouTube. The grant pays for translation help, a pricing test and a simple member landing page.', diff: '75 paying members bringing in about $600 a month, and a Spanish edition going out every week.', tier: 'build', budget: [['Translation help, 12 weeks', '2400'], ['Landing page and payment setup', '1100'], ['Launch promotion on YouTube and Instagram', '1500']], sustain: 'Members keep paying after the grant ends. At 75 members the briefing covers the translator and grows from there.', pitchType: 'video', video: 'https://youtube.com/watch?v=demo', source: S.form.source || 'newsletter' });
+  Object.assign(S.form, { name: 'Marisol Vega', outlet: 'The Laredo Ledger', city: 'Laredo, Texas', country: 'United States', followers: '18400', handle: '@laredoledger', platforms: ['Newsletter', 'Instagram', 'YouTube'], links: 'https://laredoledger.test/council-budget\nhttps://laredoledger.test/bridge-wait-times\nhttps://youtube.com/@laredoledger', gprofile: '', streams: ['sponsor', 'payouts'], band: '$500 to $2,000', goal: 'revenue', title: 'Ledger Insider: a paid membership with a Sunday briefing in English and Spanish', what: 'A membership tier on beehiiv with a members-only Sunday briefing, a bilingual edition and a quarterly live Q&A on YouTube. The funding pays for translation help, a pricing test and a simple member landing page.', diff: '75 paying members bringing in about $600 a month, and a Spanish edition going out every week.', tier: 'build', budget: [['Translation help, 12 weeks', '2400'], ['Landing page and payment setup', '1100'], ['Launch promotion on YouTube and Instagram', '1500']], sustain: 'Members keep paying after the funding ends. At 75 members the briefing covers the translator and grows from there.', pitchType: 'video', video: 'https://youtube.com/watch?v=demo', source: S.form.source || 'newsletter' });
   autosave(); RENDER.apply(); toast('Sample answers filled. Add the creator profile link to submit.');
 };
 $('appForm').onsubmit = function (e) {
   e.preventDefault();
   var m = missing(), ul = $('missingList');
   if (m.length) { ul.innerHTML = m.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join(''); ul.hidden = false; return; }
-  ul.hidden = true; S.submittedAt = new Date().toISOString(); S.statusStage = 1; log(S.email || 'Applicant', 'Submitted application (source: ' + (SRC[S.form.source] || 'none') + ')'); save(); RENDER.apply(); window.scrollTo(0, 0);
+  ul.hidden = true; S.submittedAt = new Date().toISOString(); S.versions = (S.versions || 0) + 1; S.statusStage = 1; log(S.email || 'Applicant', 'Submitted application (source: ' + (SRC[S.form.source] || 'none') + ')'); save(); RENDER.apply(); window.scrollTo(0, 0);
 };
 
 /* =================== 4. STATUS =================== */
-var STAGES = [['Draft', 'Started'], ['Submitted', 'Jan 6'], ['Under review', 'Jan 9 to Jan 22'], ['Shortlisted', 'Jan 22'], ['Decision', 'By Jan 31']];
+var STAGES = [['Draft', 'Saved as you go'], ['Submitted', 'By Jan 25'], ['Under review', 'Jan 26 to Feb 5'], ['Shortlisted', 'Feb 6'], ['Decision', 'Feb 9']];
 RENDER.status = function () {
   var st = S.submittedAt ? S.statusStage : 0, oc = S.outcome;
   $('stK').textContent = (S.form.outlet || 'The Laredo Ledger') + ' · ' + (S.form.title ? 'Application GC-2048' : 'Draft');
   var H = ['Draft saved', 'Submitted', 'Under review', 'Shortlisted', oc === 'selected' ? 'You\'re in' : 'Not this time'];
   var P = [
-    'You started an application but haven\'t submitted it. It saves as you go. The call closes January 8 at 11:59 PM Eastern.',
-    'We have your application. We\'ll check eligibility after the call closes January 8, then two reviewers score it.',
+    'You started an application but haven\'t submitted it. It saves as you go. Applications close at 11:59 p.m. Eastern on January 25, and drafts that aren\'t submitted by then close too.',
+    'We have your application. You can still change it and submit again until January 25. We use the latest version. After that we check eligibility, then two reviewers score it.',
     'Two reviewers from Project C and Google are scoring your application on the five criteria. Nothing for you to do.',
-    'You\'re on the shortlist we\'re sending to Google. Google makes the final call by January 31.',
-    oc === 'selected' ? 'Google approved your project for a Build grant of $5,000. Next: sign your agreement and send your tax form.' : 'We couldn\'t fund your project this round. We had far more strong applications than grants. You\'ll get a short note with your scores, and we\'d like to see you apply again.'
+    'You\'re on the list we\'re sending to Google. Google makes the final call on February 9.',
+    oc === 'selected' ? 'Google approved $5,000 in Build funding for your project. You have five business days, until February 16, to accept and sign your agreement. Then send your tax form.' : 'Thank you for applying. We had far more strong projects than we could fund this round, and yours wasn\'t one of the 30. That says more about the numbers than about your work. We hope you keep building it, and we\'d be glad to see you apply again.'
   ];
   if (st === 4 && oc === 'selected') $('stH').innerHTML = 'You&#39;re <span class="coral">in</span>'; else $('stH').textContent = H[st];
   $('stP').textContent = P[st];
-  var acts = st === 0 ? '<button class="btn btn-coral" data-go="apply">Finish my application</button>' : st === 4 && oc === 'selected' ? '<button class="btn btn-coral" data-go="grantee">Open my grant dashboard</button>' : '<button class="btn" data-go="landing">Program details</button>';
+  var acts = st === 0 ? '<button class="btn btn-coral" data-go="apply">Finish my application</button>' : st === 4 && oc === 'selected' ? '<button class="btn btn-coral" data-go="funded">Open my funding dashboard</button>' : '<button class="btn" data-go="landing">Program details</button>';
   $('stActs').innerHTML = acts;
-  var nx = [['Before Jan 8', 'Submit by January 8'], ['After Jan 8', 'Eligibility check'], ['Jan 22', 'Shortlist'], ['By Jan 31', 'Google decides'], oc === 'selected' ? ['This week', 'Sign your agreement'] : ['Next round', 'Join the newsletter']][st];
+  var nx = [['Before Jan 25', 'Submit by January 25'], ['After Jan 25', 'Eligibility check'], ['Feb 6', 'Shortlist'], ['Feb 9', 'Google decides'], oc === 'selected' ? ['By Feb 16', 'Accept and sign'] : ['Next round', 'Join the newsletter']][st];
   $('stWhen').textContent = nx[0];
-  $('stNext').innerHTML = '<div class="due-count">' + esc(nx[1]) + '</div><div class="due-date">We email you at every step. One email a week at most.</div>';
+  $('stNext').innerHTML = '<div class="due-count">' + esc(nx[1]) + '</div><div class="due-date">We email you at every step, and never more than once a week, apart from sign-in codes and confirmations.</div>';
   $('stPanel').className = 'due-panel' + (st === 4 && oc === 'selected' ? ' done' : '');
   $('stepper').innerHTML = STAGES.map(function (s, i) {
     var cls = i < st ? 'done' : i === st ? 'now' : '';
@@ -1387,12 +1484,13 @@ RENDER.status = function () {
 
 /* =================== 5. REVIEWER =================== */
 var curApp = null;
-function myQueue() { return pool().filter(function (a) { return eligible(a) && a.assigned.indexOf(S.reviewer) >= 0; }); }
+function myQueue() { return pool().filter(function (a) { return inScoring(a) && (a.assigned.indexOf(S.reviewer) >= 0 || S.third[a.id] === S.reviewer); }); }
 RENDER.review = function () {
   var me = RV[S.reviewer];
   $('rvName').textContent = me.name.split(' ')[0];
   $('rvPick').innerHTML = REVIEWERS.map(function (r) { return '<option value="' + r.id + '"' + (r.id === S.reviewer ? ' selected' : '') + '>' + esc(r.name + ' (' + r.org + ')') + '</option>'; }).join('');
   $('rvPick').onchange = function () { S.reviewer = this.value; curApp = null; save(); RENDER.review(); };
+  $('alumRule').hidden = S.mode !== 'C';
   $('rubricBox').innerHTML = CRIT.map(function (c, i) { return '<div><span>0' + (i + 1) + ' &middot; 1 to 5</span><b>' + esc(c.t) + '</b><p>' + esc(c.d) + '</p></div>'; }).join('');
   var q = myQueue(), done = S.rvSubmitted[S.reviewer];
   var left = q.filter(function (a) { return !S.conflicts[a.id + ':' + S.reviewer] && !(S.reviews[a.id] || {})[S.reviewer]; }).length;
@@ -1403,7 +1501,7 @@ RENDER.review = function () {
   $('bqList').innerHTML = q.map(function (a) {
     var cf = S.conflicts[a.id + ':' + S.reviewer], sc = (S.reviews[a.id] || {})[S.reviewer];
     var st = cf ? '<span class="st mag">Conflict</span>' : sc ? '<span class="st yes">' + total(sc) + '/25</span>' : '<span class="st wait">To score</span>';
-    return '<li><button data-id="' + a.id + '" aria-current="' + (a.id === curApp) + '"><b>' + esc(a.name) + '</b>' + st + '<span class="o">' + esc(a.outlet) + '</span></button></li>';
+    return '<li><button data-id="' + a.id + '" aria-current="' + (a.id === curApp) + '"><b>' + esc(a.name) + '</b>' + st + '<span class="o">' + esc(a.outlet) + (S.third[a.id] === S.reviewer ? ' &middot; third read' : '') + '</span></button></li>';
   }).join('');
   $('bqList').querySelectorAll('button').forEach(function (b) { b.onclick = function () { curApp = b.dataset.id; RENDER.review(); }; });
   renderDesk();
@@ -1414,6 +1512,11 @@ RENDER.review = function () {
   var sb = $('rvSubmit'); if (sb) sb.onclick = function () { if (!allDone) return; S.rvSubmitted[S.reviewer] = new Date().toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); log(me.name, 'Submitted scores for ' + q.length + ' applications'); save(); RENDER.review(); };
   var ro = $('rvReopen'); if (ro) ro.onclick = function () { delete S.rvSubmitted[S.reviewer]; save(); RENDER.review(); };
 };
+function othersBox(a, locked) {
+  var rv = S.reviews[a.id] || {}, others = readers(a).filter(function (r) { return r !== S.reviewer; });
+  if (!locked) return '<div class="msg info" style="font-size:0.82rem"><b>Blind scoring.</b> ' + (others.length === 2 ? 'The other two reviewers\' scores' : 'The other reviewer\'s score') + ' stay hidden until you submit your own.' + (S.third[a.id] === S.reviewer ? ' You\'re the third read: the first two averages were ' + gapOf(a).toFixed(1) + ' points apart.' : '') + '</div>';
+  return '<div class="msg ok" style="font-size:0.82rem"><b>Panel scores, now that you\'ve submitted:</b> ' + others.map(function (r) { var x = rv[r]; return esc(RV[r].name) + ' ' + (x ? total(x) + '/25' : 'not in yet'); }).join(' &middot; ') + '</div>';
+}
 function renderDesk() {
   var a = APP[curApp], box = $('bdesk');
   if (!a) { box.innerHTML = '<div class="bapp"><p>No applications assigned.</p></div>'; return; }
@@ -1426,11 +1529,11 @@ function renderDesk() {
     '<dt>Revenue today</dt><dd>' + esc(a.band) + ' a month</dd>' +
     '<dt>In three months</dt><dd>' + esc(a.diff) + '</dd>' +
     '<dt>Budget</dt><dd>' + esc(TIERS[a.tier].label) + ' tier. Tools and setup ' + money(TIERS[a.tier].amt * 0.4) + ', contract help ' + money(TIERS[a.tier].amt * 0.35) + ', promotion ' + money(TIERS[a.tier].amt * 0.25) + '.</dd>' +
-    '<dt>After the grant</dt><dd>' + esc(a.sustain) + '</dd>' +
+    '<dt>After the money</dt><dd>' + esc(a.sustain) + '</dd>' +
     '<dt>Pitch</dt><dd><a href="#" onclick="toast(\'Demo: opens the two-minute video\');return false" style="color:var(--coral-deep);font-weight:700">Watch the two-minute video &rarr;</a></dd>' +
     '<dt>Recent work</dt><dd>Three links (demo)</dd>' +
-    (a.needsProfile ? '<dt>Creator profile</dt><dd>Confirmed by Project C on Jan 9</dd>' : '') + '</dl></div>' +
-    '<div class="bscore">' + (cf ? '<div class="conflict-box"><b>Conflict flagged.</b> Project C will reassign this one. You don\'t need to score it.' + (locked ? '' : ' <button class="linkbtn" id="unflag">Undo</button>') + '</div>' :
+    (a.needsProfile ? '<dt>Creator profile</dt><dd>Confirmed by Project C on Jan 26</dd>' : '') + '</dl></div>' +
+    '<div class="bscore">' + othersBox(a, locked) + (cf ? '<div class="conflict-box"><b>Conflict flagged.</b> Project C will reassign this one. You don\'t need to score it.' + (locked ? '' : ' <button class="linkbtn" id="unflag">Undo</button>') + '</div>' :
       CRIT.map(function (c) {
         var v = draft.scores[c.k] || 0;
         return '<div class="crit"><div class="crit-h"><span>' + esc(c.t) + '<small>' + esc(c.d) + '</small></span></div><div class="pips" data-c="' + c.k + '">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" data-n="' + n + '" aria-pressed="' + (v === n) + '"' + (locked ? ' disabled' : '') + '>' + n + '</button>'; }).join('') + '</div></div>';
@@ -1457,6 +1560,7 @@ function renderDesk() {
 
 /* =================== 6. GOOGLE VIEW =================== */
 var gTab = 'rec', gFilt = { tier: '', goal: '', region: '', platform: '', min: '', status: '', source: '', q: '' }, gOpen = {};
+var GOOGLE_WHO = 'Priya Natarajan (Google)';
 function bindTabs(id, cb) {
   $(id).querySelectorAll('button').forEach(function (b) { b.onclick = function () { $(id).querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-selected', x === b); }); cb(b.dataset.t); }; });
 }
@@ -1464,72 +1568,79 @@ bindTabs('gTabs', function (t) { gTab = t; RENDER.google(); });
 function statsHtml(list) { return list.map(function (s) { return '<div class="stat"><b>' + s[0] + '</b><span>' + s[1] + '</span></div>'; }).join(''); }
 function detailRow(a, cols) {
   var rv = S.reviews[a.id] || {};
-  return '<tr class="expand"><td colspan="' + cols + '"><div class="scoregrid">' + a.assigned.map(function (rid) {
-    var r = rv[rid], cf = S.conflicts[a.id + ':' + rid];
-    return '<div><b>' + esc(RV[rid].name) + '</b> <span class="small">' + esc(RV[rid].org) + '</span>' + (cf ? ' <span class="st mag">Conflict, reassigning</span>' : !r ? ' <span class="st wait">Not scored yet</span>' :
+  return '<tr class="expand"><td colspan="' + cols + '"><div class="scoregrid">' + readers(a).map(function (rid) {
+    var r = rv[rid], cf = S.conflicts[a.id + ':' + rid], third = S.third[a.id] === rid;
+    return '<div><b>' + esc(RV[rid].name) + '</b> <span class="small">' + esc(RV[rid].org) + (third ? ' &middot; third read' : '') + '</span>' + (cf ? ' <span class="st mag">Conflict, reassigning</span>' : !r ? ' <span class="st wait">Not scored yet</span>' :
       '<table><tr>' + CRIT.map(function (c) { return '<th>' + esc(c.t) + '</th>'; }).join('') + '<th>Total</th></tr><tr>' + CRIT.map(function (c) { return '<td>' + r.scores[c.k] + '</td>'; }).join('') + '<td><b>' + total(r) + '</b></td></tr></table><div class="rnote">' + esc(r.note) + (r.tier ? ' <b>Suggests ' + TIERS[r.tier].label + '.</b>' : '') + '</div>') + '</div>';
-  }).join('') + '</div><p class="small" style="margin-top:0.8rem"><b>Project:</b> ' + esc(a.project) + ' &middot; <b>In three months:</b> ' + esc(a.diff) + ' &middot; <b>Source tag:</b> ' + esc(SRC[a.source]) + (S.mode === 'C' ? ' &middot; <b>Window:</b> ' + a.window : '') + '</p></td></tr>';
+  }).join('') + '</div><p class="small" style="margin-top:0.8rem"><b>Project:</b> ' + esc(a.project) + ' &middot; <b>In three months:</b> ' + esc(a.diff) + ' &middot; <b>Source tag:</b> ' + esc(SRC[a.source]) + (isAlum(a) ? ' &middot; <b>Lab alum:</b> ' + esc(a.alum || 'matched by hand') : '') + (needsThird(a) ? ' &middot; <b>Score gap:</b> ' + gapOf(a).toFixed(1) + ' points, so a third reviewer scored it' : '') + '</p></td></tr>';
 }
 function personCell(a) { return '<td class="person"><b>' + esc(a.name) + '</b><span>' + esc(a.outlet) + ' &middot; ' + esc(a.handle) + '</span></td>'; }
+function scoreCell(a) {
+  var sc = avg(a); if (sc == null) return '<td class="num"><span class="small">None yet</span></td>';
+  return '<td class="num"><b>' + sc.toFixed(1) + '</b>/25' + (bonus(a) ? ' <span class="st yes" title="Lab alumni priority">+' + ALUM_BONUS + ' alum</span>' : '') + ' <span class="small">' + nScored(a) + ' reads</span></td>';
+}
 RENDER.google = function () {
-  var P = pool(), rec = recommended(), alt = alternates(), appr = approved();
+  var P = pool(), plan = recPlan(), appr = approved();
   var declined = P.filter(function (a) { return S.decisions[a.id] === 'declined'; }).length;
-  $('gStats').innerHTML = statsHtml([[P.length, 'Applications'], [P.filter(eligible).length, 'Eligible'], [P.filter(function (a) { return eligible(a) && nScored(a) >= 2; }).length, 'Fully scored'], [rec.length, 'Recommended'], [appr.length, 'Approved'], [declined, 'Declined']]);
+  $('gStats').innerHTML = statsHtml([[P.length, 'Applications'], [P.filter(eligible).length, 'Eligible'], [P.filter(inScoring).length, 'Passed first sort'], [P.filter(function (a) { return inScoring(a) && fullyScored(a); }).length, 'Fully scored'], [appr.length, 'Approved'], [declined, 'Declined']]);
   ['rec', 'all', 'dash'].forEach(function (t) { $('g-' + t).hidden = t !== gTab; });
-  if (gTab === 'rec') renderRec(rec, alt, appr);
-  if (gTab === 'all') renderAll(P);
+  if (gTab === 'rec') renderRec(plan, appr);
+  if (gTab === 'all') renderAll(P, plan);
   if (gTab === 'dash') renderDash($('g-dash'));
 };
-function renderRec(rec, alt, appr) {
-  var spent = 0; appr.forEach(function (a) { spent += TIERS[recTier(a)].amt; });
-  var planned = 0; rec.forEach(function (a) { planned += TIERS[recTier(a)].amt; });
-  var pct = Math.min(100, spent / GRANT_POOL * 100);
+function canApprove(a) { return totalFor(approved()) + TIERS[recTier(a)].amt <= FUND_POOL; }
+function renderRec(plan, appr) {
+  var rec = plan.rec, alt = plan.alt, spent = totalFor(appr), planned = totalFor(rec);
+  var pct = Math.min(100, spent / FUND_POOL * 100);
   var row = function (a, i, isAlt) {
-    var d = S.decisions[a.id], t = recTier(a), sc = avg(a);
-    return '<tr class="clicky' + (d === 'declined' ? ' declined' : '') + '" data-id="' + a.id + '"><td class="num">' + (isAlt ? 'Alt ' : '') + (i + 1) + '</td>' + personCell(a) + '<td>' + esc(a.region) + '</td><td>' + esc(a.platform) + '</td><td>' + esc(GOALS[a.goal]) + '</td><td class="num">' + TIERS[t].label + ' &middot; ' + money(TIERS[t].amt) + (t !== a.tier ? '<br><span class="small">asked ' + TIERS[a.tier].label + '</span>' : '') + '</td><td class="num"><b>' + sc.toFixed(1) + '</b>/25 <span class="small">' + nScored(a) + ' of 2</span></td>' +
-      '<td><div class="pair">' + (d ? '<span class="st ' + (d === 'approved' ? 'yes' : 'no') + '">' + d + '</span><button class="mini" data-undo="' + a.id + '">Undo</button>' : '<button class="mini go" data-ap="' + a.id + '">Approve</button><button class="mini stop" data-de="' + a.id + '">Decline</button>') + '</div></td></tr>' + (gOpen[a.id] ? detailRow(a, 8) : '');
+    var d = S.decisions[a.id], t = recTier(a), why = plan.reasons[a.id] || plan.out[a.id] || '', rank = plan.straight.indexOf(a) + 1;
+    return '<tr class="clicky' + (d === 'declined' ? ' declined' : '') + '" data-id="' + a.id + '"><td class="num">' + (isAlt ? 'Alt ' : '') + (i + 1) + '<br><span class="small">ranked #' + rank + '</span></td>' + personCell(a) + '<td>' + esc(a.region) + '</td><td>' + esc(a.platform) + '</td><td>' + esc(GOALS[a.goal]) + '</td><td class="num">' + TIERS[t].label + ' &middot; ' + money(TIERS[t].amt) + (t !== a.tier ? '<br><span class="small">asked ' + TIERS[a.tier].label + '</span>' : '') + '</td>' + scoreCell(a) +
+      '<td style="max-width:260px">' + (why ? '<span class="small" style="color:var(--ink)">' + esc(why) + '</span>' : '<span class="small">Straight ranking</span>') + '</td>' +
+      '<td><div class="pair">' + (d ? '<span class="st ' + (d === 'approved' ? 'yes' : 'no') + '">' + d + '</span><button class="mini" data-undo="' + a.id + '">Undo</button>' : '<button class="mini go" data-ap="' + a.id + '">Approve</button><button class="mini stop" data-de="' + a.id + '">Decline</button>') + '</div></td></tr>' + (gOpen[a.id] ? detailRow(a, 9) : '');
   };
-  var head = '<tr><th>#</th><th>Creator</th><th>Region</th><th>Platform</th><th>Goal</th><th>Tier</th><th>Avg score</th><th>Decision</th></tr>';
-  $('g-rec').innerHTML = '<div class="budgetline"><div><span class="lbl">Approved so far</span><b>' + money(spent) + '</b> <span class="small">of ' + money(GRANT_POOL) + ' for grants &middot; the recommended 30 add up to ' + money(planned) + '</span></div><div class="pair"><button class="btn btn-fill" id="apAll">Approve all remaining</button></div><div class="meter' + (spent > GRANT_POOL ? ' over' : ' coral') + '"><span style="width:' + pct + '%"></span></div></div>' +
-    '<div class="table-tools"><span class="small">Click any row to see both reviewers\' scores and notes. Project C picked these 30 for score and for a mix of regions, platforms and project types.</span></div>' +
+  var head = '<tr><th>#</th><th>Creator</th><th>Region</th><th>Platform</th><th>Goal</th><th>Size</th><th>Avg score</th><th>Why it\'s here</th><th>Decision</th></tr>';
+  var changes = Object.keys(plan.reasons).length;
+  $('g-rec').innerHTML = '<div class="budgetline"><div><span class="lbl">Approved so far</span><b>' + money(spent) + '</b> <span class="small">of the ' + money(FUND_POOL) + ' cap on creator funding &middot; the recommended 30 add up to ' + money(planned) + '</span></div><div class="pair"><button class="btn btn-fill" id="apAll">Approve all remaining</button></div><div class="meter' + (spent > FUND_POOL ? ' over' : ' coral') + '"><span style="width:' + pct + '%"></span></div></div>' +
+    '<div class="table-tools"><span class="small">Project C\'s recommended 30 start from the straight ranking. ' + (changes ? '<b>' + changes + ' change' + (changes === 1 ? '' : 's') + ' from the ranking, each with a reason.</b> ' : 'No changes from the ranking. ') + (S.mode === 'C' ? 'Lab alumni carry a +' + ALUM_BONUS + ' priority on their score. ' : '') + 'Click a row for every reviewer\'s scores and notes. Approvals stop at the $180,000 cap.</span></div>' +
     '<div class="table-scroll"><table class="prog">' + head + rec.map(function (a, i) { return row(a, i, false); }).join('') + '</table></div>' +
-    '<h3 class="h-display" style="font-size:1.8rem;margin:2rem 0 0.8rem">Alternates</h3><p class="small" style="margin-bottom:0.8rem">If you decline someone above, approve an alternate to keep the group at 30.</p>' +
+    '<h3 class="h-display" style="font-size:1.8rem;margin:2rem 0 0.8rem">Alternates</h3><p class="small" style="margin-bottom:0.8rem">If you decline someone above, or a selected creator doesn\'t accept within five business days, the next alternate moves up.</p>' +
     '<div class="table-scroll"><table class="prog">' + head + alt.map(function (a, i) { return row(a, i, true); }).join('') + '</table></div>';
-  bindDecisions($('g-rec'), 'rec');
-  $('apAll').onclick = function () { var n = 0; rec.forEach(function (a) { if (!S.decisions[a.id]) { S.decisions[a.id] = 'approved'; n++; } }); log('Priya Natarajan (Google)', 'Approved ' + n + ' recommended creators'); save(); RENDER.google(); toast(n + ' approved'); };
+  bindDecisions($('g-rec'));
+  $('apAll').onclick = function () { var n = 0, held = 0; rec.forEach(function (a) { if (!S.decisions[a.id]) { if (canApprove(a)) { S.decisions[a.id] = 'approved'; n++; } else held++; } }); log(GOOGLE_WHO, 'Approved ' + n + ' recommended creators'); save(); RENDER.google(); toast(n + ' approved' + (held ? '. ' + held + ' held back: they would go over the $180,000 cap' : '')); };
 }
-function bindDecisions(root, which) {
-  root.querySelectorAll('[data-ap]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); S.decisions[b.dataset.ap] = 'approved'; log('Priya Natarajan (Google)', 'Approved ' + b.dataset.ap); save(); RENDER.google(); }; });
-  root.querySelectorAll('[data-de]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); S.decisions[b.dataset.de] = 'declined'; log('Priya Natarajan (Google)', 'Declined ' + b.dataset.de); save(); RENDER.google(); }; });
+function bindDecisions(root) {
+  root.querySelectorAll('[data-ap]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); var a = APP[b.dataset.ap]; if (!canApprove(a)) { toast('That would put creator funding at ' + money(totalFor(approved()) + TIERS[recTier(a)].amt) + ', over the $180,000 cap. Lower a size in the admin console first.'); return; } S.decisions[a.id] = 'approved'; log(GOOGLE_WHO, 'Approved ' + a.id); save(); RENDER.google(); }; });
+  root.querySelectorAll('[data-de]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); S.decisions[b.dataset.de] = 'declined'; log(GOOGLE_WHO, 'Declined ' + b.dataset.de); save(); RENDER.google(); }; });
   root.querySelectorAll('[data-undo]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); delete S.decisions[b.dataset.undo]; save(); RENDER.google(); }; });
   root.querySelectorAll('tr.clicky').forEach(function (tr) { tr.onclick = function () { gOpen[tr.dataset.id] = !gOpen[tr.dataset.id]; RENDER.google(); }; });
 }
-function filtered(P) {
+function filtered(P, plan) {
   var f = gFilt, q = f.q.toLowerCase();
+  var rankOf = function (a) { var i = plan.straight.indexOf(a); return i < 0 ? 9999 : i; };
   return P.filter(function (a) {
     var sc = avg(a);
     return (!f.tier || recTier(a) === f.tier) && (!f.goal || a.goal === f.goal) && (!f.region || a.region === f.region) && (!f.platform || a.platforms.indexOf(f.platform) >= 0) && (!f.min || (sc != null && sc >= +f.min)) && (!f.status || stageOf(a) === f.status) && (!f.source || a.source === f.source) && (!q || (a.name + ' ' + a.outlet + ' ' + a.handle).toLowerCase().indexOf(q) >= 0);
-  }).sort(function (x, y) { return (avg(y) || 0) - (avg(x) || 0); });
+  }).sort(function (x, y) { return rankOf(x) - rankOf(y); });
 }
 function sel(k, label, opts) { return '<select data-f="' + k + '" aria-label="' + label + '"><option value="">' + label + ': all</option>' + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (gFilt[k] === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>'; }
-function renderAll(P) {
-  var list = filtered(P);
+function renderAll(P, plan) {
+  var list = filtered(P, plan);
   $('g-all').innerHTML = '<div class="table-tools">' +
     '<input type="search" data-f="q" placeholder="Find a creator or outlet" value="' + esc(gFilt.q) + '">' +
-    sel('tier', 'Tier', Object.keys(TIERS).map(function (k) { return [k, TIERS[k].label]; })) +
+    sel('tier', 'Size', Object.keys(TIERS).map(function (k) { return [k, TIERS[k].label]; })) +
     sel('goal', 'Goal', Object.keys(GOALS).map(function (k) { return [k, GOALS[k]]; })) +
     sel('region', 'Region', REGIONS.map(function (r) { return [r.r, r.r]; })) +
     sel('platform', 'Platform', PLATFORMS.map(function (p) { return [p, p]; })) +
     sel('min', 'Score', [['20', '20 and up'], ['17', '17 and up'], ['14', '14 and up']]) +
-    sel('status', 'Status', ['Approved', 'Recommended', 'Alternate', 'Declined', 'Not shortlisted', 'In review', 'Screened out'].map(function (s) { return [s, s]; })) +
+    sel('status', 'Status', ['Approved', 'Recommended', 'Alternate', 'Declined', 'Not shortlisted', 'In review', 'Third read', 'Not advanced', 'Screened out'].map(function (s) { return [s, s]; })) +
     sel('source', 'Source', SOURCES.map(function (s) { return [s[0], s[1]]; })) +
     '<span class="small">' + list.length + ' of ' + P.length + '</span></div>' +
-    '<div class="table-scroll"><table class="prog"><tr><th>ID</th><th>Creator</th><th>Region</th><th>Platforms</th><th>Followers</th><th>Goal</th><th>Tier</th><th>Avg score</th><th>Source</th><th>Status</th></tr>' +
-    list.map(function (a) { var sc = avg(a); return '<tr class="clicky" data-id="' + a.id + '"><td class="num">' + a.id + '</td>' + personCell(a) + '<td>' + esc(a.region) + '</td><td>' + esc(a.platforms.join(', ')) + '</td><td class="num">' + a.followers.toLocaleString() + '</td><td>' + esc(GOALS[a.goal]) + '</td><td>' + TIERS[recTier(a)].label + '</td><td class="num">' + (sc == null ? '<span class="small">None yet</span>' : '<b>' + sc.toFixed(1) + '</b> <span class="small">' + nScored(a) + '/2</span>') + '</td><td>' + esc(SRC[a.source]) + '</td><td>' + stTag(stageOf(a)) + '</td></tr>' + (gOpen[a.id] ? detailRow(a, 10) : ''); }).join('') + '</table></div>';
+    '<div class="table-scroll"><table class="prog"><tr><th>Rank</th><th>Creator</th><th>Region</th><th>Platforms</th><th>Biggest platform</th><th>Goal</th><th>Size</th><th>Avg score</th><th>Source</th><th>Status</th></tr>' +
+    list.map(function (a) { var rk = plan.straight.indexOf(a) + 1; return '<tr class="clicky" data-id="' + a.id + '"><td class="num">' + (rk ? '#' + rk : '<span class="small">' + a.id + '</span>') + '</td>' + personCell(a) + '<td>' + esc(a.region) + '</td><td>' + esc(a.platforms.join(', ')) + '</td><td class="num">' + a.followers.toLocaleString() + '</td><td>' + esc(GOALS[a.goal]) + '</td><td>' + TIERS[recTier(a)].label + '</td>' + scoreCell(a) + '<td>' + esc(SRC[a.source]) + '</td><td>' + stTag(stageOf(a)) + '</td></tr>' + (gOpen[a.id] ? detailRow(a, 10) : ''); }).join('') + '</table></div>';
   $('g-all').querySelectorAll('[data-f]').forEach(function (el) {
-    el[el.tagName === 'INPUT' ? 'oninput' : 'onchange'] = function () { gFilt[el.dataset.f] = el.value; renderAll(P); if (el.tagName === 'INPUT') { var n = $('g-all').querySelector('input[data-f=q]'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); } };
+    el[el.tagName === 'INPUT' ? 'oninput' : 'onchange'] = function () { gFilt[el.dataset.f] = el.value; renderAll(P, plan); if (el.tagName === 'INPUT') { var n = $('g-all').querySelector('input[data-f=q]'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); } };
   });
-  bindDecisions($('g-all'), 'all');
+  bindDecisions($('g-all'));
 }
 var FUN = ['Visited', 'Started', 'Submitted', 'Eligible', 'Scored', 'Shortlisted', 'Approved', 'Agreement signed', 'First payment', 'Final report', 'Second payment'];
 var VISIT = {}; SOURCES.forEach(function (s, i) { var r2 = rng(900 + i); VISIT[s[0]] = [4 + r2() * 5, 1.3 + r2() * 0.8]; });
@@ -1540,7 +1651,7 @@ function funnelFor(list, srcKey) {
   else { SOURCES.forEach(function (s) { var n = list.filter(function (a) { return a.source === s[0]; }).length; vis += Math.round(n * VISIT[s[0]][0]) + 12; st += Math.round(n * VISIT[s[0]][1]) + 2; }); }
   var shortIds = recommended().concat(alternates()).map(function (a) { return a.id; });
   var ap = P.filter(function (a) { return S.decisions[a.id] === 'approved'; });
-  return [vis, st, sub, P.filter(eligible).length, P.filter(function (a) { return eligible(a) && nScored(a) >= 2; }).length, P.filter(function (a) { return shortIds.indexOf(a.id) >= 0; }).length, ap.length,
+  return [vis, st, sub, P.filter(eligible).length, P.filter(function (a) { return inScoring(a) && fullyScored(a); }).length, P.filter(function (a) { return shortIds.indexOf(a.id) >= 0; }).length, ap.length,
     ap.filter(function (a) { return payOf(a.id).agreement; }).length, ap.filter(function (a) { return payOf(a.id).pay1; }).length, ap.filter(function (a) { return payOf(a.id).report; }).length, ap.filter(function (a) { return payOf(a.id).pay2; }).length];
 }
 var dashSrc = '';
@@ -1559,154 +1670,198 @@ function renderDash(root) {
 }
 function fastForward() {
   recommended().forEach(function (a, i) {
-    if (!S.decisions[a.id]) S.decisions[a.id] = 'approved';
+    if (!S.decisions[a.id] && canApprove(a)) S.decisions[a.id] = 'approved';
+    if (S.decisions[a.id] !== 'approved') return;
     var r = rng(i + 77), p = payOf(a.id);
     p.agreement = r() < 0.97; p.tax = p.agreement && r() < 0.95; p.pay1 = p.tax; p.report = p.pay1 && r() < 0.35; p.pay2 = p.report && r() < 0.6;
   });
   log('Demo', 'Fast-forwarded to mid-March'); save(); RENDER[S.view](); toast('Demo is now mid-March');
 }
 $('gCsv').onclick = function () {
-  var rows = [['ID', 'Name', 'Outlet', 'Handle', 'City', 'Region', 'Platforms', 'Followers', 'Goal', 'Tier asked', 'Tier recommended', 'Avg score', 'Scores in', 'Status', 'Source tag', 'Window', 'Project']];
-  pool().forEach(function (a) { var sc = avg(a); rows.push([a.id, a.name, a.outlet, a.handle, a.city, a.region, a.platforms.join('; '), a.followers, GOALS[a.goal], TIERS[a.tier].label, TIERS[recTier(a)].label, sc == null ? '' : sc.toFixed(1), nScored(a), stageOf(a), SRC[a.source], a.window, a.project]); });
+  var plan = recPlan(), rows = [['Rank', 'ID', 'Name', 'Outlet', 'Handle', 'City', 'Region', 'Platforms', 'Followers on biggest platform', 'Goal', 'Size asked', 'Size recommended', 'Avg score', 'Alumni priority', 'Reads', 'Status', 'Reason for change', 'Source tag', 'Lab alum', 'Project']];
+  pool().forEach(function (a) { var sc = avg(a), rk = plan.straight.indexOf(a) + 1; rows.push([rk || '', a.id, a.name, a.outlet, a.handle, a.city, a.region, a.platforms.join('; '), a.followers, GOALS[a.goal], TIERS[a.tier].label, TIERS[recTier(a)].label, sc == null ? '' : sc.toFixed(1), bonus(a) || '', nScored(a), stageOf(a), plan.reasons[a.id] || plan.out[a.id] || '', SRC[a.source], isAlum(a) ? 'Yes' : '', a.project]); });
   csvDownload('growth-catalyst-applicants-demo.csv', rows); toast('Spreadsheet downloaded. No email addresses in it.');
 };
 
-/* =================== 7. GRANTEE =================== */
-var SLOTS = ['Tue Feb 3 · 11:00 AM ET', 'Wed Feb 4 · 2:00 PM ET', 'Thu Feb 5 · 10:00 AM ET', 'Mon Feb 9 · 1:00 PM ET', 'Tue Feb 10 · 4:00 PM ET'];
-var SLOTS2 = { feb: ['Tue Feb 24 · 11:00 AM ET', 'Wed Feb 25 · 3:00 PM ET', 'Fri Feb 27 · 10:00 AM ET'], mar: ['Tue Mar 17 · 11:00 AM ET', 'Thu Mar 19 · 2:00 PM ET', 'Mon Mar 23 · 1:00 PM ET'] };
+/* =================== 7. FUNDED CREATOR =================== */
+var COACH = 'Eric Rynston-Lobel';
+var SLOTS = {
+  kickoff: ['Mon Feb 22 · 11:00 AM ET', 'Tue Feb 23 · 11:00 AM ET', 'Thu Feb 25 · 2:00 PM ET', 'Mon Mar 1 · 1:00 PM ET', 'Wed Mar 3 · 4:00 PM ET'],
+  mar: ['Tue Mar 23 · 11:00 AM ET', 'Wed Mar 24 · 3:00 PM ET', 'Fri Mar 26 · 10:00 AM ET'],
+  apr: ['Mon Apr 5 · 11:00 AM ET', 'Tue Apr 6 · 2:00 PM ET', 'Thu Apr 8 · 1:00 PM ET']
+};
+var BASE_Q = [['aud', 'Followers on your biggest platform'], ['rev', 'Monthly revenue range'], ['streams', 'Revenue streams'], ['ai', 'AI tools in use']];
+function baselineFor(who) { var e = S.coachLog.find(function (c) { return c.who === who && c.base; }); return e ? e.base : null; }
 var bookFor = null;
-RENDER.grantee = function () {
-  var g = S.grantee;
+RENDER.funded = function () {
+  var g = S.funded;
   var items = [
-    ['agreement', 'Agreement signed', 'Project C marks this', true],
-    ['tax', 'Tax form received (W-9 or W-8BEN)', 'Project C marks this', true],
-    ['kickoff', 'Kickoff call booked', g.kickoff ? g.kickoff : 'Checks itself when you book', false],
-    ['pay1', 'First payment sent: $3,750 (75%)', 'Project C marks this', true],
-    ['feb', 'February coaching call', g.feb ? g.feb : 'Checks itself when you book', false],
-    ['mar', 'March coaching call', g.mar ? g.mar : 'Checks itself when you book', false],
-    ['report', 'Final report submitted', g.report ? 'Sent ' + g.report : 'Due April 15', false],
-    ['pay2', 'Second payment sent: $1,250 (25%)', g.report ? 'Project C sends this after your report' : 'Unlocks after your final report', true]
+    ['agreement', 'Accepted and signed your agreement', 'Within five business days of Feb 9 &middot; Project C marks this'],
+    ['tax', 'Tax form received (W-9 or W-8BEN)', 'Project C marks this'],
+    ['pay1', 'First payment sent: $3,750 (75%)', 'Feb 19 &middot; Project C marks this'],
+    ['kickoff', 'Kickoff call', g.kickoff ? esc(g.kickoff) : 'Book on Calendly by Mar 5'],
+    ['mar', 'March coaching call', g.mar ? esc(g.mar) : 'Checks itself when you book'],
+    ['apr', 'April coaching call', g.apr ? esc(g.apr) : 'Checks itself when you book'],
+    ['report', g.closing ? 'Closing report submitted' : 'Final report submitted', g.report ? 'Sent ' + esc(g.report) : 'Due April 15'],
+    ['pay2', 'Second payment sent: $1,250 (25%)', g.closing ? 'Not made after a closing report' : g.report ? 'Project C sends this after your report' : 'Unlocks after your final report']
   ];
   var n = items.filter(function (i) { return !!g[i[0]]; }).length;
-  $('gtCount').textContent = n + ' of ' + items.length;
-  $('gtMeter').style.width = (n / items.length * 100) + '%';
-  $('gtList').innerHTML = items.map(function (i) { var on = !!g[i[0]]; return '<li class="' + (on ? 'done' : '') + '"><label><input type="checkbox" disabled' + (on ? ' checked' : '') + '><span><b>' + esc(i[1]) + '</b><span class="auto">' + esc(i[2]) + '</span></span></label></li>'; }).join('');
-  var next = !g.kickoff ? ['Book your kickoff call', 'Within two weeks of your first payment, by Feb 10', '#coaching'] : !g.feb ? ['Book your February call', 'Any time before Feb 27', '#coaching'] : !g.mar ? ['Book your March call', 'Any time before Mar 27', '#coaching'] : !g.report ? ['Send your final report', 'Due April 15', '#finalreport'] : !g.pay2 ? ['Second payment on its way', 'Project C sends it within ten business days', ''] : ['All done', 'Thank you for building this with us', ''];
-  $('gtDue').className = 'due-panel' + (g.pay2 ? ' done' : '');
-  $('gtDue').innerHTML = '<div class="due-head"><span>Next up</span><span>' + n + '/' + items.length + '</span></div><div class="due-body"><div class="due-count">' + esc(next[0]) + '</div><div class="due-date">' + esc(next[1]) + '</div>' + (next[2] ? '<a class="btn btn-fill" style="align-self:flex-start;margin-top:0.6rem" href="' + next[2] + '">Do it now</a>' : '') + '</div>';
-  $('gtPay').innerHTML = [['Jan 27', 'Installment 1', '$3,750', '75% of your grant, sent after your agreement and tax form and Google\'s payment to Project C.', g.pay1 ? '<span class="st yes">Sent</span>' : '<span class="st wait">Pending</span>'], ['By Apr 30', 'Installment 2', '$1,250', 'The last 25%, sent after you submit your final report.', g.pay2 ? '<span class="st yes">Sent</span>' : g.report ? '<span class="st part">Processing</span>' : '<span class="st wait">After report</span>']].map(function (r, i) {
-    return '<div class="lrow' + ((i === 0 && !g.pay1) || (i === 1 && g.pay1 && !g.pay2) ? ' is-next' : '') + '"><div class="ldate"><b>' + r[2] + '</b><span>' + r[0] + '</span></div><div class="lbody"><div class="lno">' + r[1] + '</div><p>' + r[3] + '</p></div><div class="llinks">' + r[4] + '</div></div>';
+  $('fcCount').textContent = n + ' of ' + items.length;
+  $('fcMeter').style.width = (n / items.length * 100) + '%';
+  $('fcList').innerHTML = items.map(function (i) { var on = !!g[i[0]]; return '<li class="' + (on ? 'done' : '') + '"><label><input type="checkbox" disabled' + (on ? ' checked' : '') + '><span><b>' + i[1] + '</b><span class="auto">' + i[2] + '</span></span></label></li>'; }).join('');
+  var next = !g.kickoff ? ['Book your kickoff', 'Within two weeks of your first payment, by March 5', '#coaching'] : !g.mar ? ['Book your March call', 'Any time before March 26', '#coaching'] : !g.apr ? ['Book your April call', 'Before coaching wraps on April 9', '#coaching'] : !g.report ? ['Send your final report', 'Due Thursday, April 15', '#finalreport'] : g.closing ? ['Closing report received', 'Thank you for telling us how it went', ''] : !g.pay2 ? ['Second payment on its way', 'Project C sends it within ten business days', ''] : ['All done', 'Thank you for building this with us', ''];
+  $('fcDue').className = 'due-panel' + (g.pay2 || g.closing ? ' done' : '');
+  $('fcDue').innerHTML = '<div class="due-head"><span>Next up</span><span>' + n + '/' + items.length + '</span></div><div class="due-body"><div class="due-count">' + esc(next[0]) + '</div><div class="due-date">' + esc(next[1]) + '</div>' + (next[2] ? '<a class="btn btn-fill" style="align-self:flex-start;margin-top:0.6rem" href="' + next[2] + '">Do it now</a>' : '') + '</div>';
+  $('fcPay').innerHTML = [['Feb 19', 'Installment 1', '$3,750', '75% of your funding, sent after you sign your agreement and send your tax form.', g.pay1 ? '<span class="st yes">Sent</span>' : '<span class="st wait">Pending</span>'], ['After Apr 15', 'Installment 2', '$1,250', g.closing ? 'Not made, because you filed a closing report. You keep the first payment.' : 'The last 25%, sent after you submit your final report. No final report, no second payment.', g.pay2 ? '<span class="st yes">Sent</span>' : g.closing ? '<span class="st no">Not made</span>' : g.report ? '<span class="st part">Processing</span>' : '<span class="st wait">After report</span>']].map(function (r, i) {
+    return '<div class="lrow' + ((i === 0 && !g.pay1) || (i === 1 && g.pay1 && !g.pay2 && !g.closing) ? ' is-next' : '') + '"><div class="ldate"><b>' + r[2] + '</b><span>' + r[0] + '</span></div><div class="lbody"><div class="lno">' + r[1] + '</div><p>' + r[3] + '</p></div><div class="llinks">' + r[4] + '</div></div>';
   }).join('');
-  var calls = [['kickoff', 'Kickoff', 'By Feb 10', 'Turn your application into a plan with three milestones.', SLOTS], ['feb', 'February check-in', 'Late February', 'How the first milestone went and what is stuck.', SLOTS2.feb], ['mar', 'March check-in', 'Late March', 'Results so far and what goes in your final report.', SLOTS2.mar]];
-  $('gtCoach').innerHTML = '<div class="ledger-wrap">' + calls.map(function (c) {
+  var calls = [['kickoff', 'Kickoff', 'By Mar 5', 'Turn your application into a plan with milestones. Your coach records where you\'re starting from.'], ['mar', 'March check-in', 'Late March', 'How the first milestone went and what\'s stuck.'], ['apr', 'April check-in', 'By Apr 9', 'Results so far and what goes in your final report.']];
+  $('fcCoach').innerHTML = '<div class="ledger-wrap">' + calls.map(function (c, i) {
     var bk = g[c[0]];
-    return '<div class="lrow' + (bookFor === c[0] ? ' is-next' : '') + '"><div class="ldate"><b>' + (c[0] === 'kickoff' ? '01' : c[0] === 'feb' ? '02' : '03') + '</b><span>' + c[2] + '</span></div><div class="lbody"><div class="lno">With Jordan Pike</div><h3>' + c[1] + '</h3><p>' + c[3] + '</p>' +
-      (bookFor === c[0] ? '<div class="slotgrid" style="margin-top:0.9rem">' + c[4].map(function (s) { return '<button data-slot="' + esc(s) + '"><b>' + esc(s.split(' · ')[0]) + '</b><span>' + esc(s.split(' · ')[1]) + ' &middot; 45 min</span></button>'; }).join('') + '</div>' : '') +
-      '</div><div class="llinks">' + (bk ? '<span class="st yes">Booked</span><span class="small">' + esc(bk) + '</span><a href="#" class="small" style="color:var(--coral-deep);font-weight:700" onclick="toast(\'Demo: Zoom link\');return false">Zoom link</a>' : '<button class="mini on" data-book="' + c[0] + '">' + (bookFor === c[0] ? 'Pick a time' : 'Book') + '</button>') + '</div></div>';
-  }).join('') + '</div><p class="small" style="margin-top:0.8rem">Times show in your time zone. Need to move a call? Use the link in the confirmation email.</p>';
-  $('gtCoach').querySelectorAll('[data-book]').forEach(function (b) { b.onclick = function () { bookFor = b.dataset.book; RENDER.grantee(); }; });
-  $('gtCoach').querySelectorAll('[data-slot]').forEach(function (b) { b.onclick = function () { g[bookFor] = b.dataset.slot; log('Marisol Vega', 'Booked ' + bookFor + ' call: ' + b.dataset.slot); bookFor = null; save(); RENDER.grantee(); toast('Booked. Confirmation sent.'); }; });
-  $('gtReport').innerHTML = g.report
-    ? '<div class="locked" style="margin-top:0"><div class="lock">&#10003;</div><div><h3>Report received</h3><p class="small">Sent ' + esc(g.report) + '. Project C reviews it and sends your last $1,250. <button class="linkbtn" id="rpUndo">Demo: reopen</button></p></div></div>'
-    : '<form class="form" id="rpForm" style="max-width:880px"><div class="fgrid">' +
-      '<div class="fld full"><label class="lbl">What did you build?</label><textarea placeholder="Links welcome"></textarea></div>' +
-      '<div class="fld"><label class="lbl">Where you started</label><input type="text" placeholder="e.g. 0 paying members"></div><div class="fld"><label class="lbl">Where you are now</label><input type="text" placeholder="e.g. 64 paying members"></div>' +
-      '<div class="fld full"><label class="lbl">How you spent the grant</label><textarea placeholder="Line by line, against your budget"></textarea></div>' +
-      '<div class="fld full"><label class="lbl">Which Google tools did you use, if any?</label><input type="text" placeholder="YouTube, Search, Gemini..."></div>' +
-      '<div class="fld full"><label class="lbl">What would you do differently?</label><textarea></textarea></div>' +
-      '<div class="fld full"><label class="checkrow" style="margin:0"><input type="checkbox"> Project C can use my answers in a short case study for Google.</label></div>' +
-      '</div><div class="pair"><button class="btn btn-coral" type="submit">Submit final report &rarr;</button></div></form>';
-  var f = $('rpForm'); if (f) f.onsubmit = function (e) { e.preventDefault(); g.report = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); log('Marisol Vega', 'Submitted final report. Second payment unlocked.'); save(); RENDER.grantee(); toast('Report sent. Second payment unlocked for Project C.'); };
-  var u = $('rpUndo'); if (u) u.onclick = function () { g.report = null; g.pay2 = false; save(); RENDER.grantee(); };
+    return '<div class="lrow' + (bookFor === c[0] ? ' is-next' : '') + '"><div class="ldate"><b>0' + (i + 1) + '</b><span>' + c[2] + '</span></div><div class="lbody"><div class="lno">With ' + COACH + ' &middot; 45 min on Zoom</div><h3>' + c[1] + '</h3><p>' + c[3] + '</p>' +
+      (bookFor === c[0] ? '<div style="margin-top:0.9rem;border:var(--rule)"><div style="padding:0.55rem 0.8rem;background:var(--porcelain);border-bottom:var(--rule);font-size:0.7rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;display:flex;justify-content:space-between"><span>Calendly &middot; ' + COACH + '</span><span>Demo embed</span></div><div class="slotgrid" style="border:none">' + SLOTS[c[0]].map(function (s) { var p = s.split(' · '); return '<button data-slot="' + esc(s) + '"><b>' + esc(p[0]) + '</b><span>' + esc(p[1]) + '</span></button>'; }).join('') + '</div></div>' : '') +
+      '</div><div class="llinks">' + (bk ? '<span class="st yes">Booked</span><span class="small">' + esc(bk) + '</span><a href="#" class="small" style="color:var(--coral-deep);font-weight:700" onclick="toast(\'Demo: reschedule through the Calendly email\');return false">Reschedule</a>' : '<button class="mini on" data-book="' + c[0] + '">' + (bookFor === c[0] ? 'Pick a time' : 'Book on Calendly') + '</button>') + '</div></div>';
+  }).join('') + '</div><p class="small" style="margin-top:0.8rem">Calendly shows times in your time zone and sends the Zoom link.</p>';
+  $('fcCoach').querySelectorAll('[data-book]').forEach(function (b) { b.onclick = function () { bookFor = b.dataset.book; RENDER.funded(); }; });
+  $('fcCoach').querySelectorAll('[data-slot]').forEach(function (b) { b.onclick = function () { g[bookFor] = b.dataset.slot; log('Marisol Vega', 'Booked ' + bookFor + ' call on Calendly: ' + b.dataset.slot); bookFor = null; save(); RENDER.funded(); toast('Booked. Calendly sent the invite.'); }; });
+  var base = baselineFor('Marisol Vega');
+  if (g.report) {
+    $('fcReport').innerHTML = '<div class="locked" style="margin-top:0"><div class="lock">&#10003;</div><div><h3>' + (g.closing ? 'Closing report received' : 'Report received') + '</h3><p class="small">Sent ' + esc(g.report) + '. ' + (g.closing ? 'You keep the first payment. Thank you for telling us what happened.' : 'Project C reviews it and sends your last $1,250.') + ' <button class="linkbtn" id="rpUndo">Demo: reopen</button></p></div></div>';
+  } else {
+    $('fcReport').innerHTML = '<div class="pair" style="margin-bottom:1rem"><button class="mini' + (!g.closing ? ' on' : '') + '" id="rpFinal">Final report</button><button class="mini' + (g.closing ? ' on' : '') + '" id="rpClose">My project didn\'t work out</button></div>' +
+      (g.closing
+        ? '<form class="form" id="rpForm" style="max-width:880px"><div class="msg info">If your project fell apart, you keep the first payment. File this short closing report instead of a final report. The second payment isn\'t made.</div><div class="fgrid"><div class="fld full"><label class="lbl">What happened?</label><textarea></textarea></div><div class="fld full"><label class="lbl">What did the first payment go toward?</label><textarea></textarea></div><div class="fld full"><label class="lbl">What would have helped?</label><textarea></textarea></div></div><div class="pair"><button class="btn btn-fill" type="submit">Submit closing report &rarr;</button></div></form>'
+        : '<form class="form" id="rpForm" style="max-width:980px"><div class="table-scroll"><table class="prog" style="min-width:0"><tr><th>Question</th><th>At kickoff</th><th>Now</th></tr>' + BASE_Q.map(function (q) { return '<tr><td><b>' + q[1] + '</b></td><td>' + (base ? esc(base[q[0]]) : '<span class="small">Your coach records this at kickoff</span>') + '</td><td><input type="text" style="width:100%;border:var(--rule);padding:0.5rem;font:inherit"></td></tr>'; }).join('') + '</table></div>' +
+          '<div class="fgrid" style="margin-top:1rem"><div class="fld full"><label class="lbl">What did you build?</label><textarea placeholder="Links welcome"></textarea></div>' +
+          '<div class="fld full"><label class="lbl">How you spent the funding</label><textarea placeholder="Line by line, against your budget"></textarea></div>' +
+          '<div class="fld full"><label class="lbl">What would you do differently?</label><textarea></textarea></div>' +
+          '<div class="fld full"><label class="checkrow" style="margin:0"><input type="checkbox" checked> I confirm Project C can use my story in a short case study, as my funding agreement allows.</label></div>' +
+          '</div><div class="pair"><button class="btn btn-coral" type="submit">Submit final report &rarr;</button></div></form>');
+    $('rpFinal').onclick = function () { g.closing = false; save(); RENDER.funded(); };
+    $('rpClose').onclick = function () { g.closing = true; save(); RENDER.funded(); };
+    $('rpForm').onsubmit = function (e) { e.preventDefault(); g.report = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); log('Marisol Vega', g.closing ? 'Filed a closing report. No second payment.' : 'Submitted final report. Second payment unlocked.'); save(); RENDER.funded(); toast(g.closing ? 'Closing report sent.' : 'Report sent. Second payment unlocked for Project C.'); };
+  }
+  var u = $('rpUndo'); if (u) u.onclick = function () { g.report = null; g.pay2 = false; save(); RENDER.funded(); };
 };
 
 /* =================== 8. ADMIN =================== */
 var aTab = 'settings', mailSel = 0;
 bindTabs('aTabs', function (t) { aTab = t; RENDER.admin(); });
 var EMAILS = [
-  ['Sign-in code', 'Every sign-in', 'Applicants and grantees', 'Your Growth Catalyst code: 482913', 'Your sign-in code is 482913. It works for 15 minutes.\n\nIf you didn\'t ask for it, ignore this email.'],
-  ['Draft reminder', 'Day 3 after a draft, if not submitted', 'Applicants', 'Your Growth Catalyst application is saved', 'Hi Marisol,\n\nYour draft is saved and waiting. You\'re about 60% done. The call closes January 8.\n\nPick up where you left off: [link]'],
-  ['Deadline: 7 days', '7 days before close', 'Drafts not submitted', 'One week left to apply', 'The Growth Catalyst call closes January 8 at 11:59 PM Eastern...'],
-  ['Deadline: 1 day', '1 day before close', 'Drafts not submitted', 'Applications close tomorrow', 'Last call. Your draft is still open...'],
-  ['Submission confirmation', 'On submit', 'Applicants', 'We got your application', 'Thanks, Marisol. Here\'s a copy of what you sent. Reviews start after January 8 and you\'ll hear from us by January 31.'],
-  ['Decision: selected', 'Google approval', 'Approved creators', 'You\'re in: Growth Catalyst', 'Congratulations. Google approved your project for a Build grant of $5,000. Next: sign your agreement and send your tax form.'],
-  ['Decision: not selected', 'After the final list', 'Everyone else', 'Your Growth Catalyst application', 'We couldn\'t fund your project this round. We had far more strong applications than grants...'],
-  ['Agreement and tax form', 'Day after selection', 'Grantees', 'Two things before we can pay you', 'Sign your agreement here: [e-signature link]. Send your W-9 or W-8BEN here: [payment provider link].'],
-  ['Book your kickoff', 'After first payment', 'Grantees', 'Book your kickoff call', 'Your first payment is on its way. Book your kickoff with Jordan in the next two weeks: [link]'],
-  ['Coaching reminder', 'Monthly, if no call booked', 'Grantees', 'Time to book your monthly call', 'Pick a time for your check-in this month: [link]'],
-  ['Final report reminder', 'April 1 and April 10', 'Grantees without a report', 'Your final report is due April 15', 'Your final report releases the last 25% of your grant: [link]']
+  ['Sign-in code', 'Every sign-in', 'Applicants and funded creators', 'Exempt', 'Your Growth Catalyst code: 482913', 'Your sign-in code is 482913. It works for 15 minutes.\n\nIf you didn\'t ask for it, ignore this email.'],
+  ['Applications are open', 'Jan 4', 'Interest form list', 'Counts', 'Growth Catalyst applications are open', 'You asked us to tell you. The form is open until 11:59 p.m. Eastern on January 25, and the info session is Thursday, January 7.\n\nStart here: [link]'],
+  ['Draft reminder', 'Day 3 after a draft, if not submitted', 'Applicants', 'Counts', 'Your Growth Catalyst application is saved', 'Hi Marisol,\n\nYour draft is saved and waiting. You\'re about 60% done. Applications close January 25.\n\nPick up where you left off: [link]'],
+  ['Deadline reminder: 7 days', 'Jan 18', 'Drafts not submitted', 'One exception, with the 1-day', 'One week left to apply', 'Growth Catalyst applications close at 11:59 p.m. Eastern on Monday, January 25. Your draft is saved: [link]'],
+  ['Deadline reminder: 1 day', 'Jan 24', 'Drafts not submitted', 'One exception, with the 7-day', 'Applications close tomorrow night', 'Last call. Applications close at 11:59 p.m. Eastern tomorrow, January 25. Drafts that aren\'t submitted by then close too: [link]'],
+  ['Submission confirmation', 'On submit', 'Applicants', 'Exempt', 'We got your application', 'Thanks, Marisol. Here\'s a copy of what you sent. You can change it and submit again until January 25; we use your latest version. Reviews start after January 25, and you\'ll hear from us by February 9.'],
+  ['Decision: selected', 'Feb 9', 'Approved creators', 'Counts', 'You\'re in: Growth Catalyst', 'Congratulations. Google approved $5,000 in Build funding for your project.\n\nYou have five business days, until February 16, to accept and sign your agreement here: [e-signature link]. Then send your W-9 or W-8BEN through our payment provider: [link].'],
+  ['Decision: not selected', 'Feb 9', 'Everyone else', 'Counts', 'Your Growth Catalyst application', 'Hi Marisol,\n\nThank you for applying to Growth Catalyst. We had far more strong projects than we could fund this round, and we couldn\'t include yours. That says more about the numbers than about your work.\n\nWe hope you keep building it, and we\'d be glad to see you apply again.\n\nLiz and the Project C team'],
+  ['Alternate moves up', 'When a selected creator doesn\'t accept in five business days', 'Next alternate', 'Counts', 'A spot opened up in Growth Catalyst', 'Good news: a spot opened up, and Google approved your project. You have five business days to accept and sign: [link]'],
+  ['Book your kickoff', 'After first payment', 'Funded creators', 'Counts', 'Book your kickoff with your coach', 'Your first payment is on its way. Book your kickoff with Eric on Calendly in the next two weeks: [Calendly link]'],
+  ['Monthly coaching reminder', 'Monthly, if no call is booked', 'Funded creators', 'Counts', 'Time to book this month\'s call', 'Pick a time for this month\'s check-in on Calendly: [link]'],
+  ['Final report reminder', 'Apr 1 and Apr 12', 'Funded creators without a report', 'Counts', 'Your final report is due April 15', 'Your final report releases the last 25% of your funding: [link]\n\nIf your project didn\'t work out, file the short closing report on the same page instead.']
 ];
 RENDER.admin = function () {
   var P = pool();
-  $('aStats').innerHTML = statsHtml([[MODES[S.mode].short, 'Who can apply'], [P.length, 'Applications'], [P.filter(function (a) { return /^flag/.test(screenStatus(a)); }).length, 'To screen'], [Object.keys(S.conflicts).length, 'Conflicts'], [approved().length, 'Approved'], [Object.keys(S.pay).filter(function (k) { return S.pay[k].pay1; }).length, 'First payments']]);
+  $('aStats').innerHTML = statsHtml([[MODES[S.mode].short, 'Who can apply'], [P.length, 'Applications'], [P.filter(function (a) { return /^flag/.test(screenStatus(a)); }).length, 'To screen'], [P.filter(function (a) { return needsThird(a) && !S.third[a.id]; }).length, 'Need a third read'], [Object.keys(S.conflicts).length, 'Conflicts'], [money(totalFor(recommended())), 'Recommended 30 total']]);
   $('aStats').querySelector('.stat b').style.fontSize = '1.3rem';
-  ['settings', 'screen', 'assign', 'tiers', 'pay', 'coach', 'mail', 'export'].forEach(function (t) { $('a-' + t).hidden = t !== aTab; });
+  ['settings', 'screen', 'first', 'assign', 'tiers', 'pay', 'coach', 'mail', 'export'].forEach(function (t) { $('a-' + t).hidden = t !== aTab; });
   ADMIN[aTab]($('a-' + aTab));
 };
 var ADMIN = {};
 ADMIN.settings = function (root) {
-  var d = S.altDates;
-  root.innerHTML = '<div class="box" style="border-bottom:none"><h4>Who can apply</h4><p class="small" style="margin-bottom:0">Google hasn\'t decided. Changing this updates the landing page, the eligibility questions and who shows up in every list right away. No code change needed.</p></div>' +
+  root.innerHTML = '<div class="box" style="border-bottom:none"><h4>Who can apply</h4><p class="small" style="margin-bottom:0">Google hasn\'t decided. Changing this updates the landing page, the eligibility questions, the ranking and who shows up in every list right away. No code change needed.</p></div>' +
     '<div class="modecards">' + ['A', 'B', 'C'].map(function (m) {
-      var desc = { A: 'Any eligible independent news creator in North America. Matches the agreement as written. More review work.', B: 'Only participants in Google-supported labs, checked against an email list you upload. About 60 to 70 eligible creators.', C: 'Alumni apply in a first window, then the call opens to everyone. Two windows to manage.' }[m];
+      var desc = { A: 'Any eligible independent news creator in North America. Matches the agreement as written. More review work.', B: 'Only participants in Google-supported labs, matched by email against the list you upload. About 60 to 70 eligible creators.', C: 'One window for everyone, January 4 to 25. Lab alumni get priority in scoring.' }[m];
       return '<label class="modecard"><input type="radio" name="mode" value="' + m + '"' + (S.mode === m ? ' checked' : '') + '><span class="mk"><span>Option ' + m + '</span>' + (m === 'C' ? '<span class="rec">Our recommendation</span>' : '') + '</span><b>' + MODES[m].short + '</b><p>' + desc + '</p></label>';
     }).join('') + '</div>' +
-    '<div class="setgrid"><div' + (S.mode === 'A' ? ' style="opacity:.45"' : '') + '><h4>Lab alumni list</h4><p class="small" style="margin-bottom:0.7rem">Used by options B and C. One email per row. Emails never leave Project C.</p><div class="rowflex"><input type="file" id="allowFile" accept=".csv,text/csv"><span class="st yes" id="allowCount">' + S.allowlistCount + ' emails loaded</span></div></div>' +
-    '<div' + (S.mode !== 'C' ? ' style="opacity:.45"' : '') + '><h4>Windows for option C</h4><div class="rowflex"><span class="small" style="width:130px">Alumni window</span><input type="date" data-d="alumniOpen" value="' + d.alumniOpen + '"><input type="date" data-d="alumniClose" value="' + d.alumniClose + '"></div><div class="rowflex"><span class="small" style="width:130px">Open window</span><input type="date" data-d="openOpen" value="' + d.openOpen + '"><input type="date" data-d="openClose" value="' + d.openClose + '"></div>' +
-    '<div class="rowflex"><span class="small" style="width:130px">Demo: today is in</span><span class="pair"><button class="mini' + (S.window === 'alumni' ? ' on' : '') + '" data-w="alumni">Alumni window</button><button class="mini' + (S.window === 'open' ? ' on' : '') + '" data-w="open">Open window</button></span></div><p class="small">Proposed dates. The call runs Dec 15 to Jan 8 either way.</p></div></div>';
+    '<div class="setgrid"><div' + (S.mode === 'A' ? ' style="opacity:.45"' : '') + '><h4>Lab alumni list</h4><p class="small" style="margin-bottom:0.7rem">Used by options B and C. One email per row. Emails never leave Project C.</p><div class="rowflex"><input type="file" id="allowFile" accept=".csv,text/csv"><span class="st yes" id="allowCount">' + S.allowlistCount + ' emails loaded</span></div>' +
+    '<h4 style="margin-top:1rem">Match someone by hand</h4><p class="small" style="margin-bottom:0.6rem">For alumni who applied from a different address and wrote to info@projectc.com.</p><div class="rowflex"><select id="ovrPick" style="font:inherit;border:2px solid var(--ink);padding:0.4rem">' + APPS.filter(function (a) { return !a.alum && S.alumOverride.indexOf(a.id) < 0; }).slice(0, 12).map(function (a) { return '<option value="' + a.id + '">' + esc(a.name + ' · ' + a.id) + '</option>'; }).join('') + '</select><button class="mini go" id="ovrBtn">Mark as lab alum</button></div>' + (S.alumOverride.length ? '<p class="small">Matched by hand: ' + S.alumOverride.map(function (id) { return esc(APP[id].name); }).join(', ') + '</p>' : '') + '</div>' +
+    '<div' + (S.mode !== 'C' ? ' style="opacity:.45"' : '') + '><h4>Alumni priority (option C)</h4><p class="small" style="margin-bottom:0.7rem">Reviewers score every application as written. Priority is added afterward, so it\'s visible and the same for everyone.</p><div class="rowflex"><span class="small">Points added to a lab alum\'s average (out of 25)</span><select id="bonusSel" style="font:inherit;border:2px solid var(--ink);padding:0.3rem">' + [0.5, 1, 2].map(function (v) { return '<option' + (v === ALUM_BONUS ? ' selected' : '') + '>' + v + '</option>'; }).join('') + '</select></div><p class="small" style="color:var(--coral-deep);font-weight:700">Proposed rule for the demo. The plan doesn\'t set the size of the priority yet.</p></div></div>' +
+    '<div class="box" style="border-top:none"><h4>Data</h4><ul class="rlist" style="border-top:none"><li><b>Google\'s access to the hub ends July 31, 2027</b></li><li><b>Applicants not selected</b><span>Data deleted 12 months after the program ends.</span></li><li><b>Funded creators</b><span>Kept through the three- and six-month follow-up surveys, then deleted 12 months after the last one.</span></li><li><b>Anyone, any time</b><span>Deleted on request.</span></li></ul></div>';
   root.querySelectorAll('input[name=mode]').forEach(function (r) { r.onchange = function () { setMode(r.value); }; });
-  root.querySelectorAll('[data-d]').forEach(function (i) { i.onchange = function () { S.altDates[i.dataset.d] = i.value; log('Liz Kelly Nelson', 'Changed ' + i.dataset.d + ' to ' + i.value); save(); }; });
-  root.querySelectorAll('[data-w]').forEach(function (b) { b.onclick = function () { S.window = b.dataset.w; save(); RENDER.admin(); }; });
   $('allowFile').onchange = function () {
     var f = this.files[0]; if (!f) return; var rd = new FileReader();
     rd.onload = function () { var n = (String(rd.result).match(/[^\s,;"]+@[^\s,;"]+\.[^\s,;"]+/g) || []).length; S.allowlistCount = n; log('Liz Kelly Nelson', 'Uploaded lab alumni list (' + n + ' emails)'); save(); RENDER.admin(); toast(n + ' emails loaded. Read in this browser only.'); };
     rd.readAsText(f);
   };
+  var ob = $('ovrBtn'); if (ob) ob.onclick = function () { var id = $('ovrPick').value; S.alumOverride.push(id); log('Liz Kelly Nelson', 'Matched ' + id + ' as a lab alum by hand'); save(); RENDER.admin(); };
+  $('bonusSel').onchange = function () { ALUM_BONUS = +this.value; S.bonus = ALUM_BONUS; log('Liz Kelly Nelson', 'Set alumni priority to +' + ALUM_BONUS); save(); RENDER.admin(); };
 };
 ADMIN.screen = function (root) {
   var P = pool(), flags = P.filter(function (a) { var s = screenStatus(a); return s !== 'pass' || S.screen[a.id]; });
   var label = { 'out-editorial': 'Editorial or reporting project', 'flag-profile': 'Creator profile link not confirmed', 'pass': 'Passed by Project C', 'out-manual': 'Screened out by Project C' };
-  root.innerHTML = '<div class="box" style="border-bottom:none"><h4>Eligibility screen</h4><p class="small">' + (P.length - flags.length) + ' applications passed automatically. These need a person. Every creator with 10,000 or more followers must have a confirmed Google creator profile.</p></div>' +
-    '<div class="table-scroll"><table class="prog"><tr><th>ID</th><th>Creator</th><th>Followers</th><th>Project</th><th>Why it\'s here</th><th>Decision</th></tr>' +
-    flags.map(function (a) { var s = screenStatus(a); return '<tr><td class="num">' + a.id + '</td>' + personCell(a) + '<td class="num">' + a.followers.toLocaleString() + '</td><td>' + esc(a.project) + '</td><td>' + (s === 'pass' ? '<span class="st yes">' + label[s] + '</span>' : /^out/.test(s) ? '<span class="st no">' + label[s] + '</span>' : '<span class="st hot">' + label[s] + '</span>') + '</td><td><div class="pair"><button class="mini go" data-pass="' + a.id + '">Pass</button><button class="mini stop" data-out="' + a.id + '">Screen out</button></div></td></tr>'; }).join('') + '</table></div>';
+  var dups = P.filter(function (a) { return a.versions; });
+  var spot = recommended().filter(function (a) { return a.followers >= 10000; });
+  root.innerHTML = '<div class="box" style="border-bottom:none"><h4>Eligibility screen</h4><p class="small">' + (P.length - flags.length) + ' applications passed automatically. These need a person. Every creator whose biggest platform has 10,000 or more followers needs a confirmed Google creator profile.</p></div>' +
+    '<div class="table-scroll"><table class="prog"><tr><th>ID</th><th>Creator</th><th>Biggest platform</th><th>Project</th><th>Why it\'s here</th><th>Decision</th></tr>' +
+    flags.map(function (a) { var s = screenStatus(a); return '<tr><td class="num">' + a.id + '</td>' + personCell(a) + '<td class="num">' + a.followers.toLocaleString() + '</td><td>' + esc(a.project) + '</td><td>' + (s === 'pass' ? '<span class="st yes">' + label[s] + '</span>' : /^out/.test(s) ? '<span class="st no">' + label[s] + '</span>' : '<span class="st hot">' + label[s] + '</span>') + '</td><td><div class="pair"><button class="mini go" data-pass="' + a.id + '">Pass</button><button class="mini stop" data-out="' + a.id + '">Screen out</button></div></td></tr>'; }).join('') + '</table></div>' +
+    '<div class="box" style="margin-top:1.4rem;border-bottom:none"><h4>Submitted more than once</h4><p class="small">One application per creator. The latest version submitted before the deadline counts. Earlier versions stay in the log.</p></div><div class="table-scroll"><table class="prog"><tr><th>Creator</th><th>Versions</th><th>Counts</th></tr>' + dups.map(function (a) { return '<tr>' + personCell(a) + '<td>' + a.versions.join(', then ') + '</td><td><span class="st yes">' + a.versions[a.versions.length - 1] + ' version</span></td></tr>'; }).join('') + '</table></div>' +
+    '<div class="box" style="margin-top:1.4rem;border-bottom:none"><h4>Follower spot-check</h4><p class="small">Follower counts are self-reported. Before the list goes to Google, Project C checks the recommended creators who reported 10,000 or more on their biggest platform.</p></div><div class="table-scroll"><table class="prog"><tr><th>Creator</th><th>Platform</th><th>Reported</th><th>Checked</th></tr>' + spot.map(function (a) { var ok = S.spot[a.id]; return '<tr>' + personCell(a) + '<td>' + esc(a.platform) + '</td><td class="num">' + a.followers.toLocaleString() + '</td><td><button class="mini' + (ok ? ' go' : '') + '" data-spot="' + a.id + '">' + (ok ? 'Looks right' : 'Mark checked') + '</button></td></tr>'; }).join('') + '</table></div>';
   root.querySelectorAll('[data-pass]').forEach(function (b) { b.onclick = function () { S.screen[b.dataset.pass] = 'pass'; log('Liz Kelly Nelson', 'Passed ' + b.dataset.pass + ' at eligibility'); save(); RENDER.admin(); }; });
   root.querySelectorAll('[data-out]').forEach(function (b) { b.onclick = function () { S.screen[b.dataset.out] = 'out-manual'; log('Liz Kelly Nelson', 'Screened out ' + b.dataset.out); save(); RENDER.admin(); }; });
+  root.querySelectorAll('[data-spot]').forEach(function (b) { b.onclick = function () { S.spot[b.dataset.spot] = !S.spot[b.dataset.spot]; log('Liz Kelly Nelson', 'Spot-checked followers for ' + b.dataset.spot); save(); RENDER.admin(); }; });
+};
+ADMIN.first = function (root) {
+  var P = pool().filter(eligible), c = { yes: 0, maybe: 0, no: 0 };
+  P.forEach(function (a) { c[fpOf(a)]++; });
+  root.innerHTML = '<div class="box" style="border-bottom:none"><h4>First pass: yes, maybe or no</h4><p class="small">Project C sorts every eligible application before full scoring. Only yes and maybe applications go to two reviewers, which keeps each reviewer\'s load manageable. Changing a sort here moves the application in or out of the reviewer queues.</p><div class="pair" style="margin-top:0.8rem"><span class="st yes">' + c.yes + ' yes</span><span class="st part">' + c.maybe + ' maybe</span><span class="st no">' + c.no + ' no</span><span class="small">' + (c.yes + c.maybe) + ' go to full scoring</span></div></div>' +
+    '<div class="table-scroll"><table class="prog"><tr><th>ID</th><th>Creator</th><th>Goal</th><th>Project</th><th>Size asked</th><th>Sort</th></tr>' +
+    P.map(function (a) { var v = fpOf(a); return '<tr><td class="num">' + a.id + '</td>' + personCell(a) + '<td>' + esc(GOALS[a.goal]) + '</td><td>' + esc(a.project) + '</td><td>' + TIERS[a.tier].label + '</td><td><div class="pair">' + ['yes', 'maybe', 'no'].map(function (k) { return '<button class="mini' + (v === k ? ' on' : '') + '" data-fp="' + a.id + ':' + k + '">' + k + '</button>'; }).join('') + '</div></td></tr>'; }).join('') + '</table></div>';
+  root.querySelectorAll('[data-fp]').forEach(function (b) { b.onclick = function () { var p = b.dataset.fp.split(':'); S.firstPass[p[0]] = p[1]; log('Liz Kelly Nelson', 'First pass: ' + p[0] + ' is a ' + p[1]); save(); RENDER.admin(); }; });
 };
 ADMIN.assign = function (root) {
-  var P = pool().filter(eligible);
-  var load = REVIEWERS.map(function (r) { var mine = P.filter(function (a) { return a.assigned.indexOf(r.id) >= 0; }); return { r: r, n: mine.length, done: mine.filter(function (a) { return (S.reviews[a.id] || {})[r.id]; }).length, cf: mine.filter(function (a) { return S.conflicts[a.id + ':' + r.id]; }).length }; });
+  var P = pool().filter(inScoring);
+  var load = REVIEWERS.map(function (r) { var mine = P.filter(function (a) { return readers(a).indexOf(r.id) >= 0; }); return { r: r, n: mine.length, done: mine.filter(function (a) { return (S.reviews[a.id] || {})[r.id]; }).length, cf: mine.filter(function (a) { return S.conflicts[a.id + ':' + r.id]; }).length, th: P.filter(function (a) { return S.third[a.id] === r.id; }).length }; });
   var cfl = Object.keys(S.conflicts).map(function (k) { var p = k.split(':'); return { a: APP[p[0]], rid: p[1] }; }).filter(function (x) { return x.a && inPool(x.a); });
-  root.innerHTML = '<div class="box" style="border-bottom:none"><h4>Reviewer load</h4><p class="small">Two reviewers per eligible application, balanced. Each reviewer gets a personal link that only works for them.</p></div>' +
-    '<div class="table-scroll"><table class="prog"><tr><th>Reviewer</th><th>Organization</th><th>Assigned</th><th>Scored</th><th>Conflicts</th><th>Submitted</th><th>Personal link</th></tr>' +
-    load.map(function (x) { return '<tr><td><b>' + esc(x.r.name) + '</b></td><td>' + esc(x.r.org) + '</td><td class="num">' + x.n + '</td><td class="num">' + x.done + '</td><td class="num">' + x.cf + '</td><td>' + (S.rvSubmitted[x.r.id] ? '<span class="st yes">Yes</span>' : '<span class="st wait">Not yet</span>') + '</td><td><button class="mini" data-copy="' + x.r.id + '">Copy link</button></td></tr>'; }).join('') + '</table></div>' +
+  var gaps = P.filter(needsThird);
+  root.innerHTML = '<div class="box" style="border-bottom:none"><h4>Reviewer load</h4><p class="small">Two reviewers per application that passed the first sort, balanced. Each reviewer gets a personal link that only works for them, and nobody sees anyone else\'s scores until they submit their own.</p></div>' +
+    '<div class="table-scroll"><table class="prog"><tr><th>Reviewer</th><th>Organization</th><th>Assigned</th><th>Third reads</th><th>Scored</th><th>Conflicts</th><th>Submitted</th><th>Personal link</th></tr>' +
+    load.map(function (x) { return '<tr><td><b>' + esc(x.r.name) + '</b></td><td>' + esc(x.r.org) + '</td><td class="num">' + x.n + '</td><td class="num">' + x.th + '</td><td class="num">' + x.done + '</td><td class="num">' + x.cf + '</td><td>' + (S.rvSubmitted[x.r.id] ? '<span class="st yes">Yes</span>' : '<span class="st wait">Not yet</span>') + '</td><td><button class="mini" data-copy="' + x.r.id + '">Copy link</button></td></tr>'; }).join('') + '</table></div>' +
+    '<div class="box" style="margin-top:1.4rem;border-bottom:none"><h4>Score gaps: third reads</h4><p class="small">When the first two reviewers\' averages differ by 2 or more points on the 1-to-5 scale, a third reviewer scores the application. All three scores count.</p></div>' +
+    '<div class="table-scroll"><table class="prog"><tr><th>Creator</th><th>First two scores</th><th>Gap</th><th>Third reviewer</th></tr>' + (gaps.length ? gaps.map(function (a) {
+      var rv = S.reviews[a.id], t = S.third[a.id], opts = REVIEWERS.filter(function (r) { return a.assigned.indexOf(r.id) < 0; });
+      return '<tr>' + personCell(a) + '<td>' + a.assigned.map(function (r) { return esc(RV[r].name) + ' ' + total(rv[r]) + '/25'; }).join('<br>') + '</td><td class="num"><b>' + gapOf(a).toFixed(1) + '</b></td><td>' + (t ? esc(RV[t].name) + ' ' + ((rv || {})[t] ? '<span class="st yes">' + total(rv[t]) + '/25</span>' : '<span class="st wait">Scoring</span>' + (t !== S.reviewer ? ' <button class="mini" data-fill="' + a.id + '">Demo: fill score</button>' : ' <span class="small">in your queue</span>')) : '<div class="pair"><select data-tsel="' + a.id + '" style="font:inherit;border:2px solid var(--ink);padding:0.3rem">' + opts.map(function (r) { return '<option value="' + r.id + '">' + esc(r.name) + '</option>'; }).join('') + '</select><button class="mini go" data-tadd="' + a.id + '">Assign</button></div>') + '</td></tr>';
+    }).join('') : '<tr><td colspan="4"><span class="small">No gaps of 2 or more points yet.</span></td></tr>') + '</table></div>' +
     '<div class="box" style="margin-top:1.4rem"><h4>Conflicts to reassign</h4>' + (cfl.length ? cfl.map(function (x) {
-      var opts = REVIEWERS.filter(function (r) { return x.a.assigned.indexOf(r.id) < 0; });
+      var opts = REVIEWERS.filter(function (r) { return readers(x.a).indexOf(r.id) < 0; });
       return '<div class="rowflex"><span><b>' + x.a.id + '</b> ' + esc(x.a.name) + ' &middot; flagged by ' + esc(RV[x.rid].name) + '</span><select data-re="' + x.a.id + ':' + x.rid + '" style="font:inherit;border:2px solid var(--ink);padding:0.3rem">' + opts.map(function (r) { return '<option value="' + r.id + '">' + esc(r.name) + '</option>'; }).join('') + '</select><button class="mini go" data-reb="' + x.a.id + ':' + x.rid + '">Reassign</button></div>';
-    }).join('') : '<p class="small">None. Flag one from the reviewer view to see this work.</p>') + '</div>';
+    }).join('') : '<p class="small">None. Flag one from the reviewer view to see this work. Google reviewers follow the same rule.</p>') + '</div>';
   root.querySelectorAll('[data-copy]').forEach(function (b) { b.onclick = function () { toast('Demo: copied projectc.com/growth-catalyst/panel?k=' + b.dataset.copy + '-xxxxxxxx'); }; });
+  root.querySelectorAll('[data-tadd]').forEach(function (b) { b.onclick = function () { var id = b.dataset.tadd, r = root.querySelector('[data-tsel="' + id + '"]').value; S.third[id] = r; log('Liz Kelly Nelson', 'Assigned ' + RV[r].name + ' as third reviewer on ' + id); save(); RENDER.admin(); }; });
+  root.querySelectorAll('[data-fill]').forEach(function (b) { b.onclick = function () { var a = APP[b.dataset.fill]; S.reviews[a.id][S.third[a.id]] = seedScores(a, 7, 0); log(RV[S.third[a.id]].name, 'Scored ' + a.id + ' as third read'); save(); RENDER.admin(); }; });
   root.querySelectorAll('[data-reb]').forEach(function (b) {
     b.onclick = function () {
       var k = b.dataset.reb, p = k.split(':'), a = APP[p[0]], to = root.querySelector('[data-re="' + k + '"]').value;
-      a.assigned = a.assigned.map(function (r) { return r === p[1] ? to : r; }); delete S.conflicts[k];
+      if (S.third[a.id] === p[1]) S.third[a.id] = to; else a.assigned = a.assigned.map(function (r) { return r === p[1] ? to : r; });
+      delete S.conflicts[k];
       S.reassign = S.reassign || {}; S.reassign[a.id] = a.assigned.slice();
       log('Liz Kelly Nelson', 'Reassigned ' + a.id + ' from ' + RV[p[1]].name + ' to ' + RV[to].name); save(); RENDER.admin();
     };
   });
 };
 ADMIN.tiers = function (root) {
-  var rec = recommended(), by = { growth: 0, build: 0, starter: 0 }, tot = 0;
-  rec.forEach(function (a) { var t = recTier(a); by[t]++; tot += TIERS[t].amt; });
-  root.innerHTML = '<div class="budgetline"><div><span class="lbl">Recommended 30 at current tiers</span><b>' + money(tot) + '</b> <span class="small">of ' + money(GRANT_POOL) + ' &middot; ' + Object.keys(TIERS).map(function (k) { return TIERS[k].label + ' ' + by[k] + '/' + TIERS[k].n; }).join(' &middot; ') + '</span></div><div>' + (tot > GRANT_POOL ? '<span class="st mag">Over budget by ' + money(tot - GRANT_POOL) + '</span>' : '<span class="st yes">' + money(GRANT_POOL - tot) + ' left</span>') + '</div><div class="meter' + (tot > GRANT_POOL ? ' over' : '') + '"><span style="width:' + Math.min(100, tot / GRANT_POOL * 100) + '%"></span></div></div>' +
+  var rec = recommended(), by = { growth: 0, build: 0, starter: 0 }, tot = totalFor(rec);
+  rec.forEach(function (a) { by[recTier(a)]++; });
+  root.innerHTML = '<div class="budgetline"><div><span class="lbl">Recommended 30 at current sizes</span><b>' + money(tot) + '</b> <span class="small">of the ' + money(FUND_POOL) + ' cap &middot; ' + Object.keys(TIERS).map(function (k) { return by[k] + ' ' + TIERS[k].label; }).join(' &middot; ') + ' &middot; the split can flex, the total can\'t</span></div><div>' + (tot > FUND_POOL ? '<span class="st mag">Over the cap by ' + money(tot - FUND_POOL) + '</span>' : '<span class="st yes">' + money(FUND_POOL - tot) + ' under the cap</span>') + '</div><div class="meter' + (tot > FUND_POOL ? ' over' : '') + '"><span style="width:' + Math.min(100, tot / FUND_POOL * 100) + '%"></span></div></div>' +
     '<div class="table-scroll"><table class="prog"><tr><th>#</th><th>Creator</th><th>Asked for</th><th>Reviewers suggest</th><th>Avg</th><th>Award</th></tr>' +
     rec.map(function (a, i) { var sug = scoresFor(a).map(function (r) { return r.tier ? TIERS[r.tier].label : null; }).filter(Boolean); return '<tr><td class="num">' + (i + 1) + '</td>' + personCell(a) + '<td>' + TIERS[a.tier].label + '</td><td>' + (sug.length ? esc(sug.join(', ')) : '<span class="small">Keep</span>') + '</td><td class="num">' + avg(a).toFixed(1) + '</td><td><select data-tier="' + a.id + '" style="font:inherit;border:2px solid var(--ink);padding:0.3rem">' + Object.keys(TIERS).map(function (k) { return '<option value="' + k + '"' + (recTier(a) === k ? ' selected' : '') + '>' + TIERS[k].label + ' &middot; ' + money(TIERS[k].amt) + '</option>'; }).join('') + '</select></td></tr>'; }).join('') + '</table></div>';
-  root.querySelectorAll('[data-tier]').forEach(function (s) { s.onchange = function () { S.tierOverride[s.dataset.tier] = s.value; log('Liz Kelly Nelson', 'Set ' + s.dataset.tier + ' to ' + TIERS[s.value].label); save(); RENDER.admin(); }; });
+  root.querySelectorAll('[data-tier]').forEach(function (s) {
+    s.onchange = function () {
+      var id = s.dataset.tier, before = S.tierOverride[id];
+      S.tierOverride[id] = s.value;
+      var t = totalFor(recommended());
+      if (t > FUND_POOL) { if (before) S.tierOverride[id] = before; else delete S.tierOverride[id]; toast('Blocked: that puts the 30 at ' + money(t) + ', over the $180,000 cap. Lower someone else first.'); RENDER.admin(); return; }
+      log('Liz Kelly Nelson', 'Set ' + id + ' to ' + TIERS[s.value].label); save(); RENDER.admin();
+    };
+  });
 };
 ADMIN.pay = function (root) {
-  var list = approved(), g = S.grantee;
+  var list = approved(), g = S.funded;
   var cols = [['agreement', 'Agreement signed'], ['tax', 'Tax form received'], ['pay1', 'Payment 1 (75%)'], ['report', 'Final report'], ['pay2', 'Payment 2 (25%)']];
   root.innerHTML = '<div class="box" style="border-bottom:none"><h4>Payment tracker</h4><p class="small">The hub records that each item happened. Tax forms and bank details live with the payment provider and the e-signature tool, never here. Payment 2 unlocks only after the final report.</p></div>' +
     '<div class="table-scroll"><table class="prog"><tr><th>Creator</th><th>Tier</th>' + cols.map(function (c) { return '<th>' + c[1] + '</th>'; }).join('') + '</tr>' +
-    '<tr><td class="person"><b>Marisol Vega</b><span>The Laredo Ledger &middot; demo grantee</span></td><td>Build &middot; $5,000</td>' + cols.map(function (c) { var v = !!g[c[0]], lock = c[0] === 'pay2' && !g.report, isReport = c[0] === 'report'; return '<td><button class="mini' + (v ? ' go' : '') + '" data-g="' + c[0] + '"' + (lock || isReport ? ' disabled' : '') + '>' + (v ? 'Done' : lock ? 'Locked' : isReport ? 'Waiting' : 'Mark') + '</button></td>'; }).join('') + '</tr>' +
+    '<tr><td class="person"><b>Marisol Vega</b><span>The Laredo Ledger &middot; demo funded creator</span></td><td>Build &middot; $5,000</td>' + cols.map(function (c) { var v = !!g[c[0]], lock = c[0] === 'pay2' && !g.report, isReport = c[0] === 'report'; return '<td><button class="mini' + (v ? ' go' : '') + '" data-g="' + c[0] + '"' + (lock || isReport ? ' disabled' : '') + '>' + (v ? 'Done' : lock ? 'Locked' : isReport ? 'Waiting' : 'Mark') + '</button></td>'; }).join('') + '</tr>' +
     (list.length ? list.map(function (a) { var p = payOf(a.id), t = recTier(a); return '<tr><td class="person"><b>' + esc(a.name) + '</b><span>' + esc(a.outlet) + '</span></td><td>' + TIERS[t].label + ' &middot; ' + money(TIERS[t].amt) + '</td>' + cols.map(function (c) { var lock = c[0] === 'pay2' && !p.report; return '<td><button class="mini' + (p[c[0]] ? ' go' : '') + '" data-p="' + a.id + ':' + c[0] + '"' + (lock ? ' disabled' : '') + '>' + (p[c[0]] ? 'Done' : lock ? 'Locked' : 'Mark') + '</button></td>'; }).join('') + '</tr>'; }).join('')
       : '<tr><td colspan="7"><span class="small">No one approved yet. Approve the 30 in the Google view, or <button class="linkbtn" id="ff2">fast-forward the demo</button>.</span></td></tr>') + '</table></div>';
   root.querySelectorAll('[data-p]').forEach(function (b) { b.onclick = function () { var k = b.dataset.p.split(':'), p = payOf(k[0]); p[k[1]] = !p[k[1]]; if (k[1] === 'report' && !p.report) p.pay2 = false; log('Liz Kelly Nelson', (p[k[1]] ? 'Marked ' : 'Unmarked ') + k[1] + ' for ' + k[0]); save(); RENDER.admin(); }; });
@@ -1715,15 +1870,24 @@ ADMIN.pay = function (root) {
 };
 ADMIN.coach = function (root) {
   var names = ['Marisol Vega'].concat(approved().map(function (a) { return a.name; }));
-  root.innerHTML = '<div class="box" style="border-bottom:none"><h4>Log a call</h4><form class="form" id="clForm" style="max-width:880px"><div class="fgrid"><div class="fld"><label class="lbl">Creator</label><select id="clWho">' + names.map(function (n) { return '<option>' + esc(n) + '</option>'; }).join('') + '</select></div><div class="fld"><label class="lbl">Date</label><input type="date" id="clDate" value="2027-02-24"></div><div class="fld"><label class="lbl">Call</label><select id="clType"><option>Kickoff</option><option>February check-in</option><option>March check-in</option></select></div><div class="fld full"><label class="lbl">A few notes</label><textarea id="clNotes" placeholder="Progress, what is stuck, anything for the case study"></textarea></div></div><div class="pair"><button class="btn btn-fill" type="submit">Save to the log</button></div></form></div>' +
-    '<div class="table-scroll"><table class="prog"><tr><th>Date</th><th>Creator</th><th>Call</th><th>Notes (feed the case studies)</th></tr>' + S.coachLog.map(function (c) { return '<tr><td class="num">' + esc(c.date) + '</td><td><b>' + esc(c.who) + '</b></td><td>' + esc(c.type) + '</td><td>' + esc(c.notes) + '</td></tr>'; }).join('') + '</table></div>';
-  $('clForm').onsubmit = function (e) { e.preventDefault(); var n = $('clNotes').value.trim(); if (!n) { toast('Add a note first'); return; } S.coachLog.unshift({ who: $('clWho').value, date: $('clDate').value, type: $('clType').value, notes: n }); log('Jordan Pike (coach)', 'Logged ' + $('clType').value + ' with ' + $('clWho').value); save(); RENDER.admin(); };
+  root.innerHTML = '<div class="box" style="border-bottom:none"><h4>Log a call</h4><p class="small" style="margin-bottom:0.8rem">Creators book on Calendly. Coaches log each call here. At kickoff, record the baseline numbers. The final report asks the same four questions, so the impact report can show what changed.</p><form class="form" id="clForm" style="max-width:880px"><div class="fgrid"><div class="fld"><label class="lbl">Creator</label><select id="clWho">' + names.map(function (n) { return '<option>' + esc(n) + '</option>'; }).join('') + '</select></div><div class="fld"><label class="lbl">Date</label><input type="date" id="clDate" value="2027-03-24"></div><div class="fld"><label class="lbl">Call</label><select id="clType"><option>Kickoff</option><option selected>March check-in</option><option>April check-in</option></select></div><div class="fld"><label class="lbl">Coach</label><select id="clCoach"><option>Eric Rynston-Lobel</option><option>Liz Kelly Nelson</option></select></div>' +
+    '<div class="fld full" id="clBase" hidden><span class="lbl">Baseline at kickoff</span><div class="fgrid">' + BASE_Q.map(function (q) { return '<div class="fld"><label class="lbl" style="font-weight:600;text-transform:none;letter-spacing:0">' + q[1] + '</label><input type="text" data-base="' + q[0] + '"></div>'; }).join('') + '</div></div>' +
+    '<div class="fld full"><label class="lbl">A few notes</label><textarea id="clNotes" placeholder="Progress, what\'s stuck, anything for the case study"></textarea></div></div><div class="pair"><button class="btn btn-fill" type="submit">Save to the log</button></div></form></div>' +
+    '<div class="table-scroll"><table class="prog"><tr><th>Date</th><th>Creator</th><th>Call</th><th>Baseline</th><th>Notes (feed the case studies)</th></tr>' + S.coachLog.map(function (c) { return '<tr><td class="num">' + esc(c.date) + '</td><td><b>' + esc(c.who) + '</b><span class="small" style="display:block">' + esc(c.coach || 'Eric Rynston-Lobel') + '</span></td><td>' + esc(c.type) + '</td><td>' + (c.base ? BASE_Q.map(function (q) { return '<span class="small" style="display:block"><b>' + q[1] + ':</b> ' + esc(c.base[q[0]]) + '</span>'; }).join('') : '') + '</td><td>' + esc(c.notes) + '</td></tr>'; }).join('') + '</table></div>';
+  var syncBase = function () { $('clBase').hidden = $('clType').value !== 'Kickoff'; };
+  $('clType').onchange = syncBase; syncBase();
+  $('clForm').onsubmit = function (e) {
+    e.preventDefault(); var n = $('clNotes').value.trim(); if (!n) { toast('Add a note first'); return; }
+    var entry = { who: $('clWho').value, date: $('clDate').value, type: $('clType').value, coach: $('clCoach').value, notes: n };
+    if (entry.type === 'Kickoff') { entry.base = {}; root.querySelectorAll('[data-base]').forEach(function (i) { entry.base[i.dataset.base] = i.value || 'Not recorded'; }); }
+    S.coachLog.unshift(entry); log(entry.coach + ' (coach)', 'Logged ' + entry.type + ' with ' + entry.who); save(); RENDER.admin();
+  };
 };
 ADMIN.mail = function (root) {
   var m = EMAILS[mailSel];
-  root.innerHTML = '<div class="box" style="border-bottom:none"><h4>Automated emails</h4><p class="small">No one gets more than one a week, apart from sign-in codes. Every email has an unsubscribe link.</p></div><div class="mailgrid"><div><ul class="maillist">' +
-    EMAILS.map(function (e, i) { return '<li><button data-m="' + i + '" aria-current="' + (i === mailSel) + '"><span><b>' + esc(e[0]) + '</b><span>' + esc(e[1]) + ' &middot; ' + esc(e[2]) + '</span></span><span class="st yes">On</span></button></li>'; }).join('') + '</ul></div>' +
-    '<div class="mailprev"><div class="subj"><span class="small">Subject</span><br>' + esc(m[3]) + '</div><div class="bodytxt">' + esc(m[4]) + '\n\nUnsubscribe from Growth Catalyst reminders</div><div class="pair" style="margin-top:1rem"><button class="mini" onclick="toast(\'Demo: test email sent to you\')">Send me a test</button><button class="mini" onclick="toast(\'Demo: opens the template editor\')">Edit</button></div></div></div>';
+  root.innerHTML = '<div class="box" style="border-bottom:none"><h4>Automated emails</h4><p class="small">No one gets more than one a week. Sign-in codes and confirmations don\'t count toward that limit, and the two deadline reminders count as one exception. Every email has an unsubscribe link.</p></div><div class="mailgrid"><div><ul class="maillist">' +
+    EMAILS.map(function (e, i) { var cls = e[3] === 'Exempt' ? 'yes' : e[3] === 'Counts' ? '' : 'part'; return '<li><button data-m="' + i + '" aria-current="' + (i === mailSel) + '"><span><b>' + esc(e[0]) + '</b><span>' + esc(e[1]) + ' &middot; ' + esc(e[2]) + '</span></span><span class="st ' + cls + '">' + (e[3] === 'Counts' ? 'Weekly limit' : e[3] === 'Exempt' ? 'Exempt' : 'One exception') + '</span></button></li>'; }).join('') + '</ul></div>' +
+    '<div class="mailprev"><div class="subj"><span class="small">Subject</span><br>' + esc(m[4]) + '</div><div class="bodytxt">' + esc(m[5]) + '\n\nUnsubscribe from Growth Catalyst reminders</div><p class="small" style="margin-top:0.8rem"><b>Weekly limit:</b> ' + esc(m[3]) + '</p><div class="pair" style="margin-top:1rem"><button class="mini" onclick="toast(\'Demo: test email sent to you\')">Send me a test</button><button class="mini" onclick="toast(\'Demo: opens the template editor\')">Edit</button></div></div></div>';
   root.querySelectorAll('[data-m]').forEach(function (b) { b.onclick = function () { mailSel = +b.dataset.m; RENDER.admin(); }; });
 };
 ADMIN.export = function (root) {
@@ -1738,7 +1902,8 @@ ADMIN.export = function (root) {
   $('xReset').onclick = function () { try { localStorage.removeItem(KEY); } catch (e) {} location.hash = 'landing'; location.reload(); };
 };
 
-/* restore reassignments across reloads */
+/* restore reassignments and the alumni priority setting across reloads */
+if (S.bonus) ALUM_BONUS = S.bonus;
 if (S.reassign) Object.keys(S.reassign).forEach(function (id) { if (APP[id]) APP[id].assigned = S.reassign[id]; });
 
 var start = (location.hash || '').slice(1);

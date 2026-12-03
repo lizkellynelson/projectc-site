@@ -17,6 +17,7 @@
 .small { font-size: 0.78rem; color: var(--muted); }
 
 /* ================= DEMO BAR (not part of the product) ================= */
+.placeholder-banner { background: var(--yellow); color: var(--ink); border-bottom: 2px solid var(--ink); text-align: center; font-size: 0.78rem; font-weight: 700; line-height: 1.4; padding: 0.45rem 1rem; }
 .demobar { position: sticky; top: 0; z-index: 1200; background: var(--ink); color: var(--white); border-bottom: var(--rule); }
 .demobar-inner { max-width: var(--maxw); margin: 0 auto; padding: 0.55rem 1.25rem; display: flex; flex-wrap: wrap; gap: 0.6rem 1.2rem; align-items: center; }
 .demo-tag { background: var(--yellow); color: var(--ink); border: 2px solid var(--yellow); font-size: 0.64rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; padding: 0.2rem 0.5rem; }
@@ -487,9 +488,10 @@ table.prog tr.declined td { opacity: 0.5; }
 
 <!-- ============ DEMO CONTROLS (wireframe only) ============ -->
 <div class="demobar" role="region" aria-label="Demo controls">
+  <div class="placeholder-banner" role="note">Demo with sample data. Names, applicants, reviewers and the GNI logo are placeholders. This is not a live program page.</div>
   <div class="demobar-inner">
     <span class="demo-tag">Demo</span>
-    <span class="demo-note">Made-up creators and scores. Nothing here is saved anywhere but this browser.</span>
+    <span class="demo-note">Clicks are saved only in this browser.</span>
     <div class="viewsw" id="viewsw" role="group" aria-label="Switch view"></div>
     <label class="modepick">Date
       <select id="phaseSel" aria-label="Demo date">
@@ -1578,7 +1580,7 @@ function detailRow(a, cols) {
 function personCell(a) { return '<td class="person"><b>' + esc(a.name) + '</b><span>' + esc(a.outlet) + ' &middot; ' + esc(a.handle) + '</span></td>'; }
 function scoreCell(a) {
   var sc = avg(a); if (sc == null) return '<td class="num"><span class="small">None yet</span></td>';
-  return '<td class="num"><b>' + sc.toFixed(1) + '</b>/25' + (bonus(a) ? ' <span class="st yes" title="Lab alumni priority">+' + ALUM_BONUS + ' alum</span>' : '') + ' <span class="small">' + nScored(a) + ' reads</span></td>';
+  return '<td class="num"><b>' + sc.toFixed(1) + '</b>/25' + (bonus(a) ? ' <span class="st yes" title="Lab alumni priority">+' + ALUM_BONUS + ' alum</span>' : '') + ' <span class="small">' + nScored(a) + (nScored(a) === 1 ? ' read' : ' reads') + '</span></td>';
 }
 RENDER.google = function () {
   var P = pool(), plan = recPlan(), appr = approved();

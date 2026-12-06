@@ -340,7 +340,7 @@ function sanitize(input, prev, ctx) {
 async function blobStore(event) {
   const { connectLambda, getStore } = require('@netlify/blobs');
   connectLambda(event);
-  return getStore({ name: BLOB_STORE, consistency: 'strong' });
+  return getStore(BLOB_STORE);
 }
 const blobKey = (id) => crypto.createHash('sha256').update(id).digest('hex').slice(0, 32);
 

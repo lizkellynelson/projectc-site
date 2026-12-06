@@ -95,6 +95,13 @@
 .counter .stars { font-size: 0.8rem; font-weight: 700; display: flex; align-items: center; gap: 0.35rem; }
 .counter .stars svg { width: 16px; height: 16px; }
 .counter .stars svg path { stroke: var(--white); }
+.vkey { max-width: 860px; border: var(--rule-thin); background: var(--white); margin: 0 0 1rem; padding: 0.85rem 1rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem 1.5rem; font-size: 0.86rem; line-height: 1.4; }
+.vkey div { display: flex; gap: 0.6rem; align-items: baseline; }
+.vkey .k { flex: 0 0 auto; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; border: 1.5px solid var(--ink); padding: 0.12rem 0.4rem; display: inline-flex; align-items: center; gap: 0.25rem; }
+.vkey .k svg { width: 12px; height: 12px; }
+.vkey .k.in { background: var(--cyan); } .vkey .k.mb { background: var(--yellow); } .vkey .k.st { background: var(--ink); color: var(--white); }
+.vkey .k.st svg path { fill: var(--yellow); stroke: var(--yellow); }
+@media (max-width: 640px) { .vkey { grid-template-columns: 1fr; } }
 .nudge { background: var(--yellow); color: var(--ink); border: var(--rule); padding: 0.65rem 0.9rem; font-size: 0.9rem; font-weight: 700; margin: -0.5rem 0 1rem; }
 .sub-banner { border: var(--rule); background: var(--cyan); padding: 0.9rem 1rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; font-weight: 700; }
 .sub-banner.re { background: var(--magenta); color: var(--white); }
@@ -119,21 +126,23 @@
 .bdg.flag { background: var(--yellow); }
 .bdg.mine { background: var(--magenta); color: var(--white); }
 
-.c-ctl { display: grid; grid-template-columns: 1fr auto auto; border-top: var(--rule-thin); }
+.c-ctl { display: grid; grid-template-columns: 1fr auto; border-top: var(--rule-thin); }
 .seg { display: grid; grid-template-columns: repeat(3, 1fr); }
 .seg button, .c-star, .c-more { font: inherit; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.03em; background: var(--white); border: none; border-right: var(--rule-thin); padding: 0.8rem 0.4rem; cursor: pointer; color: var(--ink); min-height: 46px; }
 .seg button:hover, .c-star:hover:not(:disabled), .c-more:hover { background: var(--tint); }
 .seg button[aria-pressed="true"].v-in { background: var(--cyan); }
 .seg button[aria-pressed="true"].v-maybe { background: var(--yellow); }
 .seg button[aria-pressed="true"].v-not { background: var(--porcelain); }
-.c-star { display: flex; align-items: center; justify-content: center; gap: 0.3rem; padding: 0.8rem 0.8rem; }
+.c-star { display: flex; align-items: center; justify-content: center; gap: 0.35rem; padding: 0.8rem 1rem; border-right: none; }
+.c-star .w { font-size: 0.78rem; }
 .c-star svg { width: 18px; height: 18px; }
 .c-star:disabled { cursor: not-allowed; opacity: 0.35; }
 .c-star[aria-pressed="true"] { background: var(--ink); color: var(--white); }
 .c-star[aria-pressed="true"] svg path { fill: var(--yellow); stroke: var(--yellow); }
-.c-more { border-right: none; padding: 0.8rem 0.9rem; }
-.c-more { position: relative; }
-.c-more svg { transition: transform 0.15s; vertical-align: -2px; }
+.c-more { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 0.5rem; border-right: none; border-top: var(--rule-thin); background: var(--tint); padding: 0.7rem 1.2rem; min-height: 44px; text-align: left; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.c-more:hover { background: var(--porcelain); }
+.card.open .c-more { background: var(--ink); color: var(--white); }
+.c-more svg { transition: transform 0.15s; flex: 0 0 auto; }
 .card.open .c-more svg { transform: rotate(180deg); }
 .ro .seg button, .ro .c-star { cursor: default; }
 .recused-note { border-top: var(--rule-thin); padding: 0.75rem 1.2rem; font-size: 0.88rem; font-weight: 700; color: var(--muted); }
@@ -222,9 +231,8 @@ dialog .actions { margin-top: 1.25rem; }
   .rv-row { grid-template-columns: 1fr; }
 }
 @media (max-width: 480px) {
-  .c-more .w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .c-more { padding: 0.8rem 0.75rem; }
-  .c-star { padding: 0.8rem 0.65rem; }
+  .c-more { padding: 0.7rem 0.9rem 0.7rem 1.05rem; }
+  .c-star { padding: 0.8rem 0.75rem; }
   .seg button { font-size: 0.76rem; padding: 0.8rem 0.25rem; }
   .c-top { padding: 0.85rem 0.9rem 0.7rem 1.05rem; }
 }
@@ -513,9 +521,8 @@ dialog .actions { margin-top: 1.25rem; }
       ['in', 'maybe', 'not'].map(function (k) {
         return '<button class="v-' + k + '" data-vote="' + k + '" aria-pressed="' + (v === k) + '"' + (ro ? ' disabled' : '') + '>' + (k === 'in' ? 'In' : k === 'maybe' ? 'Maybe' : 'Not this year') + '</button>';
       }).join('') + '</div>' +
-      '<button class="c-star" data-star aria-pressed="' + isStar + '" aria-label="Must include"' + (ro || v !== 'in' ? ' disabled' : '') + ' title="' + (v === 'in' ? 'Must include' : 'Mark In first to star') + '">' + STAR + '</button>' +
-      '<button class="c-more" data-more aria-expanded="' + open + '" aria-label="Details on ' + esc(p.name) + '"><span class="w">More </span>' + CHEV + '</button></div>';
-    if (isRec) ctl += '<div class="c-ctl"><span></span><span></span><button class="c-more" data-more aria-expanded="' + open + '">More ' + CHEV + '</button></div>';
+      '<button class="c-star" data-star aria-pressed="' + isStar + '" aria-label="Star ' + esc(p.name) + ' as a must-include"' + (ro || v !== 'in' ? ' disabled' : '') + ' title="' + (v === 'in' ? 'Star as a must-include (up to ' + D.rules.max_stars + ')' : 'Mark In first, then star') + '">' + STAR + '<span class="w">' + (isStar ? 'Starred' : 'Star') + '</span></button></div>';
+    ctl += '<button class="c-more" data-more aria-expanded="' + open + '"><span>' + (open ? 'Show less' : 'More about this creator') + '</span>' + CHEV + '</button>';
 
     var body = '';
     if (open) {
@@ -561,6 +568,14 @@ dialog .actions { margin-top: 1.25rem; }
       (meta ? '<div class="c-meta">' + meta + '</div>' : '') + (badges ? '<div class="badges">' + badges + '</div>' : '') + '</div>' + ctl + body + '</article>';
   }
 
+  function voteKey() {
+    return '<div class="vkey" aria-label="How to vote">' +
+      '<div><span class="k in">In</span><span>Your picks for this category. Up to ' + D.rules.max_in + '.</span></div>' +
+      '<div><span class="k mb">Maybe</span><span>Still thinking. Doesn\'t count as a pick.</span></div>' +
+      '<div><span class="k st">' + STAR + 'Star</span><span>Someone you\'d fight for. Up to ' + D.rules.max_stars + ' of your In picks. Stars break ties at the cutoff.</span></div>' +
+      '<div><span class="k">More</span><span>Tap <b>More about this creator</b> for their links and background, plus a spot for your notes.</span></div></div>';
+  }
+
   function counterHtml(cat) {
     var c = catState(cat), n = inCount(cat);
     return '<div class="counter" id="counter"><span><b>' + n + '</b> of ' + D.rules.max_in + ' picked</span><span class="stars">' + STAR + ' ' + c.stars.length + ' of ' + D.rules.max_stars + ' starred</span></div>' +
@@ -595,7 +610,7 @@ dialog .actions { margin-top: 1.25rem; }
     var nextId = i + 1 < D.categories.length ? 'cat' + (i + 1) : 'review';
     var nextLabel = i + 1 < D.categories.length ? D.categories[i + 1].name : 'Review and submit';
     return '<div class="view"><div class="cat-head"><div><span class="eyebrow-s cat-kicker">' + (D.categories[i].assigned === false ? 'Optional category' : (hasOptional() ? 'Your category ' : 'Category ') + (mineCats().indexOf(D.categories[i]) + 1) + ' of ' + mineCats().length) + ' · ' + D.categories[i].order.length + ' candidates</span><h2>' + esc(cat) + '</h2></div></div>' +
-      banner + '<div id="ctr">' + counterHtml(cat) + '</div>' +
+      banner + voteKey() + '<div id="ctr">' + counterHtml(cat) + '</div>' +
       '<div class="cards" id="cards" data-cat="' + esc(cat) + '">' + cards + '</div>' +
       '<section class="wi"><h3>Missing someone?</h3><p>Suggest up to ' + D.rules.max_writeins + ' people for this category. Write-ins don\'t go on anyone\'s ballot. Liz reviews them.</p><div class="wi-grid" data-cat="' + esc(cat) + '">' + wis + '</div></section>' +
       submitBox(cat, i) +

@@ -38,7 +38,7 @@
 
 /* ---------- STEP STRIP ---------- */
 .steps { position: sticky; top: 0; z-index: 40; background: var(--white); border-bottom: var(--rule); }
-.steps-inner { max-width: 1120px; margin: 0 auto; display: flex; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.steps-inner { display: flex; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .steps-inner::-webkit-scrollbar { display: none; }
 .step { flex: 0 0 auto; font: inherit; background: none; border: none; border-right: var(--rule-thin); padding: 0.85rem 1rem; cursor: pointer; text-align: left; display: flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; font-weight: 700; white-space: nowrap; color: var(--ink); }
 .step:hover { background: var(--tint); }
@@ -48,6 +48,14 @@
 .step.st-open .pip { background: var(--yellow); border-color: var(--ink); }
 .step.st-re .pip { background: var(--magenta); border-color: var(--ink); }
 .step .cnt { font-size: 0.7rem; font-weight: 800; opacity: 0.7; }
+.steps-wrap { position: relative; max-width: 1120px; margin: 0 auto; }
+.steps-arrow { position: absolute; top: 0; bottom: 0; width: 64px; border: none; padding: 0; cursor: pointer; display: flex; align-items: center; z-index: 2; font: inherit; }
+.steps-arrow[hidden] { display: none; }
+.steps-arrow.prev { left: 0; justify-content: flex-start; background: linear-gradient(to right, var(--white) 45%, rgba(255,255,255,0)); }
+.steps-arrow.next { right: 0; justify-content: flex-end; background: linear-gradient(to left, var(--white) 45%, rgba(255,255,255,0)); }
+.steps-arrow span { width: 30px; height: 30px; margin: 0 6px; display: flex; align-items: center; justify-content: center; background: var(--ink); color: var(--white); font-size: 1rem; font-weight: 800; line-height: 1; }
+.steps-arrow:hover span { background: var(--magenta); }
+.steps-arrow:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 .step-div { flex: 0 0 auto; align-self: center; padding: 0 0.75rem; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); border-right: var(--rule-thin); }
 
 /* ---------- VIEWS ---------- */
@@ -268,7 +276,7 @@ dialog .actions { margin-top: 1.25rem; }
     </div>
   </header>
 
-  <nav class="steps" aria-label="Ballot steps"><div class="steps-inner" id="steps"></div></nav>
+  <nav class="steps" aria-label="Ballot steps"><div class="steps-wrap"><button type="button" class="steps-arrow prev" id="stepsPrev" aria-label="Scroll steps left" hidden><span aria-hidden="true">&larr;</span></button><div class="steps-inner" id="steps"></div><button type="button" class="steps-arrow next" id="stepsNext" aria-label="Scroll steps right" hidden><span aria-hidden="true">&rarr;</span></button></div></nav>
 
   <div id="view"></div>
 </div>
@@ -417,8 +425,19 @@ dialog .actions { margin-top: 1.25rem; }
       return '<button class="step ' + s.cls + '" data-go="' + s.id + '"' + (s.id === current ? ' aria-current="step"' : '') + '><span class="pip"></span>' + esc(s.label) + (s.cnt ? ' <span class="cnt">' + s.cnt + '</span>' : '') + '</button>';
     }).join('');
     var cur = $('steps').querySelector('[aria-current]');
-    if (cur && cur.scrollIntoView) { var box = $('steps').firstChild ? $('steps') : null; if (box) box.scrollLeft = cur.offsetLeft - 16; }
+    if (cur && cur.scrollIntoView) { var box = $('steps').firstChild ? $('steps') : null; if (box) box.scrollLeft = cur.offsetLeft - 72; }
+    stepArrows();
   }
+  function stepArrows() {
+    var el = $('steps'); if (!el) return;
+    var max = el.scrollWidth - el.clientWidth;
+    $('stepsPrev').hidden = el.scrollLeft <= 4;
+    $('stepsNext').hidden = el.scrollLeft >= max - 4;
+  }
+  $('steps').addEventListener('scroll', stepArrows, { passive: true });
+  window.addEventListener('resize', stepArrows);
+  $('stepsPrev').addEventListener('click', function () { var el = $('steps'); el.scrollBy({ left: -el.clientWidth * 0.7, behavior: 'smooth' }); });
+  $('stepsNext').addEventListener('click', function () { var el = $('steps'); el.scrollBy({ left: el.clientWidth * 0.7, behavior: 'smooth' }); });
   $('steps').addEventListener('click', function (e) { var b = e.target.closest('[data-go]'); if (b) go(b.getAttribute('data-go')); });
   function go(id) { current = id; nudgeFor = null; render(); window.scrollTo({ top: $('steps').offsetTop - 0, behavior: 'auto' }); }
 

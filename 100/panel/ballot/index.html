@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your ballot · The Project C 100 | Project C</title>
+<!-- PRIVATE: the advisory panel's ballot. Never index, never add to sitemap.xml.
+     This file holds no candidate or panelist data. Everything private comes from
+     /.netlify/functions/p100-ballot, and only for a valid personal key.
+     The local preview below uses invented names. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../../../favicon-32.png">
+<link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+<link rel="stylesheet" href="../../../projectc-ds.css">
+<style>
+/* ---- The Project C 100 ballot ----
+   Same system as Panel HQ: hard rules, CMYK plates, Anton heads.
+   Phone first. A panelist should be able to scan 25 cards on a train. ---- */
+/* The site nav scrolls away here, so the step strip and pick counter can stay pinned. */
+.nav { position: relative; }
+.eyebrow-s { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+[hidden] { display: none !important; }
+
+/* ---------- MASTHEAD ---------- */
+.mast { border-bottom: var(--rule); background: var(--porcelain); }
+.mast-inner { max-width: 1120px; margin: 0 auto; padding: clamp(1.5rem,3.5vw,2.5rem) clamp(1.1rem,3vw,2rem) clamp(1.25rem,2.5vw,1.75rem); display: grid; grid-template-columns: 1fr auto; gap: 1rem 2rem; align-items: end; }
+.mast h1 { font-family: var(--display); text-transform: uppercase; font-size: clamp(2.4rem,6vw,4.4rem); line-height: 0.92; margin-top: 0.6rem; }
+.mast h1 .dot { color: var(--coral); }
+.mast .eyebrow-s { color: var(--coral-deep); }
+.prog { text-align: right; }
+.prog-n { font-family: var(--display); font-size: clamp(2.2rem,5vw,3.4rem); line-height: 0.9; }
+.prog-n small { font-size: 0.5em; }
+.prog-l { font-size: 0.82rem; color: var(--muted); margin-top: 0.35rem; line-height: 1.4; }
+.preview-bar { background: var(--yellow); border-bottom: var(--rule); padding: 0.6rem 1.25rem; font-size: 0.85rem; font-weight: 700; text-align: center; }
+.closed-bar { background: var(--ink); color: var(--white); border-bottom: var(--rule); padding: 0.7rem 1.25rem; font-size: 0.9rem; font-weight: 700; text-align: center; }
+
+/* ---------- STEP STRIP ---------- */
+.steps { position: sticky; top: 0; z-index: 40; background: var(--white); border-bottom: var(--rule); }
+.steps-inner { max-width: 1120px; margin: 0 auto; display: flex; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.steps-inner::-webkit-scrollbar { display: none; }
+.step { flex: 0 0 auto; font: inherit; background: none; border: none; border-right: var(--rule-thin); padding: 0.85rem 1rem; cursor: pointer; text-align: left; display: flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; font-weight: 700; white-space: nowrap; color: var(--ink); }
+.step:hover { background: var(--tint); }
+.step[aria-current="step"] { background: var(--ink); color: var(--white); }
+.step .pip { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid currentColor; flex: 0 0 auto; }
+.step.st-done .pip { background: var(--cyan); border-color: var(--ink); }
+.step.st-open .pip { background: var(--yellow); border-color: var(--ink); }
+.step.st-re .pip { background: var(--magenta); border-color: var(--ink); }
+.step .cnt { font-size: 0.7rem; font-weight: 800; opacity: 0.7; }
+.step-div { flex: 0 0 auto; align-self: center; padding: 0 0.75rem; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); border-right: var(--rule-thin); }
+
+/* ---------- VIEWS ---------- */
+.view { max-width: 1120px; margin: 0 auto; padding: clamp(1.75rem,4vw,3rem) clamp(1.1rem,3vw,2rem) 4rem; }
+.view h2 { font-family: var(--display); text-transform: uppercase; font-size: clamp(2rem,4.5vw,3.2rem); line-height: 0.96; margin-bottom: 1rem; }
+.view .lede { font-size: 1.05rem; line-height: 1.65; max-width: 64ch; color: var(--muted); margin-bottom: 1.5rem; }
+.prose { font-family: var(--serif); font-size: clamp(1.08rem,1.6vw,1.22rem); line-height: 1.6; max-width: 60ch; }
+.prose p + p { margin-top: 0.9rem; }
+.how { counter-reset: how; list-style: none; border: var(--rule); background: var(--white); margin-top: 2rem; max-width: 760px; }
+.how li { counter-increment: how; display: grid; grid-template-columns: 3rem 1fr; gap: 0.25rem; padding: 0.95rem 1.1rem; border-bottom: var(--rule-thin); line-height: 1.55; }
+.how li:last-child { border-bottom: none; }
+.how li::before { content: counter(how); font-family: var(--display); font-size: 1.6rem; line-height: 1; color: var(--coral-deep); }
+.howhead { font-family: var(--display); text-transform: uppercase; font-size: 1.5rem; margin-top: 2.5rem; }
+.actions { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 2rem; }
+
+/* one home */
+.oh { border: var(--rule); background: var(--white); max-width: 820px; }
+.oh-row { padding: 1.1rem 1.2rem 1.2rem; border-bottom: var(--rule-thin); }
+.oh-row:last-child { border-bottom: none; }
+.oh-row .n { font-weight: 800; font-size: 1.05rem; }
+.oh-row .w { color: var(--muted); font-size: 0.9rem; margin-top: 0.1rem; }
+.oh-q { font-size: 0.85rem; font-weight: 700; margin: 0.8rem 0 0.5rem; }
+.opts { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.opt { position: relative; }
+.opt input { position: absolute; opacity: 0; pointer-events: none; }
+.opt span { display: inline-block; border: 1.5px solid var(--ink); padding: 0.5rem 0.75rem; font-size: 0.88rem; font-weight: 600; cursor: pointer; background: var(--white); }
+.opt input:checked + span { background: var(--ink); color: var(--white); }
+.opt input:focus-visible + span { outline: 3px solid var(--cyan); outline-offset: 2px; }
+
+/* ---------- CATEGORY ---------- */
+.cat-head { display: grid; grid-template-columns: 1fr auto; gap: 1rem; align-items: end; margin-bottom: 1.25rem; }
+.cat-kicker { color: var(--coral-deep); }
+#ctr { position: sticky; top: 47px; z-index: 30; max-width: 860px; }
+.cards, .wi, .sub-banner { max-width: 860px; }
+.counter { background: var(--ink); color: var(--white); display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.7rem 1rem; margin: 0 0 1rem; border: var(--rule); }
+.counter b { font-family: var(--display); line-height: 1; font-size: 1.5rem; font-weight: 400; letter-spacing: 0.02em; }
+.counter .stars { font-size: 0.8rem; font-weight: 700; display: flex; align-items: center; gap: 0.35rem; }
+.counter .stars svg { width: 16px; height: 16px; }
+.counter .stars svg path { stroke: var(--white); }
+.nudge { background: var(--yellow); color: var(--ink); border: var(--rule); padding: 0.65rem 0.9rem; font-size: 0.9rem; font-weight: 700; margin: -0.5rem 0 1rem; }
+.sub-banner { border: var(--rule); background: var(--cyan); padding: 0.9rem 1rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; font-weight: 700; }
+.sub-banner.re { background: var(--magenta); color: var(--white); }
+.sub-banner .btn { padding: 0.55rem 0.9rem; }
+
+.cards { display: grid; gap: 0.75rem; }
+.card { border: var(--rule); background: var(--white); }
+.card.is-in { box-shadow: inset 6px 0 0 var(--cyan); }
+.card.is-maybe { box-shadow: inset 6px 0 0 var(--yellow); }
+.card.recused { background: var(--porcelain); }
+.c-top { padding: 0.95rem 1rem 0.8rem 1.2rem; }
+.c-name { font-weight: 800; font-size: 1.12rem; line-height: 1.25; }
+.c-work { font-size: 0.9rem; color: var(--muted); margin-top: 0.1rem; }
+.c-one { font-size: 0.98rem; line-height: 1.5; margin-top: 0.5rem; }
+.c-meta { display: flex; flex-wrap: wrap; gap: 0.35rem 0.75rem; align-items: center; margin-top: 0.6rem; font-size: 0.82rem; color: var(--muted); }
+.plats { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.plat { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.68rem; border: 1px solid rgba(21,23,26,0.35); padding: 0.1rem 0.35rem; color: var(--ink); }
+.badges { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.6rem; }
+.bdg { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; border: 1.5px solid var(--ink); padding: 0.18rem 0.42rem; }
+.bdg.t50 { background: var(--coral); }
+.bdg.also { background: var(--porcelain); }
+.bdg.flag { background: var(--yellow); }
+.bdg.mine { background: var(--magenta); color: var(--white); }
+
+.c-ctl { display: grid; grid-template-columns: 1fr auto auto; border-top: var(--rule-thin); }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); }
+.seg button, .c-star, .c-more { font: inherit; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.03em; background: var(--white); border: none; border-right: var(--rule-thin); padding: 0.8rem 0.4rem; cursor: pointer; color: var(--ink); min-height: 46px; }
+.seg button:hover, .c-star:hover:not(:disabled), .c-more:hover { background: var(--tint); }
+.seg button[aria-pressed="true"].v-in { background: var(--cyan); }
+.seg button[aria-pressed="true"].v-maybe { background: var(--yellow); }
+.seg button[aria-pressed="true"].v-not { background: var(--porcelain); }
+.c-star { display: flex; align-items: center; justify-content: center; gap: 0.3rem; padding: 0.8rem 0.8rem; }
+.c-star svg { width: 18px; height: 18px; }
+.c-star:disabled { cursor: not-allowed; opacity: 0.35; }
+.c-star[aria-pressed="true"] { background: var(--ink); color: var(--white); }
+.c-star[aria-pressed="true"] svg path { fill: var(--yellow); stroke: var(--yellow); }
+.c-more { border-right: none; padding: 0.8rem 0.9rem; }
+.c-more { position: relative; }
+.c-more svg { transition: transform 0.15s; vertical-align: -2px; }
+.card.open .c-more svg { transform: rotate(180deg); }
+.ro .seg button, .ro .c-star { cursor: default; }
+.recused-note { border-top: var(--rule-thin); padding: 0.75rem 1.2rem; font-size: 0.88rem; font-weight: 700; color: var(--muted); }
+.recused-note.rec-self { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.linkbtn { font: inherit; font-size: 0.82rem; font-weight: 800; background: none; border: none; color: var(--coral-deep); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 0.2rem 0; white-space: nowrap; }
+.recbox { display: grid; grid-template-columns: 1fr auto; gap: 1rem; align-items: center; border-top: var(--rule-thin); padding-top: 1rem; font-size: 0.9rem; line-height: 1.5; color: var(--muted); }
+.recbox b { color: var(--ink); }
+.recbox .btn { padding: 0.6rem 0.9rem; font-size: 0.74rem; }
+@media (max-width: 480px) { .recbox { grid-template-columns: 1fr; } .recbox .btn { justify-self: start; } }
+
+.c-body { border-top: var(--rule); padding: 1rem 1.2rem 1.2rem; display: grid; gap: 1.1rem; }
+.ex { border: 1.5px solid var(--ink); background: var(--tint); padding: 0.8rem 0.9rem; }
+.ex .eyebrow-s { color: var(--coral-deep); }
+.ex a { display: block; font-weight: 700; margin-top: 0.4rem; text-decoration: underline; text-underline-offset: 3px; line-height: 1.4; word-break: break-word; }
+.ex .none { margin-top: 0.4rem; color: var(--muted); font-size: 0.92rem; }
+.ex .note { margin-top: 0.45rem; font-size: 0.95rem; line-height: 1.45; }
+.facts { display: grid; grid-template-columns: 9.5rem 1fr; border-top: var(--rule-thin); }
+.facts dt, .facts dd { padding: 0.5rem 0; border-bottom: var(--rule-thin); font-size: 0.9rem; line-height: 1.45; }
+.facts dt { font-weight: 800; font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; padding-top: 0.62rem; color: var(--muted); }
+.facts dd { margin: 0; word-break: break-word; }
+.facts dd a { text-decoration: underline; text-underline-offset: 3px; }
+.nyc { color: var(--muted); font-style: italic; }
+.flagnote { border-left: 4px solid var(--yellow); padding: 0.1rem 0 0.1rem 0.7rem; font-size: 0.92rem; line-height: 1.5; }
+.fld label, .fld .lab { display: block; font-weight: 800; font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.35rem; }
+.fld .hint { font-size: 0.82rem; color: var(--muted); margin: -0.15rem 0 0.4rem; }
+.fld select, .fld input, .fld textarea { width: 100%; font: inherit; font-size: 0.95rem; border: 1.5px solid var(--ink); padding: 0.55rem 0.65rem; background: var(--white); border-radius: 0; }
+.fld textarea { min-height: 4.5rem; resize: vertical; line-height: 1.45; }
+.fld select:focus, .fld input:focus, .fld textarea:focus { outline: 3px solid var(--cyan); outline-offset: 1px; }
+.fld + .fld { margin-top: 0.6rem; }
+.flagbox { border: 1.5px dashed var(--ink); padding: 0.85rem 0.9rem; }
+
+/* write-ins */
+.wi { margin-top: 2.25rem; border: var(--rule); background: var(--porcelain); padding: 1.2rem 1.2rem 1.3rem; }
+.wi h3 { font-family: var(--display); text-transform: uppercase; font-size: 1.5rem; line-height: 1; margin-bottom: 0.4rem; font-weight: 400; }
+.wi p { font-size: 0.92rem; color: var(--muted); line-height: 1.55; margin-bottom: 1rem; }
+.wi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.wi-one { background: var(--white); border: 1.5px solid var(--ink); padding: 0.9rem; }
+
+/* submit */
+.submit-box { margin-top: 2rem; border: var(--rule); box-shadow: 8px 8px 0 var(--ink); background: var(--white); padding: 1.3rem 1.3rem 1.4rem; display: grid; grid-template-columns: 1fr auto; gap: 1rem; align-items: center; max-width: 820px; }
+.submit-box h3 { font-family: var(--display); text-transform: uppercase; font-size: 1.6rem; line-height: 1; font-weight: 400; }
+.submit-box p { font-size: 0.92rem; color: var(--muted); line-height: 1.5; margin-top: 0.35rem; }
+.btn[disabled] { opacity: 0.4; cursor: not-allowed; transform: none; }
+.next-cat { margin-top: 1.25rem; }
+.next-cat a { font-weight: 800; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* review */
+.rv { border: var(--rule); background: var(--white); }
+.rv-row { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem 1rem; padding: 1rem 1.2rem; border-bottom: var(--rule-thin); align-items: start; }
+.rv-row:last-child { border-bottom: none; }
+.rv-row h3 { font-weight: 800; font-size: 1.05rem; }
+.rv-row .picks { font-size: 0.9rem; line-height: 1.55; color: var(--muted); margin-top: 0.3rem; grid-column: 1 / -1; }
+.rv-row .picks b { color: var(--ink); font-weight: 700; }
+.st { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; padding: 0.22rem 0.45rem; border: 1.5px solid var(--ink); white-space: nowrap; }
+.st.done { background: var(--cyan); } .st.open { background: var(--yellow); } .st.re { background: var(--magenta); color: var(--white); } .st.none { background: var(--porcelain); }
+.rv-row .btn { padding: 0.5rem 0.8rem; font-size: 0.74rem; }
+
+/* gate / loading */
+.gate { min-height: 62vh; display: grid; place-items: center; padding: 3rem 1.25rem; border-bottom: var(--rule); background: var(--porcelain); }
+.gate-card { max-width: 560px; border: var(--rule); background: var(--white); box-shadow: 8px 8px 0 var(--ink); padding: clamp(1.75rem,4vw,2.75rem); }
+.gate-card h1 { font-family: var(--display); text-transform: uppercase; font-size: clamp(2.2rem,5vw,3.2rem); line-height: 0.95; margin: 1rem 0; }
+.gate-card p { line-height: 1.65; } .gate-card p + p { margin-top: 0.8rem; }
+.gate-card a { color: var(--coral-deep); text-decoration: underline; text-underline-offset: 3px; }
+.loading { min-height: 50vh; display: grid; place-items: center; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+
+/* saved pill + dialog */
+.saved { position: fixed; right: 1rem; bottom: 1rem; z-index: 60; background: var(--white); border: 1.5px solid var(--ink); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.4rem 0.65rem; opacity: 0; transition: opacity 0.25s; pointer-events: none; }
+.saved.show { opacity: 1; }
+.saved.err { background: var(--magenta); color: var(--white); opacity: 1; }
+.preview-pill { position: fixed; left: 1rem; bottom: 1rem; z-index: 3000; background: var(--yellow); border: var(--rule); font-size: 0.7rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.5rem 0.75rem; max-width: 22rem; line-height: 1.4; }
+dialog { border: var(--rule); box-shadow: 8px 8px 0 var(--ink); padding: 1.5rem; max-width: 440px; width: calc(100% - 2rem); }
+dialog::backdrop { background: rgba(21,23,26,0.45); }
+dialog h3 { font-family: var(--display); text-transform: uppercase; font-size: 1.6rem; line-height: 1; font-weight: 400; margin-bottom: 0.6rem; }
+dialog p { line-height: 1.55; }
+dialog .actions { margin-top: 1.25rem; }
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width: 760px) {
+  .mast-inner { grid-template-columns: 1fr; }
+  .prog { text-align: left; display: flex; gap: 0.75rem; align-items: baseline; }
+  .wi-grid { grid-template-columns: 1fr; }
+  .submit-box { grid-template-columns: 1fr; box-shadow: 5px 5px 0 var(--ink); }
+  .facts { grid-template-columns: 1fr; }
+  .facts dt { border-bottom: none; padding-bottom: 0; }
+  .cat-head { grid-template-columns: 1fr; }
+  .rv-row { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .c-more .w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .c-more { padding: 0.8rem 0.75rem; }
+  .c-star { padding: 0.8rem 0.65rem; }
+  .seg button { font-size: 0.76rem; padding: 0.8rem 0.25rem; }
+  .c-top { padding: 0.85rem 0.9rem 0.7rem 1.05rem; }
+}
+</style>
+</head>
+<body>
+<a href="#main" class="skip-link">Skip to content</a>
+
+<div class="regstrip"><span class="c"></span><span class="m"></span><span class="y"></span><span class="k"></span><span class="o"></span></div>
+
+<nav class="nav" id="mainNav">
+  <div class="nav-inner">
+    <a href="../../../index.html" class="nav-logo"><img src="../../../project-c_lockup_color.png" alt="Project C home"></a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="../" class="nav-cta">&larr; Panel HQ</a></li>
+    </ul>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks" onclick="var n=document.getElementById('navLinks');var o=n.classList.toggle('show');this.setAttribute('aria-expanded',o);">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<main id="main">
+<div class="loading" id="loading">Opening your ballot&hellip;</div>
+
+<section class="gate" id="gate" hidden>
+  <div class="gate-card">
+    <span class="eyebrow-s" style="color:var(--coral-deep)">The Project C 100 · Panel ballot</span>
+    <h1 id="gateTitle">This page is for the panel</h1>
+    <p id="gateBody">Use the personal link Liz sent you by email. It opens Panel HQ and this ballot.</p>
+    <p>Trouble with your link? Email <a href="mailto:liz@projectc.com">liz@projectc.com</a>.</p>
+  </div>
+</section>
+
+<div id="app" hidden>
+  <div class="preview-bar" id="previewBar" hidden>Chair preview. Panelists can't open the ballot until <b>ballot_status</b> is set to <b>open</b> in the Panel HQ sheet.</div>
+  <div class="closed-bar" id="closedBar" hidden>Voting has closed. Your ballot is read-only. Thank you.</div>
+
+  <header class="mast">
+    <div class="mast-inner">
+      <div>
+        <span class="eyebrow-s">The Project C 100 · Panel ballot</span>
+        <h1>Your ballot, <span id="firstName">friend</span><span class="dot">.</span></h1>
+      </div>
+      <div class="prog">
+        <div class="prog-n"><span id="progN">0</span><small> of <span id="progT">10</span></small></div>
+        <div class="prog-l"><span id="progWord">categories</span> submitted<br><span id="closeLine"></span></div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="steps" aria-label="Ballot steps"><div class="steps-inner" id="steps"></div></nav>
+
+  <div id="view"></div>
+</div>
+</main>
+
+<div class="saved" id="saved" role="status" aria-live="polite">Saved</div>
+
+<dialog id="confirm">
+  <h3 id="cfTitle">Submit with fewer than 8?</h3>
+  <p id="cfBody"></p>
+  <div class="actions"><button class="btn btn-fill" id="cfYes">Submit anyway</button><button class="btn btn-ghost" id="cfNo">Keep looking</button></div>
+</dialog>
+
+<div class="legal">
+  <span>&copy; 2026 Project C &middot; Independent by design. <a href="../../../privacy-policy.html">Privacy Policy</a></span>
+  <span class="cmyk-dots"><i></i><i></i><i></i><i></i></span>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var ENDPOINT = '/.netlify/functions/p100-ballot';
+  var STORE_KEY = 'p100_panel_key';
+  var $ = function (id) { return document.getElementById(id); };
+  var nav = $('mainNav');
+  window.addEventListener('scroll', function () { nav.classList.toggle('scrolled', window.scrollY > 50); }, { passive: true });
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
+  }
+  function safeUrl(u) { return /^https?:\/\//i.test(u || '') ? u : ''; }
+  var NYC = 'Not yet confirmed';
+  function val(v) { v = (v || '').trim(); return v && v.toLowerCase() !== NYC.toLowerCase() ? v : ''; }
+  function orNyc(v) { return val(v) ? esc(v) : '<span class="nyc">' + NYC + '</span>'; }
+
+  var STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" fill="none" stroke="#15171A" stroke-width="2" stroke-linejoin="round"/></svg>';
+  var CHEV = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+
+  // —— The key: same personal link as Panel HQ ——
+  var store = {
+    get: function () { try { return localStorage.getItem(STORE_KEY); } catch (e) { return null; } },
+    set: function (v) { try { localStorage.setItem(STORE_KEY, v); } catch (e) {} },
+    clear: function () { try { localStorage.removeItem(STORE_KEY); } catch (e) {} }
+  };
+  var params = new URLSearchParams(location.search);
+  var fromLink = params.get('k');
+  var key = fromLink || store.get();
+  if (fromLink) { store.set(fromLink); try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} }
+
+  function showGate(title, body) {
+    $('loading').hidden = true; $('app').hidden = true; $('gate').hidden = false;
+    if (title) $('gateTitle').textContent = title;
+    if (body) $('gateBody').textContent = body;
+  }
+
+  // —— State ——
+  var D, S, R, readOnly = false, current = 'intro', openCards = {}, nudgeFor = null;
+  var recused = {};
+
+  function catState(cat) {
+    if (!S.cats[cat]) S.cats[cat] = { votes: {}, stars: [], writeins: [] };
+    var c = S.cats[cat]; c.votes = c.votes || {}; c.stars = c.stars || []; c.writeins = c.writeins || [];
+    return c;
+  }
+  function minIn(cat) { var c = D.categories.filter(function (x) { return x.name === cat; })[0]; return (c && c.min_in) || D.rules.min_in; }
+  function inCount(cat) { var v = catState(cat).votes; return Object.keys(v).filter(function (k) { return v[k] === 'in'; }).length; }
+  function frozen(cat) { return readOnly || catState(cat).status === 'submitted'; }
+  // Assigned categories come first; the rest are optional.
+  function mineCats() { return D.categories.filter(function (c) { return c.assigned !== false; }); }
+  function isMine(name) { return mineCats().some(function (c) { return c.name === name; }); }
+  function hasOptional() { return mineCats().length < D.categories.length; }
+  function wordNum(n) { return ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] || String(n); }
+  // One home only asks about people in at least one of your categories.
+  function multi() { return Object.keys(D.people).filter(function (id) { var p = D.people[id]; return p.categories.length > 1 && p.categories.some(isMine); }); }
+  function isDone(c) { var s = catState(c.name); return s.submitted && s.status !== 'reopened'; }
+  function submittedCount() { return mineCats().filter(isDone).length; }
+
+  // —— Saving ——
+  var saveTimer = null, saving = Promise.resolve();
+  function flash(text, err) {
+    var el = $('saved'); el.textContent = text; el.classList.toggle('err', !!err); el.classList.add('show');
+    clearTimeout(flash._t); if (!err) flash._t = setTimeout(function () { el.classList.remove('show'); }, 1400);
+  }
+  function post(body) {
+    if (D._local) {
+      // Local preview: pretend the server agreed.
+      return new Promise(function (res) { setTimeout(function () { res({ ok: true, state: JSON.parse(JSON.stringify(body.state || S)) }); }, 150); });
+    }
+    body.k = key;
+    return fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'omit' })
+      .then(function (r) { return r.json().then(function (j) { j._status = r.status; return j; }); });
+  }
+  function queueSave() {
+    if (readOnly) return;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveNow, 700);
+  }
+  function saveNow() {
+    clearTimeout(saveTimer); saveTimer = null;
+    var snapshot = JSON.parse(JSON.stringify(S));
+    saving = saving.then(function () {
+      return post({ action: 'save', state: snapshot }).then(function (j) {
+        if (j._status === 423) { lockClosed(); return; }
+        if (!j.ok) throw new Error(j.error || 'save');
+        flash('Saved');
+      });
+    }).catch(function () { flash('Not saved. Check your connection.', true); });
+    return saving;
+  }
+  // Leaving the page with a save still pending: send it on the way out.
+  function flushOnLeave() {
+    if (!saveTimer || readOnly || D._local) return;
+    clearTimeout(saveTimer); saveTimer = null;
+    var payload = JSON.stringify({ k: key, action: 'save', state: S });
+    if (navigator.sendBeacon) navigator.sendBeacon(ENDPOINT, payload); else saveNow();
+  }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flushOnLeave(); });
+  window.addEventListener('pagehide', flushOnLeave);
+
+  function lockClosed() { readOnly = true; $('closedBar').hidden = false; render(); }
+
+  // —— Header + steps ——
+  var MON = ['Jan.', 'Feb.', 'March', 'April', 'May', 'June', 'July', 'Aug.', 'Sept.', 'Oct.', 'Nov.', 'Dec.'];
+  var DOW = ['Sun.', 'Mon.', 'Tue.', 'Wed.', 'Thu.', 'Fri.', 'Sat.'];
+  // Closing time in Eastern, AP style: "Closes Mon., Dec. 14, 11:59 p.m. ET"
+  var CLOSE_FMT = function (iso) {
+    try {
+      var et = new Date(new Date(iso).toLocaleString('en-US', { timeZone: 'America/New_York' }));
+      return 'Closes ' + DOW[et.getDay()] + ', ' + MON[et.getMonth()] + ' ' + et.getDate() + ', 11:59 p.m. ET';
+    } catch (e) { return 'Closes Mon., Dec. 14, 11:59 p.m. ET'; }
+  };
+  function renderHead() {
+    $('progN').textContent = submittedCount();
+    $('progT').textContent = mineCats().length;
+    var steps = [{ id: 'intro', label: 'How it works', cls: '' }];
+    if (multi().length) steps.push({ id: 'onehome', label: 'One home', cls: S.onehome_done_at ? 'st-done' : (Object.keys(S.onehome).length ? 'st-open' : '') });
+    D.categories.forEach(function (c, i) {
+      var s = catState(c.name), n = inCount(c.name);
+      var cls = s.status === 'submitted' ? 'st-done' : s.status === 'reopened' ? 'st-re' : (n || Object.keys(s.votes).length ? 'st-open' : '');
+      if (c.assigned === false && (i === 0 || D.categories[i - 1].assigned !== false)) steps.push({ divider: 'Optional' });
+      steps.push({ id: 'cat' + i, label: c.name, cls: cls, cnt: s.status === 'submitted' ? '✓' : n + '/' + D.rules.max_in });
+    });
+    steps.push({ id: 'review', label: 'Review and submit', cls: '' });
+    $('steps').innerHTML = steps.map(function (s) {
+      if (s.divider) return '<span class="step-div">' + s.divider + '</span>';
+      return '<button class="step ' + s.cls + '" data-go="' + s.id + '"' + (s.id === current ? ' aria-current="step"' : '') + '><span class="pip"></span>' + esc(s.label) + (s.cnt ? ' <span class="cnt">' + s.cnt + '</span>' : '') + '</button>';
+    }).join('');
+    var cur = $('steps').querySelector('[aria-current]');
+    if (cur && cur.scrollIntoView) { var box = $('steps').firstChild ? $('steps') : null; if (box) box.scrollLeft = cur.offsetLeft - 16; }
+  }
+  $('steps').addEventListener('click', function (e) { var b = e.target.closest('[data-go]'); if (b) go(b.getAttribute('data-go')); });
+  function go(id) { current = id; nudgeFor = null; render(); window.scrollTo({ top: $('steps').offsetTop - 0, behavior: 'auto' }); }
+
+  // —— Views ——
+  function render() {
+    renderHead();
+    var v = $('view');
+    if (current === 'intro') v.innerHTML = introView();
+    else if (current === 'onehome') v.innerHTML = oneHomeView();
+    else if (current === 'review') v.innerHTML = reviewView();
+    else v.innerHTML = catView(+current.slice(3));
+  }
+
+  function introLead() {
+    var mine = mineCats(), names = mine.map(function (c) { return '<b>' + esc(c.name) + '</b>'; });
+    var list = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names.join('');
+    var avg = Math.round(mine.reduce(function (t, c) { return t + c.order.length; }, 0) / Math.max(1, mine.length));
+    if (!hasOptional()) return 'You\'ll see about ' + avg + ' candidates in each of ' + wordNum(mine.length) + ' categories.';
+    return 'Liz has given you ' + wordNum(mine.length) + ' categories to judge: ' + list + '. Each has about ' + avg + ' candidates. The other categories are there if you want to weigh in, but they\'re optional.';
+  }
+  function introView() {
+    var first = multi().length ? 'onehome' : 'cat0';
+    return '<div class="view"><span class="eyebrow-s" style="color:var(--coral-deep)">Before you start</span><h2>How this works</h2>' +
+      '<div class="prose"><p>' + introLead() + ' Pick up to 10 per category who best meet the standard: <b>impact first, innovation second.</b> Impact means reaching people and changing how they think. Quality of audience matters more than size. Innovation means doing it in a way a newsroom wouldn\'t.</p>' +
+      '<p>Star up to 2 you\'d fight for. Flag anyone who might trip a disqualifier. Then we\'ll meet, talk through the close calls and make sure each category hangs together.</p>' +
+      '<p>The list isn\'t ranked, and it isn\'t the final word on the field. These are 100 examples worth knowing.</p></div>' +
+      '<div class="howhead">How the 10 get chosen</div><ol class="how">' +
+      '<li><span>We count the <b>In</b> votes for each candidate in each category.</span></li>' +
+      '<li><span>The top 10 by votes become the provisional list.</span></li>' +
+      '<li><span>Ties at the cutoff are broken by stars, then discussed.</span></li>' +
+      '<li><span>Anyone flagged by two or more panelists goes to discussion, even if they\'re in the top 10.</span></li>' +
+      '<li><span>A panel call between Dec. 15 and Dec. 17 covers the ties and the flags. We\'ll also look at the people ranked 9 through 12 in each category, and at each category as a whole for diversity.</span></li>' +
+      '<li><span>Liz, as chair, makes the final call and locks the list on Dec. 18.</span></li></ol>' +
+      '<div class="howhead">The fine print</div><div class="prose" style="font-family:var(--sans);font-size:1rem;color:var(--muted)">' +
+      '<p>Everything saves as you go, on any device that has your link. Nothing counts until you submit a category, and you can reopen it until voting closes. <b>Maybe</b> is a pile for you; it counts as nothing. Your private notes are seen only by you and Liz. If you work with, for or alongside someone, open their card and choose <b>Recuse myself</b>. A recusal doesn\'t use one of your 10, and you can undo it until you submit.</p></div>' +
+      '<div class="actions"><button class="btn btn-coral" data-go="' + first + '">' + (first === 'onehome' ? 'Start with One home &rarr;' : 'Start voting &rarr;') + '</button></div></div>';
+  }
+
+  function oneHomeView() {
+    var ids = multi();
+    var rows = ids.map(function (id) {
+      var p = D.people[id], cur = S.onehome[id] || '';
+      var opts = p.categories.concat(['either']).map(function (c) {
+        return '<label class="opt"><input type="radio" name="oh-' + esc(id) + '" value="' + esc(c) + '" data-oh="' + esc(id) + '"' + (cur === c ? ' checked' : '') + (readOnly ? ' disabled' : '') + '><span>' + (c === 'either' ? 'Either is fine' : esc(c)) + '</span></label>';
+      }).join('');
+      return '<div class="oh-row"><div class="n">' + esc(p.name) + '</div><div class="w">' + esc(p.work) + '</div>' +
+        '<div class="oh-q">If they could be in only one category, which would it be?</div><div class="opts">' + opts + '</div></div>';
+    }).join('');
+    return '<div class="view"><span class="eyebrow-s" style="color:var(--coral-deep)">Step one</span><h2>One home</h2>' +
+      '<p class="lede">' + (ids.length === 1 ? 'This person fits' : 'These ' + ids.length + ' people fit') + ' more than one category. This isn\'t a vote for or against them. Liz uses the majority answer to decide which category they count in. You\'ll still see them in every category they\'re eligible for, and you can vote for them in each.</p>' +
+      '<div class="oh">' + rows + '</div>' +
+      '<div class="actions">' + (readOnly ? '' : '<button class="btn btn-coral" id="ohDone">' + (S.onehome_done_at ? 'Save changes' : 'Save and go to the first category') + ' &rarr;</button>') + '</div></div>';
+  }
+
+  function factRow(label, html) { return '<dt>' + label + '</dt><dd>' + html + '</dd>'; }
+
+  function cardHtml(id, cat) {
+    var p = D.people[id], c = catState(cat), v = c.votes[id] || 'not', isStar = c.stars.indexOf(id) > -1;
+    var lizRec = !!recused[id], selfRec = !!S.selfRecused[id], isRec = lizRec || selfRec, ro = frozen(cat), open = !!openCards[cat + '|' + id];
+    var also = p.categories.filter(function (x) { return x !== cat; });
+    var badges = '';
+    if (p.top50) badges += '<span class="bdg t50">2025 Top 50 honoree</span>';
+    if (also.length) badges += '<span class="bdg also">Also eligible in: ' + esc(also.join(', ')) + '</span>';
+    if (val(p.flags_public)) badges += '<span class="bdg flag">Flag: read before voting</span>';
+    if (S.flags[id]) badges += '<span class="bdg mine">You flagged this</span>';
+    var plats = val(p.platforms) ? '<span class="plats">' + p.platforms.split(/[;,]/).map(function (x) { return x.trim() ? '<span class="plat">' + esc(x.trim()) + '</span>' : ''; }).join('') + '</span>' : '';
+    var meta = (val(p.location) ? '<span>' + esc(p.location) + '</span>' : '') + plats;
+
+    var ctl;
+    if (lizRec) ctl = '<div class="recused-note">You\'re recused from this one.</div>';
+    else if (selfRec) ctl = '<div class="recused-note rec-self"><span>You recused yourself from this one. It doesn\'t count toward your 10.</span>' + (ro ? '' : '<button class="linkbtn" data-unrecuse>Undo</button>') + '</div>';
+    else ctl = '<div class="c-ctl' + (ro ? ' ro' : '') + '"><div class="seg" role="group" aria-label="Your vote on ' + esc(p.name) + '">' +
+      ['in', 'maybe', 'not'].map(function (k) {
+        return '<button class="v-' + k + '" data-vote="' + k + '" aria-pressed="' + (v === k) + '"' + (ro ? ' disabled' : '') + '>' + (k === 'in' ? 'In' : k === 'maybe' ? 'Maybe' : 'Not this year') + '</button>';
+      }).join('') + '</div>' +
+      '<button class="c-star" data-star aria-pressed="' + isStar + '" aria-label="Must include"' + (ro || v !== 'in' ? ' disabled' : '') + ' title="' + (v === 'in' ? 'Must include' : 'Mark In first to star') + '">' + STAR + '</button>' +
+      '<button class="c-more" data-more aria-expanded="' + open + '" aria-label="Details on ' + esc(p.name) + '"><span class="w">More </span>' + CHEV + '</button></div>';
+    if (isRec) ctl += '<div class="c-ctl"><span></span><span></span><button class="c-more" data-more aria-expanded="' + open + '">More ' + CHEV + '</button></div>';
+
+    var body = '';
+    if (open) {
+      var ex = '';
+      [1, 2].forEach(function (n) {
+        var t = val(p['example_' + n + '_title']), l = safeUrl(p['example_' + n + '_link']);
+        if (l) ex += '<a href="' + esc(l) + '" target="_blank" rel="noopener noreferrer">' + esc(t || l) + ' &nearr;</a>';
+        else if (t) ex += '<div class="note">' + esc(t) + '</div>'; // a note with no link, e.g. "It's a live stream. Click in!"
+      });
+      var link = safeUrl(p.primary_link);
+      var audNote = val(p.audience_status) || (val(p.audience_verified) ? (/^(y|yes|true|verified)$/i.test(p.audience_verified) ? 'Verified' : 'Unverified') : '');
+      if (audNote && val(p.audience_as_of)) audNote += ', as of ' + p.audience_as_of;
+      var aud = val(p.audience) ? esc(p.audience) + (audNote ? '<br><span class="nyc">' + esc(audNote) + '</span>' : '') : '<span class="nyc">' + NYC + '</span>';
+      var isInside = /inside the newsroom/i.test(cat);
+      var f = S.flags[id] || {};
+      body = '<div class="c-body">' +
+        '<div class="ex"><span class="eyebrow-s">Start here: their work</span>' +
+        (link ? '<a href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">' + esc(link.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')) + ' &nearr;</a>' : '') +
+        // No examples: the main link is enough. Only say something if there's no link at all.
+        (ex || (link ? '' : '<div class="none">Link ' + NYC.toLowerCase() + '.</div>')) + '</div>' +
+        '<dl class="facts">' +
+        factRow('Audience', aud) +
+        // Last published is kept in the sheet but not shown (Liz, Dec. 6: not available for everyone).
+        factRow('Beat', orNyc(p.beat)) +
+        factRow('Languages', orNyc(p.languages)) +
+        factRow(isInside ? 'Current employer' : 'Background', orNyc(p.background)) +
+        factRow('How they\'re funded', orNyc(p.funding)) +
+        '</dl>' +
+        (val(p.flags_public) ? '<div><div class="eyebrow-s" style="margin-bottom:0.35rem">Flag from the team</div><div class="flagnote">' + esc(p.flags_public) + '</div></div>' : '') +
+        (isRec ? '' :
+        '<div class="flagbox"><div class="fld"><label for="fr-' + esc(id) + '">Flag a concern</label><div class="hint">Separate from your vote. You can flag someone you marked In.</div>' +
+        '<select id="fr-' + esc(id) + '" data-flag' + (readOnly ? ' disabled' : '') + '><option value="">No concern</option>' +
+        D.rules.flag_reasons.map(function (r) { return '<option' + (f.reason === r ? ' selected' : '') + '>' + esc(r) + '</option>'; }).join('') + '</select></div>' +
+        '<div class="fld" ' + (f.reason ? '' : 'hidden') + ' data-flagnote-wrap><label for="fn-' + esc(id) + '">A short note on the flag</label><input id="fn-' + esc(id) + '" data-flagnote maxlength="500" value="' + esc(f.note || '') + '"' + (readOnly ? ' disabled' : '') + '></div></div>') +
+        '<div class="fld"><label for="pn-' + esc(id) + '">Your private note</label><div class="hint">Only you and Liz can see this.</div><textarea id="pn-' + esc(id) + '" data-note maxlength="2000"' + (readOnly ? ' disabled' : '') + '>' + esc(S.notes[id] || '') + '</textarea></div>' +
+        (isRec || readOnly ? '' : '<div class="recbox"><div><b>Too close to call this one?</b> If you work with, for or alongside them, recuse yourself. It applies in every category they\'re in and frees up the slot.' + (ro ? ' Reopen this category first.' : '') + '</div><button class="btn btn-ghost" data-recuse' + (ro ? ' disabled' : '') + '>Recuse myself</button></div>') +
+        '</div>';
+    }
+    var cls = 'card' + (isRec ? ' recused' : v === 'in' ? ' is-in' : v === 'maybe' ? ' is-maybe' : '') + (open ? ' open' : '');
+    return '<article class="' + cls + '" data-id="' + esc(id) + '"><div class="c-top"><div class="c-name">' + esc(p.name) + '</div>' +
+      (val(p.work) ? '<div class="c-work">' + esc(p.work) + '</div>' : '') +
+      (val(p.one_liner) ? '<div class="c-one">' + esc(p.one_liner) + '</div>' : '') +
+      (meta ? '<div class="c-meta">' + meta + '</div>' : '') + (badges ? '<div class="badges">' + badges + '</div>' : '') + '</div>' + ctl + body + '</article>';
+  }
+
+  function counterHtml(cat) {
+    var c = catState(cat), n = inCount(cat);
+    return '<div class="counter" id="counter"><span><b>' + n + '</b> of ' + D.rules.max_in + ' picked</span><span class="stars">' + STAR + ' ' + c.stars.length + ' of ' + D.rules.max_stars + ' starred</span></div>' +
+      (nudgeFor === cat ? '<div class="nudge" role="alert">You\'ve picked ' + D.rules.max_in + '. Remove one to add another.</div>' : '');
+  }
+
+  function submitBox(cat, i) {
+    var c = catState(cat), n = inCount(cat);
+    if (readOnly) return '';
+    if (c.status === 'submitted') return '';
+    var mi = minIn(cat);
+    var ok = n >= mi && n <= D.rules.max_in;
+    var msg = n === 0 ? 'Pick at least ' + mi + ' and no more than ' + D.rules.max_in + '.' :
+      n < mi ? 'You have ' + n + '. Pick at least ' + mi + ', or submit with fewer if you truly can\'t find more.' :
+      'You have ' + n + ' In' + (c.stars.length ? ' and ' + c.stars.length + ' starred' : '') + '. You can reopen this until voting closes.';
+    return '<div class="submit-box"><div><h3>' + (c.status === 'reopened' ? 'Submit your changes' : 'Submit this category') + '</h3><p>' + msg + '</p></div>' +
+      '<button class="btn ' + (ok ? 'btn-coral' : 'btn-ghost') + '" data-submit="' + i + '"' + (n === 0 ? ' disabled' : '') + '>Submit this category &rarr;</button></div>';
+  }
+
+  function catView(i) {
+    var cat = D.categories[i].name, c = catState(cat);
+    var banner = '';
+    if (c.status === 'submitted') banner = '<div class="sub-banner"><span>Submitted. Your picks are in.</span>' + (readOnly ? '' : '<button class="btn" data-reopen="' + i + '">Reopen to change</button>') + '</div>';
+    else if (c.status === 'reopened') banner = '<div class="sub-banner re"><span>Reopened. Your earlier picks still count until you submit again.</span></div>';
+    var cards = D.categories[i].order.map(function (id) { return cardHtml(id, cat); }).join('');
+    var wis = [0, 1].map(function (n) {
+      var w = c.writeins[n] || {}, dis = frozen(cat) ? ' disabled' : '';
+      return '<div class="wi-one"><div class="fld"><label for="wn' + n + '">Name</label><input id="wn' + n + '" data-wi="' + n + '" data-f="name" maxlength="120" value="' + esc(w.name || '') + '"' + dis + '></div>' +
+        '<div class="fld"><label for="wl' + n + '">Link</label><input id="wl' + n + '" data-wi="' + n + '" data-f="link" type="url" maxlength="300" placeholder="https://" value="' + esc(w.link || '') + '"' + dis + '></div>' +
+        '<div class="fld"><label for="ww' + n + '">One line on why</label><input id="ww' + n + '" data-wi="' + n + '" data-f="why" maxlength="300" value="' + esc(w.why || '') + '"' + dis + '></div></div>';
+    }).join('');
+    var nextId = i + 1 < D.categories.length ? 'cat' + (i + 1) : 'review';
+    var nextLabel = i + 1 < D.categories.length ? D.categories[i + 1].name : 'Review and submit';
+    return '<div class="view"><div class="cat-head"><div><span class="eyebrow-s cat-kicker">' + (D.categories[i].assigned === false ? 'Optional category' : (hasOptional() ? 'Your category ' : 'Category ') + (mineCats().indexOf(D.categories[i]) + 1) + ' of ' + mineCats().length) + ' · ' + D.categories[i].order.length + ' candidates</span><h2>' + esc(cat) + '</h2></div></div>' +
+      banner + '<div id="ctr">' + counterHtml(cat) + '</div>' +
+      '<div class="cards" id="cards" data-cat="' + esc(cat) + '">' + cards + '</div>' +
+      '<section class="wi"><h3>Missing someone?</h3><p>Suggest up to ' + D.rules.max_writeins + ' people for this category. Write-ins don\'t go on anyone\'s ballot. Liz reviews them.</p><div class="wi-grid" data-cat="' + esc(cat) + '">' + wis + '</div></section>' +
+      submitBox(cat, i) +
+      '<p class="next-cat">Next: <a data-go="' + nextId + '">' + esc(nextLabel) + ' &rarr;</a></p></div>';
+  }
+
+  function reviewView() {
+    var rowFor = function (cobj, i) {
+      var cat = cobj.name, c = catState(cat), n = inCount(cat);
+      var st = c.status === 'submitted' ? '<span class="st done">Submitted</span>' : c.status === 'reopened' ? '<span class="st re">Reopened</span>' : n ? '<span class="st open">In progress</span>' : '<span class="st none">Not started</span>';
+      var ins = Object.keys(c.votes).filter(function (id) { return c.votes[id] === 'in'; }).map(function (id) { return D.people[id].name + (c.stars.indexOf(id) > -1 ? ' (starred)' : ''); });
+      var flagged = cobj.order.filter(function (id) { return S.flags[id]; }).map(function (id) { return D.people[id].name; });
+      var btn = readOnly ? '' : c.status === 'submitted' ? '<button class="btn btn-ghost" data-reopen="' + i + '">Reopen</button>' : '<button class="btn btn-ghost" data-go="cat' + i + '">' + (n ? 'Finish' : 'Start') + '</button>';
+      return '<div class="rv-row"><div><h3>' + esc(cat) + '</h3></div><div style="display:flex;gap:0.5rem;align-items:center">' + st + btn + '</div>' +
+        '<div class="picks"><b>' + n + ' of ' + D.rules.max_in + ' In:</b> ' + (ins.length ? esc(ins.join(', ')) : 'none yet') +
+        (flagged.length ? '<br><b>You flagged:</b> ' + esc(flagged.join(', ')) : '') +
+        (c.writeins.filter(function (w) { return w.name; }).length ? '<br><b>Write-ins:</b> ' + esc(c.writeins.filter(function (w) { return w.name; }).map(function (w) { return w.name; }).join(', ')) : '') + '</div></div>';
+    };
+    var rows = D.categories.map(function (c, i) { return c.assigned === false ? '' : rowFor(c, i); }).join('');
+    var optional = D.categories.map(function (c, i) {
+      if (c.assigned !== false) return '';
+      var cs = catState(c.name);
+      // Optional categories you haven't touched stay out of the way.
+      return (cs.submitted || Object.keys(cs.votes).length) ? rowFor(c, i) : '';
+    }).join('');
+    var oh = multi().length ? '<div class="rv-row"><div><h3>One home</h3></div><div style="display:flex;gap:0.5rem;align-items:center">' +
+      (S.onehome_done_at ? '<span class="st done">Saved</span>' : '<span class="st ' + (Object.keys(S.onehome).length ? 'open">In progress' : 'none">Not started') + '</span>') +
+      (readOnly ? '' : '<button class="btn btn-ghost" data-go="onehome">' + (S.onehome_done_at ? 'Change' : 'Answer') + '</button>') + '</div>' +
+      '<div class="picks">' + Object.keys(S.onehome).length + ' of ' + multi().length + ' answered</div></div>' : '';
+    var recs = Object.keys(S.selfRecused).filter(function (id) { return D.people[id]; }).map(function (id) { return D.people[id].name; });
+    if (recs.length) oh += '<div class="rv-row"><div><h3>Your recusals</h3></div><div></div><div class="picks">' + esc(recs.join(', ')) + '</div></div>';
+    var done = submittedCount();
+    return '<div class="view"><span class="eyebrow-s" style="color:var(--coral-deep)">Last step</span><h2>Review and submit</h2>' +
+      '<p class="lede">' + (done === mineCats().length ? 'All ' + wordNum(done) + (hasOptional() ? ' of your' : '') + ' categories are in. Thank you. You can still reopen any of them until voting closes.' : done + ' of ' + mineCats().length + (hasOptional() ? ' of your' : '') + ' categories submitted. Each one counts as soon as you submit it.') + '</p>' +
+      '<div class="rv">' + oh + rows + '</div>' +
+      (optional ? '<h3 class="howhead" style="font-size:1.2rem">Optional categories you voted in</h3><div class="rv">' + optional + '</div>' : '') + '</div>';
+  }
+
+  // —— Interactions ——
+  $('view').addEventListener('click', function (e) {
+    var g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); go(g.getAttribute('data-go')); return; }
+    var card = e.target.closest('.card');
+    var sub = e.target.closest('[data-submit]'); if (sub) { submitCat(+sub.getAttribute('data-submit')); return; }
+    var re = e.target.closest('[data-reopen]'); if (re) { reopenCat(+re.getAttribute('data-reopen')); return; }
+    if (e.target.closest('#ohDone')) { oneHomeDone(); return; }
+    if (!card) return;
+    var cat = $('cards').getAttribute('data-cat'), id = card.getAttribute('data-id');
+    if (e.target.closest('[data-more]')) { var k = cat + '|' + id; openCards[k] = !openCards[k]; redrawCard(cat, id); return; }
+    if (e.target.closest('[data-recuse]')) { recuseSelf(id, true); return; }
+    if (e.target.closest('[data-unrecuse]')) { recuseSelf(id, false); return; }
+    if (frozen(cat) || recused[id] || S.selfRecused[id]) return;
+    var c = catState(cat);
+    var vb = e.target.closest('[data-vote]');
+    if (vb) {
+      var nv = vb.getAttribute('data-vote');
+      if (nv === 'in' && c.votes[id] !== 'in' && inCount(cat) >= D.rules.max_in) { nudgeFor = cat; redrawCounter(cat); return; }
+      nudgeFor = null;
+      if (nv === 'not') delete c.votes[id]; else c.votes[id] = nv;
+      if (nv !== 'in') c.stars = c.stars.filter(function (x) { return x !== id; });
+      redrawCard(cat, id); redrawCounter(cat); refreshSubmit(cat); renderHead(); queueSave(); return;
+    }
+    if (e.target.closest('[data-star]')) {
+      if (c.votes[id] !== 'in') return;
+      var at = c.stars.indexOf(id);
+      if (at > -1) c.stars.splice(at, 1);
+      else if (c.stars.length >= D.rules.max_stars) { flash('You\'ve starred ' + D.rules.max_stars + '. Unstar one first.', true); setTimeout(function () { $('saved').classList.remove('show', 'err'); }, 2200); return; }
+      else c.stars.push(id);
+      redrawCard(cat, id); redrawCounter(cat); queueSave();
+    }
+  });
+  $('view').addEventListener('input', function (e) {
+    var t = e.target, card = t.closest('.card');
+    if (t.hasAttribute('data-note')) { var id = card.getAttribute('data-id'); if (t.value.trim()) S.notes[id] = t.value; else delete S.notes[id]; queueSave(); }
+    if (t.hasAttribute('data-flagnote')) { var id2 = card.getAttribute('data-id'); if (S.flags[id2]) { S.flags[id2].note = t.value; queueSave(); } }
+    if (t.hasAttribute('data-wi')) {
+      var cat = t.closest('.wi-grid').getAttribute('data-cat'), c = catState(cat), n = +t.getAttribute('data-wi');
+      while (c.writeins.length <= n) c.writeins.push({ name: '', link: '', why: '' });
+      c.writeins[n][t.getAttribute('data-f')] = t.value; queueSave();
+    }
+  });
+  $('view').addEventListener('change', function (e) {
+    var t = e.target;
+    if (t.hasAttribute('data-flag')) {
+      var card = t.closest('.card'), id = card.getAttribute('data-id'), cat = $('cards').getAttribute('data-cat');
+      if (t.value) S.flags[id] = { reason: t.value, note: (S.flags[id] && S.flags[id].note) || '' }; else delete S.flags[id];
+      card.querySelector('[data-flagnote-wrap]').hidden = !t.value;
+      var b = card.querySelector('.badges'); // refresh the "You flagged" badge without losing focus
+      redrawBadges(cat, id);
+      queueSave();
+    }
+    if (t.hasAttribute('data-oh')) { S.onehome[t.getAttribute('data-oh')] = t.value; renderHead(); queueSave(); }
+  });
+
+  // Recusing clears this person's votes and stars in every open category.
+  function recuseSelf(id, on) {
+    if (readOnly) return;
+    var cat = $('cards').getAttribute('data-cat');
+    if (on) {
+      S.selfRecused[id] = true;
+      delete S.flags[id];
+      D.categories.forEach(function (c) {
+        if (frozen(c.name)) return;
+        var cs = catState(c.name); delete cs.votes[id];
+        cs.stars = cs.stars.filter(function (x) { return x !== id; });
+      });
+      openCards[cat + '|' + id] = false;
+    } else delete S.selfRecused[id];
+    nudgeFor = null;
+    redrawCard(cat, id); redrawCounter(cat); refreshSubmit(cat); renderHead(); queueSave();
+  }
+
+  function redrawCard(cat, id) {
+    var el = $('cards').querySelector('.card[data-id="' + CSS.escape(id) + '"]');
+    if (el) el.outerHTML = cardHtml(id, cat);
+  }
+  function redrawBadges(cat, id) {
+    var el = $('cards').querySelector('.card[data-id="' + CSS.escape(id) + '"]');
+    if (!el) return;
+    var tmp = document.createElement('div'); tmp.innerHTML = cardHtml(id, cat);
+    var nb = tmp.querySelector('.badges'), ob = el.querySelector('.badges');
+    if (ob && nb) ob.outerHTML = nb.outerHTML; else if (nb) el.querySelector('.c-top').appendChild(nb); else if (ob) ob.remove();
+  }
+  function redrawCounter(cat) { $('ctr').innerHTML = counterHtml(cat); }
+  function refreshSubmit(cat) {
+    var i = D.categories.map(function (c) { return c.name; }).indexOf(cat);
+    var box = document.querySelector('.submit-box'); if (!box) return;
+    var tmp = document.createElement('div'); tmp.innerHTML = submitBox(cat, i);
+    if (tmp.firstChild) box.outerHTML = tmp.innerHTML;
+  }
+
+  function applyServerState(st) { if (st) { S = normalize(st); } }
+  function normalize(st) { st = st || {}; st.onehome = st.onehome || {}; st.notes = st.notes || {}; st.flags = st.flags || {}; st.selfRecused = st.selfRecused || {}; st.cats = st.cats || {}; return st; }
+
+  function submitCat(i, confirmed) {
+    var cat = D.categories[i].name, n = inCount(cat);
+    var mi = minIn(cat);
+    if (n < mi && !confirmed) {
+      $('cfTitle').textContent = 'Submit with ' + n + '?';
+      $('cfBody').textContent = 'We ask for at least ' + mi + ' in this category. If you truly can\'t find ' + mi + ' here, that\'s useful for us to know too. You can reopen this until voting closes.';
+      var dlg = $('confirm');
+      $('cfYes').onclick = function () { dlg.close(); submitCat(i, true); };
+      $('cfNo').onclick = function () { dlg.close(); };
+      if (dlg.showModal) dlg.showModal(); else if (confirm($('cfBody').textContent)) submitCat(i, true);
+      return;
+    }
+    clearTimeout(saveTimer);
+    var snapshot = JSON.parse(JSON.stringify(S));
+    if (D._local) { var c = catState(cat); c.status = 'submitted'; c.submitted = { at: new Date().toISOString() }; flash('Submitted'); render(); return; }
+    saving = saving.then(function () {
+      return post({ action: 'submit', category: cat, state: snapshot, short: n < mi }).then(function (j) {
+        if (j._status === 423) { lockClosed(); return; }
+        if (!j.ok) throw new Error(j.error);
+        applyServerState(j.state); flash('Submitted'); render();
+      });
+    }).catch(function () { flash('Didn\'t submit. Try again.', true); });
+  }
+  function reopenCat(i) {
+    var cat = D.categories[i].name;
+    if (D._local) { catState(cat).status = 'reopened'; render(); return; }
+    saving = saving.then(function () {
+      return post({ action: 'reopen', category: cat }).then(function (j) {
+        if (j._status === 423) { lockClosed(); return; }
+        if (!j.ok) throw new Error(j.error);
+        applyServerState(j.state); current = 'cat' + i; render();
+      });
+    }).catch(function () { flash('Couldn\'t reopen. Try again.', true); });
+  }
+  function oneHomeDone() {
+    clearTimeout(saveTimer);
+    var snapshot = JSON.parse(JSON.stringify(S));
+    if (D._local) { S.onehome_done_at = new Date().toISOString(); flash('Saved'); go('cat0'); return; }
+    saving = saving.then(function () {
+      return post({ action: 'onehome_done', state: snapshot }).then(function (j) {
+        if (!j.ok) throw new Error(j.error);
+        applyServerState(j.state); flash('Saved'); go('cat0');
+      });
+    }).catch(function () { flash('Not saved. Try again.', true); });
+  }
+
+  function start(data) {
+    D = data; S = normalize(data.state); readOnly = !!data.closed;
+    // Your categories first, then the optional ones, each in tab order.
+    D.categories = D.categories.filter(function (c) { return c.assigned !== false; }).concat(D.categories.filter(function (c) { return c.assigned === false; }));
+    if (hasOptional()) $('progWord').textContent = 'of your categories';
+    (data.recused || []).forEach(function (id) { recused[id] = true; });
+    $('firstName').textContent = (data.me && data.me.first) || 'friend';
+    $('closeLine').textContent = CLOSE_FMT(data.closes_at);
+    if (data.preview) $('previewBar').hidden = false;
+    if (data.closed) $('closedBar').hidden = false;
+    var anyStarted = Object.keys(S.cats).some(function (c) { return Object.keys((S.cats[c] || {}).votes || {}).length; });
+    current = anyStarted ? 'review' : 'intro';
+    $('loading').hidden = true; $('gate').hidden = true; $('app').hidden = false;
+    render();
+  }
+
+  // —— Local preview (opened from a folder): invented people, never real candidates ——
+  if (location.protocol === 'file:') {
+    document.body.insertAdjacentHTML('beforeend', '<div class="preview-pill">Local preview · invented names. Nothing saves.</div>');
+    var CATS = ['Reaching the Next Generation', 'Never Set Foot in a Newsroom', 'Bigger Without a Newsroom', 'Local, Reinvented', 'The Beat Nobody Had', 'Creators Inside the Newsroom', 'Platform Pioneers', 'Service Journalism', 'Democracy Messengers', 'On the Bubble'];
+    var FIRST = ['Avery', 'Jordan', 'Sam', 'Riley', 'Morgan', 'Casey', 'Quinn', 'Rowan', 'Elliot', 'Harper', 'Sage', 'Dana', 'Reese', 'Blake', 'Kai'];
+    var LAST = ['Okafor', 'Lindqvist', 'Moreno', 'Tanaka', 'Whitfield', 'Castellano', 'Brightwater', 'Nakamura', 'Delacroix', 'Abernathy', 'Ferreira', 'Holloway'];
+    var PLATS = ['Newsletter', 'YouTube', 'TikTok', 'Instagram', 'Podcast', 'Twitch', 'WhatsApp', 'Print'];
+    var people = {}, cats = [], n = 0;
+    CATS.forEach(function (cat, ci) {
+      var order = [];
+      for (var j = 0; j < 25; j++) {
+        var id = 'sample-' + (n++);
+        people[id] = {
+          name: FIRST[n % FIRST.length] + ' ' + LAST[(n * 7) % LAST.length], work: 'The Sample Dispatch',
+          one_liner: 'An invented creator who covers a made-up beat for a real-sounding audience, here so you can see the card.',
+          location: 'Springfield, USA', platforms: PLATS[n % 8] + ', ' + PLATS[(n + 3) % 8], languages: 'English',
+          background: j % 3 ? '' : 'Ex-local TV reporter', audience: j % 2 ? '' : 'YouTube 410K; Newsletter 52K', audience_status: j % 2 ? '' : 'Reported (Nov. 2026)',
+          funding: j % 4 ? 'Not yet confirmed' : 'Paid subscriptions and sponsors', flags_public: j === 2 ? 'Sponsorship with a platform: check independence' : '',
+          primary_link: 'https://example.com', top50: j === 4, last_published: '', beat: '',
+          example_1_title: j === 1 ? "It's a live stream. Click in!" : (j % 2 ? '' : 'A sample story title'), example_1_link: j % 2 ? '' : 'https://example.com/story',
+          categories: [cat]
+        };
+        order.push(id);
+      }
+      cats.push({ name: cat, order: order, assigned: [0, 3, 6, 7].indexOf(ci) > -1, min_in: ci === 6 ? 5 : 8 });
+    });
+    people['sample-1'].categories = [CATS[0], CATS[7]]; cats[7].order.splice(3, 0, 'sample-1');
+    var local = {
+      _local: true, me: { first: 'Sam', role: 'panelist' }, closes_at: '2026-12-15T04:59:59Z', closed: params.has('closed'), preview: false,
+      rules: { max_in: 10, min_in: 8, max_stars: 2, max_writeins: 2, flag_reasons: ['Undisclosed sponsors or political money', 'Misinformation', 'Harassment', 'Not actively publishing', 'Not eligible', 'Other'] },
+      people: people, categories: cats, recused: ['sample-6'], state: {}
+    };
+    post = function (body) { return Promise.resolve({ ok: true, state: body.state }); };
+    start(local);
+    return;
+  }
+
+  if (!key) { showGate(); return; }
+  fetch(ENDPOINT + '?k=' + encodeURIComponent(key), { credentials: 'omit', cache: 'no-store' })
+    .then(function (r) { return r.json().then(function (j) { return { status: r.status, body: j }; }, function () { return { status: r.status, body: {} }; }); })
+    .then(function (res) {
+      if (res.status === 200 && res.body.not_open) { showGate('Not open yet, ' + (res.body.me && res.body.me.first || 'friend'), 'Your ballot opens Monday, Dec. 7. You\'ll get an email from Liz when it\'s ready.'); return; }
+      if (res.status === 200) { start(res.body); return; }
+      if (res.status === 404) { store.clear(); showGate('That link didn\'t work', 'The link may be mistyped or out of date. Use the personal link from Liz\'s email, or ask her for a fresh one.'); return; }
+      if (res.status === 429) { showGate('Too many tries', 'Please wait a few minutes and try your link again.'); return; }
+      showGate('The ballot is having a moment', 'We couldn\'t load it just now. Please try again in a minute.');
+    })
+    .catch(function () { showGate('The ballot is having a moment', 'We couldn\'t load it just now. Please check your connection and try again.'); });
+})();
+</script>
+</body>
+</html>

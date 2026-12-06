@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Results · The Project C 100 | Project C</title>
+<!-- PRIVATE: chair-only tally. Never index, never add to sitemap.xml.
+     Holds no data itself; everything comes from /.netlify/functions/p100-ballot
+     for the chair's key only. The local preview uses invented names. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../../../favicon-32.png">
+<link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+<link rel="stylesheet" href="../../../projectc-ds.css">
+<style>
+.eyebrow-s { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+[hidden] { display: none !important; }
+.mast { border-bottom: var(--rule); background: var(--ink); color: var(--white); }
+.mast-inner { max-width: 1200px; margin: 0 auto; padding: clamp(1.5rem,3.5vw,2.5rem) clamp(1.1rem,3vw,2rem); display: flex; justify-content: space-between; align-items: end; gap: 1.5rem; flex-wrap: wrap; }
+.mast .eyebrow-s { color: var(--coral); }
+.mast h1 { font-family: var(--display); text-transform: uppercase; font-size: clamp(2.4rem,6vw,4.2rem); line-height: 0.92; margin-top: 0.5rem; }
+.mast p { color: rgba(245,246,248,0.75); font-size: 0.92rem; margin-top: 0.5rem; }
+.mast .btn { color: var(--ink); }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 2rem clamp(1.1rem,3vw,2rem) 4rem; }
+.wrap h2 { font-family: var(--display); text-transform: uppercase; font-size: clamp(1.7rem,3.5vw,2.4rem); line-height: 1; margin: 2.5rem 0 0.9rem; }
+.wrap h2:first-child { margin-top: 0; }
+.note { font-size: 0.92rem; color: var(--muted); line-height: 1.55; max-width: 72ch; margin-bottom: 1rem; }
+.jump { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.5rem; }
+.jump a { font-size: 0.78rem; font-weight: 700; border: 1.5px solid var(--ink); padding: 0.35rem 0.6rem; background: var(--white); }
+.jump a:hover { background: var(--tint); }
+
+table { width: 100%; border-collapse: collapse; background: var(--white); border: var(--rule); font-size: 0.9rem; }
+th, td { text-align: left; padding: 0.55rem 0.7rem; border-bottom: var(--rule-thin); vertical-align: top; }
+th { font-size: 0.64rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; background: var(--porcelain); border-bottom: var(--rule); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.big { font-family: var(--display); font-size: 1.25rem; line-height: 1; }
+tr.cut td { border-bottom: 3px dashed var(--coral); }
+tr.band { background: #FFFBE0; }
+tr.out td { color: var(--muted); }
+.tag { display: inline-block; font-size: 0.58rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; border: 1.5px solid var(--ink); padding: 0.1rem 0.35rem; margin: 0.15rem 0.25rem 0 0; white-space: nowrap; }
+.tag.top { background: var(--cyan); } .tag.tie { background: var(--yellow); } .tag.disc { background: var(--magenta); color: var(--white); } .tag.band { background: var(--porcelain); } .tag.rec { background: var(--white); color: var(--muted); }
+.w { font-size: 0.8rem; color: var(--muted); }
+details { margin-top: 0.35rem; }
+summary { cursor: pointer; font-size: 0.78rem; font-weight: 700; color: var(--coral-deep); }
+details ul { margin: 0.4rem 0 0 1rem; font-size: 0.85rem; line-height: 1.5; }
+.cat { margin-top: 2.75rem; scroll-margin-top: 90px; }
+.cat-head { display: flex; justify-content: space-between; align-items: end; gap: 1rem; flex-wrap: wrap; border-bottom: var(--rule); padding-bottom: 0.6rem; margin-bottom: 0.9rem; }
+.cat-head h2 { margin: 0; }
+.cat-meta { font-size: 0.85rem; color: var(--muted); text-align: right; line-height: 1.5; }
+.cat-meta b { color: var(--ink); }
+.wi { margin-top: 1rem; border: 1.5px dashed var(--ink); padding: 0.8rem 1rem; font-size: 0.88rem; line-height: 1.55; }
+.wi a { text-decoration: underline; text-underline-offset: 3px; word-break: break-all; }
+.sizes { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr)); border: var(--rule); background: var(--white); }
+.sizes div { padding: 0.75rem 0.9rem; border-right: var(--rule-thin); border-bottom: var(--rule-thin); }
+.sizes .n { font-family: var(--display); font-size: 1.8rem; line-height: 1; }
+.sizes .n.warn { color: var(--coral-deep); }
+.sizes .l { font-size: 0.82rem; margin-top: 0.25rem; }
+.gate { min-height: 62vh; display: grid; place-items: center; padding: 3rem 1.25rem; background: var(--porcelain); }
+.gate-card { max-width: 560px; border: var(--rule); background: var(--white); box-shadow: 8px 8px 0 var(--ink); padding: 2rem; }
+.gate-card h1 { font-family: var(--display); text-transform: uppercase; font-size: 2.4rem; line-height: 0.95; margin: 0.8rem 0; }
+.loading { min-height: 50vh; display: grid; place-items: center; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.preview-pill { position: fixed; left: 1rem; bottom: 1rem; z-index: 3000; background: var(--yellow); border: var(--rule); font-size: 0.7rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.5rem 0.75rem; }
+.scroll { overflow-x: auto; }
+@media (max-width: 700px) {
+  .hide-sm { display: none; }
+  .cat-meta { text-align: left; }
+}
+</style>
+</head>
+<body>
+<div class="regstrip"><span class="c"></span><span class="m"></span><span class="y"></span><span class="k"></span><span class="o"></span></div>
+<nav class="nav" id="mainNav">
+  <div class="nav-inner">
+    <a href="../../../index.html" class="nav-logo"><img src="../../../project-c_lockup_color.png" alt="Project C home"></a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="../ballot/">Ballot</a></li>
+      <li><a href="../" class="nav-cta">&larr; Panel HQ</a></li>
+    </ul>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks" onclick="var n=document.getElementById('navLinks');var o=n.classList.toggle('show');this.setAttribute('aria-expanded',o);"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+<main>
+<div class="loading" id="loading">Counting&hellip;</div>
+<section class="gate" id="gate" hidden><div class="gate-card"><span class="eyebrow-s" style="color:var(--coral-deep)">The Project C 100</span><h1>Chair only</h1><p>This page is for Liz. Open it from her Panel HQ link.</p></div></section>
+
+<div id="app" hidden>
+  <header class="mast"><div class="mast-inner">
+    <div><span class="eyebrow-s">The Project C 100 · Chair only</span><h1>The count</h1><p id="asof"></p></div>
+    <button class="btn btn-coral" id="refresh">Refresh</button>
+  </div></header>
+  <div class="wrap" id="out"></div>
+</div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var ENDPOINT = '/.netlify/functions/p100-ballot';
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-'); }
+  var params = new URLSearchParams(location.search);
+  var key = params.get('k');
+  try { if (key) localStorage.setItem('p100_panel_key', key); else key = localStorage.getItem('p100_panel_key'); } catch (e) {}
+  if (params.get('k')) try { history.replaceState(null, '', location.pathname); } catch (e) {}
+
+  function when(iso) {
+    if (!iso) return 'not yet';
+    var d = new Date(iso);
+    return d.toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' ET';
+  }
+
+  function render(r) {
+    var h = '';
+    $('asof').textContent = 'As of ' + when(new Date().toISOString()) + '. Voting closes ' + when(r.closes_at) + '.';
+
+    // Progress
+    h += '<h2>Who\'s voted</h2><div class="scroll"><table><thead><tr><th>Panelist</th><th class="num">Assigned categories submitted</th><th class="hide-sm">Last active</th></tr></thead><tbody>' +
+      r.progress.map(function (p) { return '<tr><td>' + esc(p.name) + '</td><td class="num"><span class="big">' + p.submitted + '</span> of ' + (p.assigned || r.total_categories) + (p.extra ? ' <span class="w">+' + p.extra + ' optional</span>' : '') + '</td><td class="hide-sm">' + esc(when(p.last_active)) + '</td></tr>'; }).join('') +
+      '</tbody></table></div>';
+
+    // Sizes
+    h += '<h2>Ballot sizes</h2><p class="note">Candidates on each category ballot right now. The spec aims for about 25.</p><div class="sizes">' +
+      r.categories.map(function (c) { return '<div><div class="n' + (c.size > 30 || c.size < 18 ? ' warn' : '') + '">' + c.size + '</div><div class="l">' + esc(c.name) + '</div></div>'; }).join('') + '</div>';
+
+    // Categories
+    h += '<h2>By category</h2><p class="note">Ranked by <b>In</b> votes from submitted ballots, then stars. A reopened ballot keeps counting as last submitted until it\'s resubmitted. The dashed line is the cutoff after 10. Yellow rows are ranks 9 through 12, the ones the panel call covers. Flags and private notes show whether or not the panelist has submitted.</p>' +
+      '<div class="jump">' + r.categories.map(function (c) { return '<a href="#' + slug(c.name) + '">' + esc(c.name) + '</a>'; }).join('') + '</div>';
+    r.categories.forEach(function (c) {
+      var asg = c.assigned || [];
+      var asgDone = asg.filter(function (n) { return c.submitted.indexOf(n) > -1; });
+      var extras = c.submitted.filter(function (n) { return asg.indexOf(n) < 0; });
+      var waiting = asg.filter(function (n) { return c.submitted.indexOf(n) < 0; });
+      h += '<section class="cat" id="' + slug(c.name) + '"><div class="cat-head"><h2>' + esc(c.name) + '</h2><div class="cat-meta">' +
+        (asg.length ? '<b>' + asgDone.length + ' of ' + asg.length + '</b> assigned judges submitted' + (waiting.length ? '<br>Waiting on: ' + esc(waiting.join(', ')) : '') : '<b>' + c.submitted.length + ' of ' + c.voters + '</b> panelists submitted') +
+        (extras.length ? '<br>Also voted (optional): ' + esc(extras.join(', ')) : '') +
+        (c.reopened.length ? '<br>Reopened, not resubmitted: ' + esc(c.reopened.join(', ')) : '') + '</div></div>' +
+        '<div class="scroll"><table><thead><tr><th class="num">#</th><th>Candidate</th><th class="num">In</th><th class="num">Stars</th><th class="num hide-sm">Maybe</th><th>Flags and notes</th></tr></thead><tbody>';
+      c.rows.forEach(function (x, i) {
+        var tags = '';
+        if (i < 10 && x.in > 0) tags += '<span class="tag top">Top 10</span>';
+        if (x.tie_at_cutoff) tags += '<span class="tag tie">Tie at cutoff</span>';
+        if (x.to_discussion) tags += '<span class="tag disc">To discussion</span>';
+        if (x.recused) tags += '<span class="tag rec">' + x.recused + ' recused</span>';
+        var rb = (x.recusedBy || []).length ? '<div class="w">Recused: ' + esc(x.recusedBy.join(', ')) + '</div>' : '';
+        var fl = x.flags.length ? '<details><summary>' + x.flags.length + ' flag' + (x.flags.length > 1 ? 's' : '') + '</summary><ul>' + x.flags.map(function (f) { return '<li><b>' + esc(f.by) + ':</b> ' + esc(f.reason) + (f.note ? '. ' + esc(f.note) : '') + '</li>'; }).join('') + '</ul></details>' : '';
+        var nt = x.notes.length ? '<details><summary>' + x.notes.length + ' private note' + (x.notes.length > 1 ? 's' : '') + '</summary><ul>' + x.notes.map(function (n) { return '<li><b>' + esc(n.by) + ':</b> ' + esc(n.note) + '</li>'; }).join('') + '</ul></details>' : '';
+        var cls = (i === 9 ? 'cut ' : '') + (i >= 8 && i <= 11 ? 'band ' : '') + (i >= 12 ? 'out' : '');
+        h += '<tr class="' + cls + '"><td class="num">' + x.rank + '</td><td><b>' + esc(x.name) + '</b><div class="w">' + esc(x.work) + '</div>' + tags + rb + '</td><td class="num"><span class="big">' + x.in + '</span></td><td class="num">' + (x.stars || '') + '</td><td class="num hide-sm">' + (x.maybe || '') + '</td><td>' + (fl + nt || '') + '</td></tr>';
+      });
+      h += '</tbody></table></div>';
+      if (c.writeins.length) h += '<div class="wi"><b>Write-ins:</b><br>' + c.writeins.map(function (w) { return esc(w.name) + (w.link ? ' (<a href="' + esc(/^https?:\/\//.test(w.link) ? w.link : '#') + '" target="_blank" rel="noopener noreferrer">' + esc(w.link) + '</a>)' : '') + (w.why ? ': ' + esc(w.why) : '') + ' <span class="w">from ' + esc(w.by) + '</span>'; }).join('<br>') + '</div>';
+      h += '</section>';
+    });
+
+    // One home
+    if (r.onehome.length) {
+      h += '<h2>One home</h2><p class="note">Where the panel would put people who fit more than one category.</p><div class="scroll"><table><thead><tr><th>Candidate</th><th>Answers</th></tr></thead><tbody>' +
+        r.onehome.map(function (p) {
+          var parts = p.categories.map(function (c) { return esc(c) + ': <b>' + (p.counts[c] || 0) + '</b>'; });
+          parts.push('Either: <b>' + (p.counts.either || 0) + '</b>');
+          return '<tr><td><b>' + esc(p.name) + '</b></td><td>' + parts.join(' &middot; ') + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
+    }
+    $('out').innerHTML = h;
+    $('loading').hidden = true; $('app').hidden = false;
+  }
+
+  function load() {
+    if (location.protocol === 'file:') return render(sample());
+    if (!key) { $('loading').hidden = true; $('gate').hidden = false; return; }
+    fetch(ENDPOINT + '?view=results&k=' + encodeURIComponent(key), { credentials: 'omit', cache: 'no-store' })
+      .then(function (r) { return r.json().then(function (j) { return { s: r.status, b: j }; }); })
+      .then(function (x) { if (x.s === 200 && x.b.results) render(x.b.results); else { $('loading').hidden = true; $('gate').hidden = false; } })
+      .catch(function () { $('loading').textContent = 'Couldn\'t load. Try Refresh.'; });
+  }
+  $('refresh').addEventListener('click', load);
+
+  function sample() {
+    document.body.insertAdjacentHTML('beforeend', '<div class="preview-pill">Local preview · invented names</div>');
+    var names = ['Avery Okafor', 'Jordan Lindqvist', 'Sam Moreno', 'Riley Tanaka', 'Morgan Whitfield', 'Casey Castellano', 'Quinn Brightwater', 'Rowan Nakamura', 'Elliot Delacroix', 'Harper Abernathy', 'Sage Ferreira', 'Dana Holloway', 'Reese Okafor', 'Blake Moreno', 'Kai Tanaka'];
+    var cats = ['Reaching the Next Generation', 'Local, Reinvented', 'On the Bubble'].map(function (cat, ci) {
+      var rows = names.map(function (n, i) { return { name: n, work: 'The Sample Dispatch', in: Math.max(0, 8 - Math.floor(i * 0.6) - ci), stars: i < 3 ? 2 - (i % 2) : 0, maybe: i % 3, flags: i === 4 ? [{ by: 'Sam', reason: 'Not actively publishing', note: 'Last post in May' }, { by: 'Jo', reason: 'Other', note: '' }] : [], notes: i === 1 ? [{ by: 'Sam', note: 'Strongest local voice I know.' }] : [], recused: i === 6 ? 1 : 0, recusedBy: i === 6 ? ['Sam'] : [] }; });
+      var rank = 0; rows.forEach(function (r, i) { if (!i || r.in !== rows[i - 1].in) rank = i + 1; r.rank = rank; r.to_discussion = r.flags.length > 1; r.tie_at_cutoff = i >= 8 && i <= 10 && r.in === rows[9].in; });
+      return { name: cat, size: [18, 37, 24][ci], submitted: ['Sam', 'Jo', 'Ari'], reopened: ci ? [] : ['Lee'], voters: 8, assigned: ['Sam', 'Jo', 'Kim'], rows: rows, writeins: ci ? [] : [{ name: 'Pat Example', link: 'https://example.com', why: 'Huge with teens on WhatsApp', by: 'Jo' }] };
+    });
+    return { closes_at: '2026-12-15T04:59:59Z', total_categories: 10, categories: cats,
+      progress: ['Sam Panelist', 'Jo Panelist', 'Ari Panelist', 'Lee Panelist'].map(function (n, i) { return { name: n, assigned: 4, extra: i === 0 ? 1 : 0, submitted: [4, 3, 1, 0][i], last_active: i < 3 ? '2026-12-09T15:00:00Z' : null }; }),
+      onehome: [{ name: 'Sam Moreno', categories: ['Reaching the Next Generation', 'Service Journalism'], counts: { 'Reaching the Next Generation': 3, 'Service Journalism': 4, either: 1 } }] };
+  }
+  load();
+})();
+</script>
+</body>
+</html>

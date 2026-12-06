@@ -102,6 +102,12 @@
 .rule-c .k { font-family: var(--display); text-transform: uppercase; font-size: 1.3rem; line-height: 1.05; margin-bottom: 0.55rem; }
 .rule-c p { font-size: 0.95rem; line-height: 1.6; }
 .vote-how { margin-top: 1.6rem; font-size: 1rem; line-height: 1.65; max-width: 62ch; }
+.how { counter-reset: how; list-style: none; border: var(--rule); background: var(--white); margin-top: 1rem; max-width: 760px; }
+.how li { counter-increment: how; display: grid; grid-template-columns: 2.5rem 1fr; padding: 0.8rem 1rem; border-bottom: var(--rule-thin); line-height: 1.55; font-size: 0.97rem; }
+.how li:last-child { border-bottom: none; }
+.how li::before { content: counter(how); font-family: var(--display); font-size: 1.4rem; line-height: 1.05; color: var(--coral-deep); }
+.ballot-locked.is-open .lock { background: var(--cyan); }
+.ballot-locked .btn { margin-top: 1.1rem; }
 
 /* ballot */
 .ballot-locked { border: var(--rule); background: var(--white); box-shadow: 8px 8px 0 var(--ink); padding: clamp(1.5rem,3vw,2.25rem); display: grid; grid-template-columns: auto 1fr; gap: 1.5rem; align-items: center; max-width: 760px; }
@@ -110,7 +116,7 @@
 .ballot-locked p { line-height: 1.6; color: var(--muted); }
 .keys { display: flex; gap: 0.5rem; margin-top: 0.9rem; flex-wrap: wrap; }
 .keys span { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; border: 1.5px solid var(--ink); padding: 0.3rem 0.55rem; }
-.keys .kk { background: var(--cyan); } .keys .kc { background: var(--magenta); color: var(--white); } .keys .ks { background: var(--yellow); }
+.keys .kk { background: var(--cyan); } .keys .kstar { background: var(--ink); color: var(--yellow); } .keys .kc { background: var(--magenta); color: var(--white); } .keys .ks { background: var(--yellow); }
 
 /* roster */
 .roster { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0; border: var(--rule); background: var(--white); }
@@ -257,6 +263,7 @@
         <h2>Who's in</h2>
         <p class="lede">Only you see this section. When someone says yes, change their status to <b>yes</b> in Panel HQ, then send them their link. Their name appears on everyone's page within a minute.</p>
         <div class="chairbox" id="chairList"></div>
+        <p class="chair-help"><a href="results/">See the count</a> (only you can open it). <a href="ballot/">Preview the ballot</a>; panelists get in once <b>ballot_status</b> is <b>open</b> in the sheet.</p>
         <p class="chair-help">Edit dates, call times and the welcome note in the <a href="https://docs.google.com/spreadsheets/d/1VB6Pgad_FufiksCE0hmTSCu2G1yQoXM70zC-Dh72-qg/edit" target="_blank" rel="noopener">Panel HQ sheet</a>. Team steps (white dots) only show to you.</p>
       </div>
     </div>
@@ -309,12 +316,20 @@
       <div>
         <h2>How we'll work</h2>
         <div class="rules">
-          <div class="rule-c"><div class="k">Sit out what you're close to</div><p>If you work with, for or alongside someone in the packet, you don't vote on them. Tell Liz and she'll note it. Everyone on this panel knows people in the field, so this will come up for all of us.</p></div>
+          <div class="rule-c"><div class="k">Sit out what you're close to</div><p>If you work with, for or alongside someone on your ballot, you don't vote on them. Open their card on your ballot and choose Recuse myself, or tell Liz. Everyone on this panel knows people in the field, so this will come up for all of us.</p></div>
           <div class="rule-c"><div class="k">It stays confidential</div><p>Until the January release, that includes who's on the list, who isn't and how the votes went.</p></div>
           <div class="rule-c"><div class="k">You can't be on the list</div><p>Serving on the panel takes you out of consideration this year.</p></div>
           <div class="rule-c"><div class="k">No fees, no sponsor say</div><p>There's no fee to be considered, ever. Sponsors fund the work, have no say in who's on the list and never see it early.</p></div>
         </div>
-        <p class="vote-how"><b>How the vote works.</b> The panel votes on the final 100, and Liz chairs it with the final say. Your votes carry real weight: if most of the panel says cut someone, they're cut unless Liz has a reason she'd be comfortable putting in writing. The standard is <b>impact first, innovation second</b>: who is reaching people and changing how they think, and who is doing it in a way a newsroom wouldn't.</p>
+        <p class="vote-how"><b>How the 10 get chosen.</b> The standard is <b>impact first, innovation second</b>: who is reaching people and changing how they think, and who is doing it in a way a newsroom wouldn't.</p>
+        <ol class="how">
+          <li><span>We count the <b>In</b> votes for each candidate in each category.</span></li>
+          <li><span>The top 10 by votes become the provisional list.</span></li>
+          <li><span>Ties at the cutoff are broken by stars, then discussed.</span></li>
+          <li><span>Anyone flagged by two or more panelists goes to discussion, even if they're in the top 10.</span></li>
+          <li><span>Our panel call covers the ties and the flags. We'll also look at the people ranked 9 through 12 in each category, and at each category as a whole for diversity.</span></li>
+          <li><span>Liz, as chair, makes the final call and locks the list on Dec. 18.</span></li>
+        </ol>
         <a class="btn btn-fill" id="rubricBtn" target="_blank" rel="noopener" style="margin-top:1.4rem" hidden>Read the full rubric &nearr;</a>
       </div>
     </div>
@@ -329,9 +344,10 @@
         <div class="ballot-locked" id="ballotLocked">
           <div class="lock" aria-hidden="true"><svg width="28" height="32" viewBox="0 0 28 32"><rect x="2" y="14" width="24" height="16" fill="none" stroke="#15171A" stroke-width="3"/><path d="M7 14V9a7 7 0 0 1 14 0v5" fill="none" stroke="#15171A" stroke-width="3"/></svg></div>
           <div>
-            <h3>Opens Dec. 8</h3>
-            <p>Your packet will be right here: each category's proposed 10 plus about five alternates, roughly 150 names, each with a short evidence file. You'll get an email when it opens.<span id="ballotRubric" hidden> Every cut needs a reason from <a id="ballotRubricLink" href="#" target="_blank" rel="noopener" style="color:var(--coral-deep);text-decoration:underline;text-underline-offset:3px">the rubric</a>, so it's worth a read before then.</span></p>
-            <div class="keys" aria-label="Your three choices for each name"><span class="kk">Keep</span><span class="kc">Cut</span><span class="ks">Swap</span><span>+ Who's missing</span></div>
+            <h3 id="ballotTitle">Opens Dec. 7</h3>
+            <p id="ballotBody">You'll each judge three or four of the ten categories, about 20 candidates apiece, with a card you can open for the details. Pick up to 10 per category and star up to 2 you'd fight for. You'll get an email when it opens.<span id="ballotRubric" hidden> It's worth a read of <a id="ballotRubricLink" href="#" target="_blank" rel="noopener" style="color:var(--coral-deep);text-decoration:underline;text-underline-offset:3px">the rubric</a> before then.</span></p>
+            <div class="keys" aria-label="Your choices for each name"><span class="kk">In</span><span class="ks">Maybe</span><span>Not this year</span><span class="kstar">Star</span><span>+ Who's missing</span></div>
+            <a class="btn btn-coral" id="ballotGo" href="ballot/" hidden>Open your ballot &rarr;</a>
           </div>
         </div>
       </div>
@@ -494,9 +510,18 @@
     if (s.category_call_link) { $('cat1Link').href = s.category_call_link; $('cat1Link').hidden = false; }
     if (s.settle_call_link) { $('cat2Link').href = s.settle_call_link; $('cat2Link').hidden = false; }
 
-    // Ballot (phase 2 replaces this block when ballot_status is "open")
-    var ballotItem = (d.timeline || []).filter(function (t) { return /vote/i.test(t.what) && t.start; })[0];
-    if (ballotItem) $('ballotLocked').querySelector('h3').textContent = 'Opens ' + fmtShort(parse(ballotItem.start));
+    // Ballot: open when ballot_status is "open" in the sheet. The chair can always get in to test.
+    var ballotItem = (d.timeline || []).filter(function (t) { return t.who === 'Panel' && /ballot|vote/i.test(t.what) && t.start; })[0];
+    if (ballotItem) $('ballotTitle').textContent = 'Opens ' + fmtShort(parse(ballotItem.start));
+    if (s.ballot_status === 'open') {
+      $('ballotLocked').classList.add('is-open');
+      $('ballotTitle').textContent = 'Your ballot is open';
+      $('ballotBody').textContent = 'You\'ll judge three or four of the ten categories, about 20 candidates apiece. Your ballot lists yours first. Pick up to 10 per category and star up to 2 you\'d fight for. It saves as you go, and nothing counts until you submit a category. Voting closes Monday, Dec. 14, at 11:59 p.m. ET.';
+      $('ballotGo').hidden = false;
+    } else if (isChair) {
+      $('ballotGo').textContent = 'Preview the ballot →';
+      $('ballotGo').hidden = false;
+    }
 
     // Roster
     var people = '<div class="person chair"><div class="n">Liz Kelly Nelson</div><div class="a">Project C</div></div>';
@@ -536,17 +561,17 @@
     document.body.insertAdjacentHTML('beforeend', '<div class="preview-pill">Local preview · sample data. Add ?chair to see the chair view.</div>');
     var chair = params.has('chair');
     render({
-      me: { first: chair ? 'Liz' : 'Jon', role: chair ? 'chair' : 'panelist' },
-      roster: [{ name: 'Jon Laurence', affiliation: 'VP of Production, Newpress' }],
+      me: { first: chair ? 'Liz' : 'Sam', role: chair ? 'chair' : 'panelist' },
+      roster: [{ name: 'Sample Panelist', affiliation: 'Example Media' }],
       settings: { welcome_note: 'Thank you for saying yes. This page is home base: the plan, the rules and, come December, your ballot.', one_pager_url: 'https://docs.google.com/', rubric_url: 'https://docs.google.com/', category_call: 'Week of Oct. 26 · time to come', settle_call: 'Dec. 15 or 16 · time to come', ballot_status: 'closed' },
       timeline: [
         { start: '2026-10-07', what: 'Panel invitations go out', who: 'Team', done: true },
         { start: '2026-10-19', what: 'The open call opens at projectc.com/100', who: 'Panel', details: 'Share it if you like.' },
         { start: '2026-10-26', end: '2026-10-30', what: 'Category call (45 min)', who: 'Panel' },
-        { start: '2026-12-08', end: '2026-12-14', what: 'Review the packet and vote', who: 'Panel' },
+        { start: '2026-12-07', what: 'Your ballot is ready on this page', who: 'Panel' },
         { label: 'January 2027 (date TBA)', what: 'Launch', who: 'Panel' }
       ],
-      chair: chair ? { panelists: [{ name: 'Jon Laurence', status: 'yes', link: 'https://projectc.com/100/panel/?k=example' }, { name: 'Joy Mayer', status: 'invited', link: 'https://projectc.com/100/panel/?k=example2' }] } : null
+      chair: chair ? { panelists: [{ name: 'Sample Panelist', status: 'yes', link: 'https://projectc.com/100/panel/?k=example' }, { name: 'Another Panelist', status: 'invited', link: 'https://projectc.com/100/panel/?k=example2' }] } : null
     });
     return;
   }

@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Speaker page</title>
+<script>
+  // This page is served at /<event>/speakers/<code>, so asset paths need the site root.
+  // Opened from disk (preview), the files sit right next to it, so leave paths alone.
+  if (location.protocol !== 'file:') document.write('<base href="/">');
+</script>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="projectc-ds.css">
+<style>
+/* =====================================================================
+   SPEAKER HUB · private speaker page (L3 utility, noindex)
+   One column, phone first. Co-brand masthead, then the four steps:
+   Profile → Photo → Release → Done. Event colors come from THEMES below.
+   ===================================================================== */
+:root { --accent: #003A5D; --accent-2: #8A7444; --col: 720px; }
+body { background: var(--porcelain); }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- masthead ---------- */
+.sh-mast { background: var(--white); border-bottom: var(--rule); }
+.sh-mast .in { max-width: var(--col); margin: 0 auto; display: flex; align-items: center; gap: 1rem; padding: 1rem 1.25rem; }
+.sh-mast img { height: auto; display: block; }
+.sh-mast .pc { width: 104px; }
+.sh-mast .host { width: 64px; }
+.sh-mast .x { font-weight: 800; font-size: 0.9rem; color: var(--muted); }
+.sh-mast .tag { margin-left: auto; font-size: 0.64rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; border: var(--rule); padding: 0.3rem 0.6rem; background: var(--yellow); white-space: nowrap; }
+
+/* ---------- title band ---------- */
+.sh-title { background: var(--white); border-bottom: var(--rule); }
+.sh-title .in { max-width: var(--col); margin: 0 auto; padding: 2rem 1.25rem 1.8rem; }
+.sh-kick { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--coral-deep); margin-bottom: 0.8rem; display: flex; align-items: center; gap: 0.5rem; }
+.sh-title h1 { font-family: var(--display); font-weight: 400; text-transform: uppercase; color: var(--accent); font-size: clamp(2.3rem, 8.5vw, 3.6rem); line-height: 0.92; }
+.sh-when { margin-top: 1rem; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink); line-height: 1.5; }
+.sh-when span { color: var(--muted); }
+
+/* ---------- body column ---------- */
+main { max-width: var(--col); margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+.card { background: var(--white); border: var(--rule); margin-bottom: 1.25rem; }
+.card-pad { padding: 1.4rem 1.3rem; }
+
+/* welcome + sessions */
+.hi { font-family: var(--serif); font-size: clamp(1.45rem, 5vw, 1.8rem); line-height: 1.2; margin-bottom: 0.7rem; }
+.welcome p { font-size: 1rem; line-height: 1.65; color: var(--ink); }
+.welcome .from { margin-top: 0.8rem; font-family: var(--serif); font-style: italic; color: var(--muted); font-size: 0.98rem; }
+.sessions { border-top: var(--rule); }
+.sess { display: grid; grid-template-columns: auto 1fr; gap: 0 1rem; padding: 1rem 1.3rem; align-items: start; }
+.sess + .sess { border-top: var(--rule-thin); }
+.sess .role { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; border: var(--rule); padding: 0.22rem 0.5rem; background: var(--cyan); white-space: nowrap; margin-top: 0.15rem; }
+.sess b { display: block; font-weight: 700; font-size: 1rem; line-height: 1.35; }
+.sess span { display: block; font-size: 0.86rem; color: var(--muted); margin-top: 0.2rem; }
+
+/* ---------- stepper ---------- */
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); border: var(--rule); background: var(--white); margin-bottom: 1.25rem; list-style: none; padding: 0; position: sticky; top: 0; z-index: 20; }
+.steps li + li { border-left: var(--rule); }
+.steps button { width: 100%; background: none; border: none; font: inherit; cursor: pointer; padding: 0.75rem 0.3rem 0.7rem; display: flex; flex-direction: column; align-items: center; gap: 0.35rem; color: var(--ink); }
+.steps button:disabled { cursor: default; color: var(--muted); }
+.steps .dot { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--ink); display: flex; align-items: center; justify-content: center; font-size: 0.74rem; font-weight: 800; background: var(--white); }
+.steps .lbl { font-size: 0.64rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+.steps .done .dot { background: var(--ink); color: var(--white); }
+.steps .done .dot svg { width: 12px; height: 12px; }
+.steps .on { box-shadow: inset 0 -5px 0 var(--coral); }
+.steps .on .dot { background: var(--coral); }
+.steps button:disabled .dot { border-color: rgba(21,23,26,0.3); }
+
+/* ---------- panels + fields ---------- */
+.panel-head { padding: 1.3rem 1.3rem 1.1rem; border-bottom: var(--rule); }
+.panel-head .idx { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--coral-deep); margin-bottom: 0.45rem; }
+.panel-head h2 { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(1.8rem, 6vw, 2.3rem); line-height: 0.98; }
+.panel-head p { margin-top: 0.55rem; font-size: 0.95rem; color: var(--muted); line-height: 1.55; }
+.panel-body { padding: 1.3rem; }
+.field { margin-bottom: 1.3rem; }
+.field:last-child { margin-bottom: 0; }
+.field label, .field .lab { display: block; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.45rem; }
+.field .opt { font-weight: 600; letter-spacing: 0.04em; text-transform: none; color: var(--muted); font-size: 0.8rem; margin-left: 0.3rem; }
+.field .help { font-size: 0.86rem; color: var(--muted); line-height: 1.5; margin: -0.15rem 0 0.55rem; }
+input[type=text], input[type=email], input[type=url], textarea {
+  width: 100%; font-family: var(--sans); font-size: 1rem; color: var(--ink); background: var(--white);
+  border: var(--rule); border-radius: 0; padding: 0.8rem 0.85rem; -webkit-appearance: none; appearance: none;
+}
+textarea { min-height: 7.5rem; resize: vertical; line-height: 1.55; }
+input:focus, textarea:focus, button:focus-visible, .drop:focus-within { outline: 3px solid var(--coral); outline-offset: 2px; }
+input[aria-invalid=true], textarea[aria-invalid=true] { border-color: #C0392B; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.count { display: flex; justify-content: space-between; margin-top: 0.4rem; font-size: 0.8rem; color: var(--muted); }
+.count b { font-weight: 800; color: var(--ink); }
+.count.over b { color: #C0392B; }
+.err { color: #A3241A; font-size: 0.86rem; font-weight: 600; margin-top: 0.45rem; }
+
+/* socials */
+.soc { border: var(--rule); }
+.soc-row { display: grid; grid-template-columns: 7.2rem 1fr auto; align-items: stretch; }
+.soc-row + .soc-row { border-top: var(--rule-thin); }
+.soc-row label.n { margin: 0; display: flex; align-items: center; padding: 0 0.8rem; font-size: 0.7rem; background: var(--porcelain); border-right: var(--rule-thin); }
+.soc-row input[type=text] { border: none; padding: 0.75rem 0.8rem; min-width: 0; }
+.soc-row input[type=text]:focus { outline-offset: -3px; }
+.tagpick { display: flex; align-items: center; border-left: var(--rule-thin); }
+.tagpick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.tagpick label { margin: 0; cursor: pointer; padding: 0 0.75rem; height: 100%; display: flex; align-items: center; gap: 0.3rem; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.tagpick label svg { width: 13px; height: 13px; }
+.tagpick input:checked + label { background: var(--yellow); color: var(--ink); }
+.tagpick input:focus-visible + label { outline: 3px solid var(--coral); outline-offset: -3px; }
+.tagpick input:disabled + label { opacity: 0.35; cursor: default; }
+
+/* travel */
+.choice { display: grid; grid-template-columns: 1fr 1fr; border: var(--rule); }
+.choice label { margin: 0; display: flex; align-items: center; gap: 0.6rem; padding: 0.9rem 0.9rem; cursor: pointer; font-size: 0.98rem; font-weight: 600; letter-spacing: 0; text-transform: none; line-height: 1.3; }
+.choice label + label { border-left: var(--rule); }
+.choice input { width: 20px; height: 20px; flex: none; accent-color: var(--ink); margin: 0; }
+.choice label:has(input:checked) { background: var(--yellow); }
+.choice label:focus-within { outline: 3px solid var(--coral); outline-offset: -3px; }
+.choice[aria-invalid=true] { border-color: #C0392B; }
+.travel-more { border: var(--rule); border-top: none; background: var(--tint); padding: 1rem 0.9rem 1.1rem; }
+.travel-more p { font-size: 0.95rem; line-height: 1.6; margin-bottom: 0.9rem; }
+.travel-more .stip { display: inline-block; font-family: var(--display); font-weight: 400; font-size: 1.15rem; background: var(--white); border: var(--rule); padding: 0 0.35rem; margin-right: 0.2rem; }
+.field .stipend { display: flex; gap: 0.7rem; align-items: flex-start; border: var(--rule); background: var(--white); padding: 0.85rem 0.9rem; margin-bottom: 1rem; cursor: pointer; font-size: inherit; letter-spacing: 0; text-transform: none; font-weight: 400; color: var(--ink); }
+.stipend input { width: 22px; height: 22px; flex: none; accent-color: var(--ink); margin-top: 0.1rem; }
+.stipend b { display: block; font-size: 0.98rem; line-height: 1.35; font-weight: 700; }
+.stipend .txt { display: block; }
+.stipend .sub { display: block; font-size: 0.86rem; color: var(--muted); line-height: 1.5; margin-top: 0.25rem; font-weight: 400; letter-spacing: 0; text-transform: none; }
+.stipend:has(input:checked) { background: var(--yellow); }
+.stipend:has(input:checked) .sub { color: var(--ink); }
+.stipend:focus-within { outline: 3px solid var(--coral); outline-offset: 2px; }
+.travel-more label.lab2 { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; display: block; margin-bottom: 0.4rem; }
+
+/* photo */
+.drop { display: block; border: 2px dashed var(--ink); background: var(--porcelain); padding: 1.6rem 1rem; text-align: center; cursor: pointer; position: relative; }
+.drop.over { background: var(--tint); }
+.drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.drop b { display: block; font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: 1.5rem; line-height: 1; margin-bottom: 0.4rem; }
+.drop span { font-size: 0.88rem; color: var(--muted); }
+.photo { display: grid; grid-template-columns: 9.5rem 1fr; gap: 1.1rem; align-items: start; margin-bottom: 1.2rem; }
+.photo .frame { border: var(--rule); aspect-ratio: 4 / 5; background: var(--porcelain) center / cover no-repeat; position: relative; }
+.photo .frame .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: var(--coral); transition: height 0.2s; opacity: 0.85; }
+.photo .meta { font-size: 0.9rem; line-height: 1.55; }
+.photo .meta .ok { display: inline-block; font-size: 0.64rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; border: var(--rule); padding: 0.2rem 0.5rem; background: var(--cyan); margin-bottom: 0.5rem; }
+.photo .meta .warn { background: var(--yellow); }
+.photo .meta p { color: var(--muted); }
+.tips { font-size: 0.86rem; color: var(--muted); line-height: 1.6; margin-top: 0.9rem; }
+
+/* release */
+.release-text { border: var(--rule); background: var(--porcelain); padding: 1.1rem 1.1rem 1rem; font-family: var(--serif); font-size: 1.02rem; line-height: 1.65; }
+.release-text .v { font-family: var(--sans); font-size: 0.62rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-top: 0.8rem; }
+.agree { display: flex; gap: 0.8rem; align-items: flex-start; margin: 1.2rem 0; cursor: pointer; font-size: 1rem; line-height: 1.45; }
+.agree input { width: 24px; height: 24px; flex: none; accent-color: var(--ink); margin-top: 0.05rem; }
+.sig input { font-family: var(--serif); font-style: italic; font-size: 1.3rem; }
+.signed { border: var(--rule); padding: 1.1rem; position: relative; margin-top: 1.3rem; background: var(--white); }
+.signed .stamp { position: absolute; top: -12px; left: 14px; background: var(--cyan); border: var(--rule); font-size: 0.62rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; padding: 0.22rem 0.6rem; }
+.signed .who { font-family: var(--serif); font-style: italic; font-size: 1.4rem; margin-top: 0.3rem; }
+.signed p { font-size: 0.86rem; color: var(--muted); margin-top: 0.3rem; }
+.q-link { background: none; border: none; font: inherit; font-size: 0.92rem; color: var(--coral-deep); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 0; }
+.q-box { border-top: var(--rule-thin); margin-top: 1.4rem; padding-top: 1.2rem; }
+.notice { border: var(--rule); background: var(--yellow); padding: 0.9rem 1rem; font-size: 0.92rem; line-height: 1.5; margin-bottom: 1.2rem; }
+.notice.soft { background: var(--tint); }
+
+/* actions */
+.actions { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; padding: 1.1rem 1.3rem; border-top: var(--rule); background: var(--porcelain); }
+.actions .btn { font-size: 0.84rem; padding: 0.95rem 1.5rem; }
+.actions .btn[disabled] { opacity: 0.55; cursor: wait; transform: none; }
+.actions .btn svg { width: 18px; height: 12px; }
+.saved { font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-left: auto; }
+.back { background: none; border: none; font: inherit; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; color: var(--muted); padding: 0.4rem 0; }
+
+/* done */
+.done-hero { padding: 1.8rem 1.3rem 1.5rem; border-bottom: var(--rule); background: var(--white); position: relative; overflow: hidden; }
+.done-hero .cmyk-dots { margin-bottom: 1rem; }
+.done-hero h2 { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(2.3rem, 9vw, 3.2rem); line-height: 0.92; color: var(--accent); }
+.done-hero p { margin-top: 0.8rem; font-size: 1.02rem; line-height: 1.6; max-width: 46ch; }
+.next { padding: 1.2rem 1.3rem; background: var(--tint); border-bottom: var(--rule); }
+.next h3 { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 0.4rem; }
+.next p { font-size: 0.96rem; line-height: 1.6; }
+.recap { list-style: none; margin: 0; padding: 0; }
+.recap li { display: grid; grid-template-columns: 1fr auto; gap: 0.3rem 1rem; padding: 1rem 1.3rem; align-items: center; }
+.recap li + li { border-top: var(--rule-thin); }
+.recap .k { font-size: 0.66rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.recap .val { grid-column: 1; font-size: 0.95rem; line-height: 1.5; }
+.recap .edit { grid-row: 1 / span 2; grid-column: 2; }
+.recap .thumb { width: 54px; height: 68px; border: var(--rule); background: center / cover no-repeat var(--porcelain); }
+.mini { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; border: var(--rule); background: var(--white); padding: 0.45rem 0.75rem; cursor: pointer; font-family: inherit; color: var(--ink); }
+.mini:hover { background: var(--porcelain); }
+
+/* lost link / error / loading */
+.center { text-align: left; }
+.loading { padding: 3rem 1.3rem; text-align: center; color: var(--muted); font-size: 0.9rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.row { display: flex; border: var(--rule); background: var(--white); }
+.row input { border: none; flex: 1; min-width: 0; }
+.row .btn { border: none; border-left: var(--rule); }
+
+/* footer */
+.sh-foot { max-width: var(--col); margin: 0 auto; padding: 0 1.25rem 2.5rem; font-size: 0.86rem; color: var(--muted); line-height: 1.6; }
+.sh-foot a { color: var(--coral-deep); font-weight: 700; }
+.demo-flag { position: fixed; bottom: 0; left: 0; right: 0; background: var(--ink); color: var(--white); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; text-align: center; padding: 0.5rem; z-index: 50; }
+
+@media (max-width: 560px) {
+  .choice { grid-template-columns: 1fr; }
+  .choice label + label { border-left: none; border-top: var(--rule); }
+  .two { grid-template-columns: 1fr; gap: 0; }
+  .two .field { margin-bottom: 1.3rem; }
+  .soc-row { grid-template-columns: 1fr auto; }
+  .soc-row label.n { grid-column: 1 / -1; border-right: none; border-bottom: var(--rule-thin); padding: 0.45rem 0.8rem; }
+  .photo { grid-template-columns: 7rem 1fr; }
+  .sh-mast .pc { width: 88px; }
+  .sh-mast .host { width: 52px; }
+  .steps .lbl { font-size: 0.58rem; letter-spacing: 0.08em; }
+  .row { flex-direction: column; }
+  .row .btn { border-left: none; border-top: var(--rule); justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="regstrip" aria-hidden="true"><span class="c"></span><span class="m"></span><span class="y"></span><span class="k"></span><span class="o"></span></div>
+
+<header class="sh-mast">
+  <div class="in" id="mast">
+    <img class="pc" src="project-c_lockup_color.png" alt="Project C">
+    <span class="tag">Speaker page</span>
+  </div>
+</header>
+
+<div class="sh-title">
+  <div class="in">
+    <div class="sh-kick"><span class="cmyk-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="kick">For speakers</span></div>
+    <h1 id="evName">Speaker page</h1>
+    <div class="sh-when" id="evWhen"></div>
+  </div>
+</div>
+
+<main id="main" tabindex="-1">
+  <div class="card loading" id="loading">Loading your page…</div>
+  <div id="app" hidden></div>
+</main>
+
+<footer class="sh-foot" id="foot"></footer>
+
+<script>
+(function () {
+  'use strict';
+  var API = '/.netlify/functions/speaker-hub';
+
+  // Per-event look. Add an entry when a new event gets its own colors and host logo.
+  var THEMES = {
+    'covering-washington': { accent: '#003A5D', accent2: '#8A7444', hostLogo: 'gw-smpa-logo.png', hostAlt: 'The George Washington University School of Media and Public Affairs' },
+    'default': { accent: '#15171A', accent2: '#B74D2F' }
+  };
+  var SOCIALS = [
+    { k: 'x', n: 'X', ph: '@handle' },
+    { k: 'bluesky', n: 'Bluesky', ph: '@you.bsky.social' },
+    { k: 'threads', n: 'Threads', ph: '@handle' },
+    { k: 'instagram', n: 'Instagram', ph: '@handle' },
+    { k: 'tiktok', n: 'TikTok', ph: '@handle' },
+    { k: 'youtube', n: 'YouTube', ph: '@channel or link' },
+    { k: 'linkedin', n: 'LinkedIn', ph: 'linkedin.com/in/…' },
+    { k: 'newsletter', n: 'Newsletter', ph: 'Substack, beehiiv or other link' },
+    { k: 'website', n: 'Website', ph: 'yoursite.com' }
+  ];
+  var STEPS = ['profile', 'photo', 'release', 'done'];
+  var STEP_LABELS = { profile: 'Profile', photo: 'Photo', release: 'Release', done: 'Done' };
+  var CHECK = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 6.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>';
+  var ARROW = '<svg viewBox="0 0 18 12" aria-hidden="true"><path d="M0 6h16M11 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+  var STAR = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1l1.8 3.8 4.1.5-3 2.9.8 4.1L7 10.3 3.3 12.3l.8-4.1-3-2.9 4.1-.5z" fill="currentColor"/></svg>';
+
+  var app = document.getElementById('app');
+  var state = { event: null, speaker: null, step: 'profile', code: null, path: null, demo: false };
+
+  // ---------------- routing ----------------
+  var m = location.pathname.match(/^\/([^\/]+)\/speakers\/([^\/]+)\/?$/);
+  var q = new URLSearchParams(location.search);
+  state.demo = location.protocol === 'file:' || q.get('demo') === '1';
+  if (m) { state.path = decodeURIComponent(m[1]); state.code = decodeURIComponent(m[2]); }
+  else {
+    var m2 = location.pathname.match(/^\/([^\/]+)\/speakers\/?$/);
+    if (m2) state.path = decodeURIComponent(m2[1]);
+    if (q.get('code')) state.code = q.get('code');
+    if (q.get('event')) state.path = q.get('event');
+  }
+
+  // ---------------- helpers ----------------
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function words(s) { var t = String(s || '').trim(); return t ? t.split(/\s+/).length : 0; }
+  function first(n) { return String(n || '').trim().split(/\s+/)[0] || ''; }
+  function $(sel) { return app.querySelector(sel); }
+  function api(payload) {
+    if (state.demo) return Demo.call(payload);
+    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok && !j.ok) throw new Error(j.error || 'Something went wrong.'); return j; }); });
+  }
+  function fmtDate(iso) {
+    try { return new Date(iso).toLocaleString('en-US', { timeZone: 'America/New_York', dateStyle: 'long', timeStyle: 'short' }) + ' ET'; } catch (_) { return iso; }
+  }
+
+  function applyEvent(ev) {
+    var th = THEMES[ev.theme] || THEMES[ev.path] || THEMES['default'];
+    document.documentElement.style.setProperty('--accent', th.accent);
+    document.documentElement.style.setProperty('--accent-2', th.accent2);
+    document.title = 'Speaker page · ' + ev.name;
+    document.getElementById('evName').textContent = ev.name;
+    document.getElementById('kick').textContent = 'Speaker page';
+    document.getElementById('evWhen').innerHTML = esc(ev.dateLine || '') + (ev.venue ? '<br><span>' + esc(ev.venue) + '</span>' : '');
+    if (th.hostLogo) {
+      document.getElementById('mast').innerHTML =
+        '<img class="pc" src="project-c_lockup_color.png" alt="Project C">' +
+        '<span class="x" aria-hidden="true">&times;</span>' +
+        '<img class="host" src="' + esc(th.hostLogo) + '" alt="' + esc(th.hostAlt || '') + '">' +
+        '<span class="tag">Speakers</span>';
+    }
+    var contact = ev.contactEmail ? 'Questions? Write ' + esc(ev.contactName || 'us') + ' at <a href="mailto:' + esc(ev.contactEmail) + '">' + esc(ev.contactEmail) + '</a>.' : '';
+    document.getElementById('foot').innerHTML = contact + ' This page is just for you, so please don’t share the link.' +
+      (ev.eventUrl ? ' <a href="' + esc(ev.eventUrl) + '">See the event page</a>.' : '');
+  }
+
+  function stepDone(step) {
+    var s = state.speaker;
+    if (step === 'profile') return s.profileDone;
+    if (step === 'photo') return s.photoDone;
+    if (step === 'release') return s.releaseSigned;
+    if (step === 'done') return s.profileDone && s.photoDone && s.releaseSigned;
+  }
+  function firstOpenStep() {
+    for (var i = 0; i < 3; i++) if (!stepDone(STEPS[i])) return STEPS[i];
+    return 'done';
+  }
+
+  // ---------------- render ----------------
+  function render() {
+    var ev = state.event, s = state.speaker;
+    var html = '';
+
+    if (state.step !== 'done' || !stepDone('done')) {
+      html += '<section class="card welcome" aria-labelledby="hi">' +
+        '<div class="card-pad"><h2 class="hi" id="hi">Hi ' + esc(first(s.printName || s.name)) + '.</h2>' +
+        '<p>' + esc(ev.welcome || '') + '</p>' +
+        (ev.welcomeFrom ? '<p class="from">' + esc(ev.welcomeFrom) + '</p>' : '') + '</div>' +
+        sessionsHtml(s) + '</section>';
+    }
+
+    html += '<ol class="steps" aria-label="Your progress">' + STEPS.map(function (st, i) {
+      var done = stepDone(st), on = state.step === st;
+      var reachable = st === 'done' ? stepDone('done') : true;
+      return '<li class="' + (done ? 'done ' : '') + (on ? 'on' : '') + '"><button type="button" data-go="' + st + '"' + (reachable ? '' : ' disabled') + (on ? ' aria-current="step"' : '') + '>' +
+        '<span class="dot">' + (done && st !== 'done' ? CHECK : (i + 1)) + '</span><span class="lbl">' + STEP_LABELS[st] + '</span>' +
+        '<span class="sr-only">' + (done ? ', finished' : ', not finished') + '</span></button></li>';
+    }).join('') + '</ol>';
+
+    if (ev.locked && state.step !== 'done') {
+      html += '<div class="notice">Profiles are locked now that the program is going to print. To change something, write ' + esc(ev.contactName || 'us') + ' at <a href="mailto:' + esc(ev.contactEmail) + '">' + esc(ev.contactEmail) + '</a>.</div>';
+    }
+
+    html += '<section class="card" id="panel" aria-live="polite">' + panelHtml() + '</section>';
+    app.innerHTML = html;
+    wire();
+  }
+
+  function sessionsHtml(s) {
+    var list = (s.sessions || []).filter(function (x) { return x && x.title; });
+    if (!list.length) return '';
+    return '<div class="sessions">' + list.map(function (x) {
+      var role = x.role || s.role || 'Speaker';
+      return '<div class="sess"><span class="role">' + esc(role) + '</span><div><b>' + esc(x.title) + '</b>' + (x.time ? '<span>' + esc(x.time) + '</span>' : '') + '</div></div>';
+    }).join('') + '</div>';
+  }
+
+  function panelHtml() {
+    if (state.step === 'profile') return profileHtml();
+    if (state.step === 'photo') return photoHtml();
+    if (state.step === 'release') return releaseHtml();
+    return doneHtml();
+  }
+
+  function profileHtml() {
+    var s = state.speaker, ev = state.event, ro = ev.locked ? ' readonly' : '';
+    var n = words(s.shortBio);
+    return '<div class="panel-head"><div class="idx">Step 1 of 3</div><h2>How we’ll introduce you</h2>' +
+      '<p>This goes on the event page, in the program and in our posts about you. Write it the way you want it printed.</p></div>' +
+      '<form class="panel-body" id="fProfile" novalidate>' +
+      '<div class="field"><label for="printName">Your name, as it should appear</label><input type="text" id="printName" autocomplete="name" value="' + esc(s.printName) + '" required' + ro + '></div>' +
+      '<div class="two"><div class="field"><label for="title">Title</label><input type="text" id="title" autocomplete="organization-title" placeholder="Host, reporter, founder…" value="' + esc(s.title) + '" required' + ro + '></div>' +
+      '<div class="field"><label for="organization">Organization or channel</label><input type="text" id="organization" autocomplete="organization" placeholder="Outlet, show or your own brand" value="' + esc(s.organization) + '" required' + ro + '></div></div>' +
+      '<div class="field"><label for="shortBio">Short bio</label><p class="help" id="bioHelp">Up to ' + ev.shortBioMaxWords + ' words, in the third person. This is the one people will actually read.</p>' +
+      '<textarea id="shortBio" aria-describedby="bioHelp bioCount" required' + ro + '>' + esc(s.shortBio) + '</textarea>' +
+      '<div class="count' + (n > ev.shortBioMaxWords ? ' over' : '') + '" id="bioCount" aria-live="polite"><span><b>' + n + '</b> of ' + ev.shortBioMaxWords + ' words</span><span>' + (n > ev.shortBioMaxWords ? 'A little over. Trim ' + (n - ev.shortBioMaxWords) + '.' : '') + '</span></div></div>' +
+      '<div class="field"><span class="lab" id="socLab">Where you post<span class="opt">Fill in any you use</span></span>' +
+      '<p class="help">Tap <b>Tag</b> next to the one you most want us to tag when we post about you.</p>' +
+      '<div class="soc" role="group" aria-labelledby="socLab">' + SOCIALS.map(function (x) {
+        var v = (s.socials || {})[x.k] || '';
+        return '<div class="soc-row"><label class="n" for="soc_' + x.k + '">' + x.n + '</label>' +
+          '<input type="text" id="soc_' + x.k + '" data-soc="' + x.k + '" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="' + esc(x.ph) + '" value="' + esc(v) + '"' + ro + '>' +
+          '<span class="tagpick"><input type="radio" name="tag" id="tag_' + x.k + '" value="' + x.k + '"' + (s.tagHandle === x.k ? ' checked' : '') + (v ? '' : ' disabled') + (ev.locked ? ' disabled' : '') + '>' +
+          '<label for="tag_' + x.k + '">' + STAR + 'Tag<span class="sr-only"> ' + x.n + '</span></label></span></div>';
+      }).join('') + '</div></div>' +
+      travelHtml(s, ev, ro) +
+      '<div class="field"><label for="notes">Anything we should know?<span class="opt">Optional</span></label>' +
+      '<p class="help">How to say your name, your pronouns, access or AV needs, timing constraints.</p>' +
+      '<textarea id="notes" style="min-height:5rem"' + ro + '>' + esc(s.notes) + '</textarea></div>' +
+      '<div class="err" id="profileErr" role="alert" hidden></div>' +
+      '</form>' +
+      '<div class="actions"><button type="button" class="btn btn-fill" id="saveProfile">' + (ev.locked ? 'Next' : 'Save and continue') + ' ' + ARROW + '</button><span class="saved" id="savedNote" aria-live="polite"></span></div>';
+  }
+
+  function travelHtml(s, ev, ro) {
+    if (!ev.askTravel) return '';
+    var out = s.travel === 'out_of_town';
+    return '<div class="field"><span class="lab" id="travelLab">Getting here</span>' +
+      '<p class="help">Will you be coming in from out of town for March 30?</p>' +
+      '<div class="choice" role="radiogroup" aria-labelledby="travelLab" id="travelGroup">' +
+      '<label><input type="radio" name="travel" value="out_of_town"' + (out ? ' checked' : '') + (ev.locked ? ' disabled' : '') + '> Yes, I\u2019ll be traveling in</label>' +
+      '<label><input type="radio" name="travel" value="local"' + (s.travel === 'local' ? ' checked' : '') + (ev.locked ? ' disabled' : '') + '> No, I\u2019m local to DC</label></div>' +
+      '<div class="travel-more" id="travelMore"' + (out ? '' : ' hidden') + '>' +
+      '<p>' + esc(ev.travelNote).replace('$500', '<span class="stip">$500</span>') + '</p>' +
+      (ev.offerStipend ? '<label class="stipend"><input type="checkbox" id="travelStipend"' + (s.travelStipend ? ' checked' : '') + (ev.locked ? ' disabled' : '') + '><span class="txt"><b>' + esc(ev.stipendLabel) + '</b>' + (ev.stipendNote ? '<span class="sub">' + esc(ev.stipendNote) + '</span>' : '') + '</span></label>' : '') +
+      '<label class="lab2" for="travelFrom">Where are you traveling from?<span class="opt" style="text-transform:none;letter-spacing:0.04em"> Optional</span></label>' +
+      '<input type="text" id="travelFrom" placeholder="City" value="' + esc(s.travelFrom) + '"' + ro + '></div></div>';
+  }
+
+  function photoHtml() {
+    var s = state.speaker, ev = state.event;
+    var has = !!s.photoUrl;
+    var small = has && s.photoW && s.photoH && Math.min(s.photoW, s.photoH) < ev.minPhotoShortSide;
+    return '<div class="panel-head"><div class="idx">Step 2 of 3</div><h2>Your headshot</h2>' +
+      '<p>We’ll use it on the event page, in the program and on your speaker graphics. Send the biggest version you have. We’ll handle the cropping.</p></div>' +
+      '<div class="panel-body">' +
+      '<div class="photo"' + (has ? '' : ' hidden') + ' id="photoWrap"><div class="frame" id="photoFrame" role="img" aria-label="Your headshot" style="background-image:url(\'' + esc(s.photoUrl || '') + '\')"><div class="bar" id="photoBar"></div></div>' +
+      '<div class="meta" id="photoMeta">' + photoMeta(has, small, s) + '</div></div>' +
+      (ev.locked ? '' :
+      '<label class="drop" id="drop"><input type="file" id="photoFile" accept="image/jpeg,image/png" aria-describedby="photoHelp">' +
+      '<b>' + (has ? 'Swap your photo' : 'Choose a photo') + '</b><span id="photoHelp">JPG or PNG. On a computer you can drag it here.</span></label>') +
+      '<p class="tips">What works best: shoulders up, good light, a plain or simple background, and at least ' + ev.minPhotoShortSide + ' pixels on the short side. Most phone photos clear that easily.</p>' +
+      '<div class="field" style="margin-top:1.3rem"><label for="photoAlt">Describe your photo in a few words<span class="opt">Optional</span></label>' +
+      '<p class="help">For people using screen readers. Something like “Smiling in a blue blazer in front of a bookcase.”</p>' +
+      '<input type="text" id="photoAlt" value="' + esc(s.photoAlt) + '"' + (ev.locked ? ' readonly' : '') + '></div>' +
+      '<div class="err" id="photoErr" role="alert" hidden></div>' +
+      '</div>' +
+      '<div class="actions"><button type="button" class="btn btn-fill" id="photoNext"' + (has ? '' : ' disabled') + '>Continue ' + ARROW + '</button><button type="button" class="back" data-go="profile">Back</button><span class="saved" id="photoNote" aria-live="polite"></span></div>';
+  }
+  function photoMeta(has, small, s) {
+    if (!has) return '';
+    if (small) return '<span class="ok warn">Got it</span><p>This one is on the small side (' + s.photoW + ' × ' + s.photoH + '), so it may look soft in print. If you have a bigger version, swap it in. If not, this works.</p>';
+    return '<span class="ok">Looks great</span><p>' + (s.photoW ? s.photoW + ' × ' + s.photoH + ' pixels. ' : '') + 'You can swap it any time.</p>';
+  }
+
+  function releaseHtml() {
+    var s = state.speaker, ev = state.event, r = ev.release;
+    if (!r) return '<div class="panel-body">The release isn’t ready yet. We’ll email you when it is.</div>';
+    var head = '<div class="panel-head"><div class="idx">Step 3 of 3</div><h2>Photo and recording release</h2>' +
+      '<p>The short version: it’s OK for us to use your photo, bio and recordings from the day to promote the event and our work. Here is the full text.</p></div>';
+    if (s.releaseSigned) {
+      return head + '<div class="panel-body"><div class="release-text">' + esc(r.body).replace(/\n/g, '<br>') + '<div class="v">Version ' + (s.releaseVersion || r.version) + '</div></div>' +
+        '<div class="signed"><span class="stamp">Signed</span><div class="who">' + esc(s.releaseSignature) + '</div><p>' + esc(fmtDate(s.releaseSignedAt)) + '. We emailed you a copy.</p></div></div>' +
+        '<div class="actions"><button type="button" class="btn btn-fill" data-go="done">Continue ' + ARROW + '</button><button type="button" class="back" data-go="photo">Back</button></div>';
+    }
+    return head + '<div class="panel-body">' +
+      (s.releaseQuestions ? '<div class="notice soft">Thanks for flagging your question. ' + esc(ev.contactName || 'We') + ' will be in touch. You can still sign here whenever you’re ready.</div>' : '') +
+      '<div class="release-text" id="releaseText">' + esc(r.body).replace(/\n/g, '<br>') + '<div class="v">Version ' + r.version + '</div></div>' +
+      '<label class="agree"><input type="checkbox" id="agree"> <span>I agree to the release above.</span></label>' +
+      '<div class="field sig"><label for="signature">Type your full name to sign</label><input type="text" id="signature" autocomplete="name" placeholder="' + esc(s.printName || s.name) + '"></div>' +
+      '<div class="err" id="signErr" role="alert" hidden></div>' +
+      '<div class="q-box"><button type="button" class="q-link" id="qToggle" aria-expanded="false" aria-controls="qForm">I have questions about the release</button>' +
+      '<div id="qForm" hidden style="margin-top:1rem"><div class="field"><label for="qNote">What would you like to ask or change?<span class="opt">Optional</span></label>' +
+      '<textarea id="qNote" style="min-height:5rem"></textarea></div>' +
+      '<button type="button" class="mini" id="qSend">Send to ' + esc(ev.contactName || 'the team') + '</button><span class="saved" id="qNoteMsg" style="margin-left:0.8rem"></span></div></div>' +
+      '</div>' +
+      '<div class="actions"><button type="button" class="btn btn-fill" id="signBtn">Sign the release ' + ARROW + '</button><button type="button" class="back" data-go="photo">Back</button></div>';
+  }
+
+  function doneHtml() {
+    var s = state.speaker, ev = state.event;
+    if (!stepDone('done')) { state.step = firstOpenStep(); return panelHtml(); }
+    var tag = s.tagHandle && s.socials[s.tagHandle] ? s.socials[s.tagHandle] : '';
+    var socN = Object.keys(s.socials || {}).length;
+    return '<div class="done-hero"><span class="cmyk-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' +
+      '<h2>You’re all set, ' + esc(first(s.printName || s.name)) + '.</h2>' +
+      '<p>Thank you. We have everything we need from you for now.</p></div>' +
+      (ev.nextSteps ? '<div class="next"><h3>What happens next</h3><p>' + esc(ev.nextSteps) + '</p></div>' : '') +
+      '<ul class="recap">' +
+      '<li><span class="k">Name and title</span><span class="val">' + esc(s.printName) + ', ' + esc(s.title) + ', ' + esc(s.organization) + '</span><button class="mini edit" data-go="profile"' + (ev.locked ? ' hidden' : '') + '>Edit</button></li>' +
+      '<li><span class="k">Short bio</span><span class="val">' + esc(s.shortBio) + '</span><button class="mini edit" data-go="profile"' + (ev.locked ? ' hidden' : '') + '>Edit</button></li>' +
+      '<li><span class="k">Social</span><span class="val">' + (socN ? socN + ' account' + (socN > 1 ? 's' : '') + (tag ? '. We’ll tag ' + esc(tag) : '') : 'None added') + '</span><button class="mini edit" data-go="profile"' + (ev.locked ? ' hidden' : '') + '>Edit</button></li>' +
+      (ev.askTravel ? '<li><span class="k">Getting here</span><span class="val">' + (s.travel === 'out_of_town' ? 'Traveling in' + (s.travelFrom ? ' from ' + esc(s.travelFrom) : '') + '. ' + (s.travelStipend ? 'You asked for the travel stipend, so watch for a W-9 from us. ' : '') + 'We\u2019ll be in touch about the hotel block.' : 'Local to DC') + '</span><button class="mini edit" data-go="profile"' + (ev.locked ? ' hidden' : '') + '>Edit</button></li>' : '') +
+      '<li><span class="k">Headshot</span><span class="val"><span class="thumb" style="display:block;background-image:url(\'' + esc(s.photoUrl || '') + '\')" role="img" aria-label="Your headshot"></span></span><button class="mini edit" data-go="photo"' + (ev.locked ? ' hidden' : '') + '>Swap</button></li>' +
+      '<li><span class="k">Release</span><span class="val">Signed as ' + esc(s.releaseSignature) + ' on ' + esc(fmtDate(s.releaseSignedAt)) + '</span></li>' +
+      '</ul>' +
+      (ev.locked ? '' : '<div class="actions"><span style="font-size:0.9rem;color:var(--muted)">You can come back to this page and change anything' + (ev.lockAt ? ' until ' + esc(new Date(ev.lockAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })) : '') + '.</span></div>');
+  }
+
+  // ---------------- behavior ----------------
+  function go(step) {
+    state.step = step;
+    render();
+    var p = document.getElementById('panel');
+    if (p) { var top = p.getBoundingClientRect().top + window.scrollY - 80; if (window.scrollY > top) window.scrollTo({ top: top }); }
+    try { history.replaceState(null, '', location.pathname + location.search + '#' + step); } catch (_) {}
+  }
+
+  function profileFields() {
+    var socials = {};
+    app.querySelectorAll('[data-soc]').forEach(function (i) { if (i.value.trim()) socials[i.dataset.soc] = i.value.trim(); });
+    var tag = app.querySelector('input[name=tag]:checked');
+    return {
+      printName: $('#printName').value, title: $('#title').value, organization: $('#organization').value,
+      shortBio: $('#shortBio').value, socials: socials, tagHandle: tag && socials[tag.value] ? tag.value : (Object.keys(socials).length === 1 ? Object.keys(socials)[0] : ''),
+      notes: $('#notes').value,
+      travel: (app.querySelector('input[name=travel]:checked') || {}).value || '',
+      travelFrom: $('#travelFrom') ? $('#travelFrom').value : '',
+      travelStipend: $('#travelStipend') ? $('#travelStipend').checked : false
+    };
+  }
+
+  var saveTimer = null, saving = null;
+  function saveProfile(quiet) {
+    if (state.event.locked) return Promise.resolve({ ok: true });
+    var f = profileFields();
+    if (words(f.shortBio) > state.event.shortBioMaxWords) return Promise.resolve({ ok: false, reason: 'bio_too_long' });
+    var note = document.getElementById('savedNote');
+    if (note) note.textContent = 'Saving…';
+    saving = api({ action: 'speaker_save', code: state.code, fields: f }).then(function (r) {
+      if (r.ok) { state.speaker = r.speaker; if (note) note.textContent = 'Saved'; markSteps(); }
+      else if (note) note.textContent = r.reason === 'locked' ? 'Locked' : '';
+      return r;
+    }).catch(function (e) { if (note) note.textContent = 'Not saved. Check your connection.'; throw e; });
+    return saving;
+  }
+  function markSteps() {
+    app.querySelectorAll('.steps li').forEach(function (li, i) {
+      var st = STEPS[i], d = stepDone(st);
+      li.classList.toggle('done', !!d);
+      var dot = li.querySelector('.dot'); if (dot) dot.innerHTML = d && st !== 'done' ? CHECK : (i + 1);
+      var b = li.querySelector('button'); if (st === 'done') b.disabled = !stepDone('done');
+    });
+  }
+
+  function wire() {
+    app.querySelectorAll('[data-go]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var target = b.dataset.go;
+        if (state.step === 'profile' && !state.event.locked) { clearTimeout(saveTimer); saveProfile(true).catch(function () {}); }
+        go(target);
+      });
+    });
+
+    if (state.step === 'profile') {
+      var bio = $('#shortBio'), max = state.event.shortBioMaxWords;
+      bio.addEventListener('input', function () {
+        var n = words(bio.value), c = $('#bioCount');
+        c.classList.toggle('over', n > max);
+        c.innerHTML = '<span><b>' + n + '</b> of ' + max + ' words</span><span>' + (n > max ? 'A little over. Trim ' + (n - max) + '.' : '') + '</span>';
+        bio.setAttribute('aria-invalid', n > max ? 'true' : 'false');
+      });
+      app.querySelectorAll('[data-soc]').forEach(function (i) {
+        i.addEventListener('input', function () {
+          var r = document.getElementById('tag_' + i.dataset.soc);
+          r.disabled = !i.value.trim();
+          if (!i.value.trim()) r.checked = false;
+        });
+      });
+      app.querySelectorAll('input[name=travel]').forEach(function (r) {
+        r.addEventListener('change', function () {
+          $('#travelMore').hidden = r.value !== 'out_of_town' || !r.checked;
+          $('#travelGroup').setAttribute('aria-invalid', 'false');
+        });
+      });
+      $('#fProfile').addEventListener('input', function () {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(function () { saveProfile(true).catch(function () {}); }, 1500);
+      });
+      $('#fProfile').addEventListener('submit', function (e) { e.preventDefault(); });
+      $('#saveProfile').addEventListener('click', function () {
+        var btn = this, err = $('#profileErr');
+        if (state.event.locked) return go('photo');
+        var f = profileFields(), missing = [];
+        [['printName', 'your name'], ['title', 'your title'], ['organization', 'your organization or channel'], ['shortBio', 'a short bio']].forEach(function (p) {
+          var el = $('#' + p[0]); var bad = !f[p[0]].trim(); el.setAttribute('aria-invalid', bad ? 'true' : 'false'); if (bad) missing.push(p[1]);
+        });
+        var tg = $('#travelGroup');
+        if (tg) { tg.setAttribute('aria-invalid', f.travel ? 'false' : 'true'); if (!f.travel) missing.push('whether you\u2019re traveling in'); }
+        if (words(f.shortBio) > max) { err.textContent = 'Your short bio is ' + words(f.shortBio) + ' words. Trim it to ' + max + ' or fewer.'; err.hidden = false; $('#shortBio').focus(); return; }
+        if (missing.length) {
+          err.textContent = 'Still need ' + missing.join(', ').replace(/, ([^,]*)$/, ' and $1') + '.'; err.hidden = false;
+          var firstBad = app.querySelector('[aria-invalid=true]'); if (firstBad) { (firstBad.querySelector('input') || firstBad).focus(); } return;
+        }
+        err.hidden = true; btn.disabled = true; clearTimeout(saveTimer);
+        saveProfile(false).then(function (r) {
+          btn.disabled = false;
+          if (r.ok) go(state.speaker.photoDone && state.speaker.releaseSigned ? 'done' : 'photo');
+          else { err.textContent = r.reason === 'locked' ? 'Profiles are locked now.' : 'That didn’t save. Try again.'; err.hidden = false; }
+        }).catch(function () { btn.disabled = false; err.textContent = 'That didn’t save. Check your connection and try again.'; err.hidden = false; });
+      });
+    }
+
+    if (state.step === 'photo') {
+      var file = $('#photoFile'), drop = $('#drop');
+      if (file) {
+        file.addEventListener('change', function () { if (file.files[0]) uploadPhoto(file.files[0]); });
+        ['dragenter', 'dragover'].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add('over'); }); });
+        ['dragleave', 'drop'].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.remove('over'); }); });
+        drop.addEventListener('drop', function (e) { var f = e.dataTransfer.files[0]; if (f) uploadPhoto(f); });
+      }
+      $('#photoNext').addEventListener('click', function () {
+        var alt = $('#photoAlt').value.trim();
+        var nextStep = state.speaker.releaseSigned ? 'done' : 'release';
+        if (!state.event.locked && alt !== (state.speaker.photoAlt || '')) {
+          api({ action: 'speaker_save', code: state.code, fields: { photoAlt: alt } }).then(function (r) { if (r.ok) state.speaker = r.speaker; go(nextStep); }).catch(function () { go(nextStep); });
+        } else go(nextStep);
+      });
+    }
+
+    if (state.step === 'release' && !state.speaker.releaseSigned && state.event.release) {
+      $('#signBtn').addEventListener('click', function () {
+        var btn = this, err = $('#signErr'), agree = $('#agree').checked, sig = $('#signature').value.trim();
+        if (!agree || sig.length < 2) { err.textContent = !agree ? 'Check the box to agree first.' : 'Type your full name to sign.'; err.hidden = false; (!agree ? $('#agree') : $('#signature')).focus(); return; }
+        err.hidden = true; btn.disabled = true; btn.firstChild.textContent = 'Signing… ';
+        api({ action: 'speaker_sign', code: state.code, version: state.event.release.version, agree: true, signature: sig }).then(function (r) {
+          if (r.ok) { state.speaker = r.speaker; go(stepDone('done') ? 'done' : firstOpenStep()); return; }
+          btn.disabled = false; btn.firstChild.textContent = 'Sign the release ';
+          if (r.reason === 'release_changed') { err.textContent = 'The release text was just updated. Reload the page to see the new version.'; }
+          else err.textContent = 'That didn’t go through. Try again.';
+          err.hidden = false;
+        }).catch(function () { btn.disabled = false; btn.firstChild.textContent = 'Sign the release '; err.textContent = 'That didn’t go through. Check your connection and try again.'; err.hidden = false; });
+      });
+      $('#qToggle').addEventListener('click', function () {
+        var f = $('#qForm'), open = f.hidden; f.hidden = !open; this.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open) $('#qNote').focus();
+      });
+      $('#qSend').addEventListener('click', function () {
+        var btn = this, msg = $('#qNoteMsg'); btn.disabled = true; msg.textContent = 'Sending…';
+        api({ action: 'speaker_release_questions', code: state.code, note: $('#qNote').value }).then(function (r) {
+          if (r.ok) { state.speaker = r.speaker; msg.textContent = 'Sent. ' + (state.event.contactName || 'We') + ' will be in touch.'; }
+          else { btn.disabled = false; msg.textContent = 'Didn’t send. Try again.'; }
+        }).catch(function () { btn.disabled = false; msg.textContent = 'Didn’t send. Try again.'; });
+      });
+    }
+  }
+
+  function readDims(f) {
+    return new Promise(function (res) {
+      var url = URL.createObjectURL(f), img = new Image();
+      img.onload = function () { res({ w: img.naturalWidth, h: img.naturalHeight, url: url }); };
+      img.onerror = function () { res({ w: 0, h: 0, url: url }); };
+      img.src = url;
+    });
+  }
+  function uploadPhoto(f) {
+    var err = $('#photoErr'), note = $('#photoNote');
+    err.hidden = true;
+    if (!/^image\/(jpeg|png)$/.test(f.type)) { err.textContent = 'That file type won’t work. Use a JPG or PNG. (On an iPhone, choosing from Photos usually does this for you.)'; err.hidden = false; return; }
+    if (f.size > 25 * 1024 * 1024) { err.textContent = 'That file is over 25 MB. Try a smaller export of the same photo.'; err.hidden = false; return; }
+    readDims(f).then(function (d) {
+      $('#photoWrap').hidden = false;
+      $('#photoFrame').style.backgroundImage = 'url(\'' + d.url + '\')';
+      $('#photoMeta').innerHTML = '<span class="ok warn">Uploading</span><p>Hang on a moment.</p>';
+      var bar = $('#photoBar'); bar.style.height = '100%';
+      $('#photoNext').disabled = true; note.textContent = '';
+      return api({ action: 'speaker_photo_url', code: state.code, type: f.type }).then(function (r) {
+        if (!r.ok) throw new Error(r.reason);
+        return putFile(r.uploadUrl, f, function (p) { bar.style.height = Math.round((1 - p) * 100) + '%'; }).then(function () {
+          return api({ action: 'speaker_photo_done', code: state.code, path: r.path, w: d.w, h: d.h });
+        });
+      }).then(function (r) {
+        if (!r.ok) throw new Error(r.reason);
+        bar.style.height = '0';
+        state.speaker = r.speaker; state.speaker.photoUrl = r.photoUrl || d.url;
+        var small = d.w && Math.min(d.w, d.h) < state.event.minPhotoShortSide;
+        $('#photoMeta').innerHTML = photoMeta(true, small, state.speaker);
+        $('#photoNext').disabled = false; note.textContent = 'Saved'; markSteps();
+        var b = app.querySelector('#drop b'); if (b) b.textContent = 'Swap your photo';
+      });
+    }).catch(function (e) {
+      $('#photoBar').style.height = '0';
+      $('#photoMeta').innerHTML = '';
+      err.textContent = e && e.message === 'locked' ? 'Photos are locked now.' : 'The upload didn’t finish. Check your connection and try again.';
+      err.hidden = false; $('#photoNext').disabled = !state.speaker.photoDone;
+    });
+  }
+  function putFile(url, f, onProgress) {
+    if (state.demo) return new Promise(function (r) { var p = 0; var t = setInterval(function () { p += 0.2; onProgress(Math.min(p, 1)); if (p >= 1) { clearInterval(t); r(); } }, 120); });
+    return new Promise(function (resolve, reject) {
+      var x = new XMLHttpRequest();
+      x.open('PUT', url);
+      x.setRequestHeader('x-upsert', 'false');
+      x.upload.onprogress = function (e) { if (e.lengthComputable) onProgress(e.loaded / e.total); };
+      x.onload = function () { x.status >= 200 && x.status < 300 ? resolve() : reject(new Error('upload_failed')); };
+      x.onerror = function () { reject(new Error('upload_failed')); };
+      var fd = new FormData(); fd.append('cacheControl', '3600'); fd.append('', f);
+      x.send(fd);
+    });
+  }
+
+  // ---------------- lost link ----------------
+  function lostLink(reason) {
+    var ev = state.event;
+    document.getElementById('loading').hidden = true;
+    app.hidden = false;
+    app.innerHTML = '<section class="card"><div class="panel-head"><div class="idx">' + (reason === 'bad' ? 'That link didn’t work' : 'Find your page') + '</div>' +
+      '<h2>Get your speaker link</h2><p>' + (reason === 'bad' ? 'It may have been cut off when it was copied. ' : '') +
+      'Enter the email address we use for you and we’ll send your personal link.</p></div>' +
+      '<form class="panel-body" id="lost"><label class="sr-only" for="lostEmail">Email</label><div class="row"><input type="email" id="lostEmail" autocomplete="email" placeholder="you@example.com" required><button class="btn btn-fill" type="submit">Email my link</button></div>' +
+      '<p class="err" id="lostMsg" role="status" style="color:var(--ink)"></p></form></section>';
+    document.getElementById('lost').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var email = document.getElementById('lostEmail').value.trim(), msg = document.getElementById('lostMsg');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = 'That email doesn’t look right.'; return; }
+      msg.textContent = 'Sending…';
+      api({ action: 'request_link', path: state.path, email: email }).then(function () {
+        msg.textContent = 'If that address is on our speaker list, your link is on its way. Check your inbox (and spam) in a minute.';
+      }).catch(function () { msg.textContent = 'Something went wrong. Try again in a moment.'; });
+    });
+  }
+
+  // ---------------- demo data (preview from disk) ----------------
+  var Demo = {
+    ev: { slug: 'covering-washington-2027', name: 'Covering Washington in the Creator Era', path: 'covering-washington', theme: 'covering-washington', locked: false, lockAt: '2027-02-15T05:00:00Z',
+      dateLine: 'Tuesday, March 30, 2027', venue: 'Jack Morton Auditorium, GW, Washington, DC', eventUrl: 'covering-washington.html',
+      welcome: 'Thank you for joining us on March 30. We’re putting together the program, the event page and the press kit now, and we want to get you right. This takes about five minutes and works fine on your phone.',
+      welcomeFrom: 'Liz Kelly Nelson, Project C', contactName: 'Anna', contactEmail: 'coveringwashington@projectc.com',
+      nextSteps: 'In January, when we announce the full lineup, this same link will open a kit of ready-to-post graphics and captions with your name and session on them. We’ll email you when it’s ready.',
+      release: { version: 1, body: 'I give Project C (Liz Kelly Nelson Consulting LLC) and The George Washington University School of Media and Public Affairs permission to use my name, my photo and my bio, along with photos, video and audio recorded of me at Covering Washington in the Creator Era on March 30, 2027, in their marketing, promotional and social media materials about the event and their work. I understand I will not be paid for this use. I confirm that I have the right to share the photo I upload here and that it may be used the same way.' },
+      askTravel: true, travelNote: 'We\u2019re holding a block of hotel rooms for speakers and will be in touch soon about how to book. Speakers coming in from out of town can also get a $500 travel stipend.',
+      offerStipend: true, stipendLabel: 'Yes, I\u2019d like the $500 travel stipend', stipendNote: 'We\u2019ll need a W-9 from you before we can pay it, and we\u2019ll email you the form. Please don\u2019t upload tax forms here.',
+      shortBioMaxWords: 50, minPhotoShortSide: 1500 },
+    sp: { name: 'Jordan Rivera', email: 'jordan@example.com', role: 'Panelist', sessions: [{ title: 'Who Gets a Seat in the Briefing Room?', time: '10:15 to 11:00 a.m.', role: 'Panelist' }],
+      printName: 'Jordan Rivera', title: '', organization: '', shortBio: '', socials: {}, tagHandle: '', notes: '', travel: '', travelFrom: '', travelStipend: false, photoUrl: null, photoAlt: '',
+      profileDone: false, photoDone: false, releaseSigned: false, releaseQuestions: false },
+    call: function (p) {
+      var sp = Demo.sp;
+      return new Promise(function (res) {
+        setTimeout(function () {
+          if (p.action === 'speaker_load') return res({ ok: true, event: Demo.ev, speaker: JSON.parse(JSON.stringify(sp)) });
+          if (p.action === 'speaker_save') {
+            Object.keys(p.fields).forEach(function (k) { sp[k] = p.fields[k]; });
+            sp.profileDone = !!(sp.printName && sp.title && sp.organization && sp.shortBio && words(sp.shortBio) <= 50 && sp.travel);
+            return res({ ok: true, speaker: JSON.parse(JSON.stringify(sp)) });
+          }
+          if (p.action === 'speaker_photo_url') return res({ ok: true, path: 'demo', uploadUrl: '#' });
+          if (p.action === 'speaker_photo_done') { sp.photoDone = true; sp.photoW = p.w; sp.photoH = p.h; return res({ ok: true, photoUrl: null, speaker: JSON.parse(JSON.stringify(sp)) }); }
+          if (p.action === 'speaker_sign') { sp.releaseSigned = true; sp.releaseSignature = p.signature; sp.releaseSignedAt = new Date().toISOString(); sp.releaseVersion = 1; var o = JSON.parse(JSON.stringify(sp)); o.photoUrl = state.speaker.photoUrl; return res({ ok: true, speaker: o }); }
+          if (p.action === 'speaker_release_questions') { sp.releaseQuestions = true; return res({ ok: true, speaker: JSON.parse(JSON.stringify(sp)) }); }
+          if (p.action === 'event_public') return res({ ok: true, event: Demo.ev });
+          res({ ok: true });
+        }, 250);
+      }).then(function (r) { if (r.speaker && state.speaker && state.speaker.photoUrl && !r.speaker.photoUrl) r.speaker.photoUrl = state.speaker.photoUrl; return r; });
+    }
+  };
+
+  // ---------------- boot ----------------
+  if (state.demo) {
+    if (!state.code) state.code = 'demo';
+    var bar = document.createElement('div'); bar.className = 'demo-flag'; bar.textContent = 'Preview with sample data. Nothing is saved.'; document.body.appendChild(bar);
+  }
+  if (!state.code) {
+    if (!state.path) return lostLink('none');
+    api({ action: 'event_public', path: state.path }).then(function (r) { if (r.ok) { state.event = r.event; applyEvent(r.event); } lostLink('none'); }).catch(function () { lostLink('none'); });
+    return;
+  }
+  api({ action: 'speaker_load', code: state.code }).then(function (r) {
+    if (!r.ok) return lostLink('bad');
+    state.event = r.event; state.speaker = r.speaker;
+    applyEvent(r.event);
+    var hash = location.hash.replace('#', '');
+    state.step = STEPS.indexOf(hash) > -1 && (hash !== 'done' || stepDone('done')) ? hash : firstOpenStep();
+    document.getElementById('loading').hidden = true;
+    app.hidden = false;
+    render();
+  }).catch(function () {
+    document.getElementById('loading').textContent = 'We couldn’t load your page. Check your connection and refresh.';
+  });
+})();
+</script>
+</body>
+</html>

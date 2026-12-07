@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Speaker Hub · Admin</title>
+<script>if (location.protocol !== 'file:') document.write('<base href="/">');</script>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="projectc-ds.css">
+<style>
+/* =====================================================================
+   SPEAKER HUB · admin (L3 utility, staff only, noindex)
+   Toolbar, status counts, speaker table, edit drawer, send dialog.
+   ===================================================================== */
+body { background: var(--porcelain); }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.top { background: var(--white); border-bottom: var(--rule); }
+.top .in { max-width: 1400px; margin: 0 auto; display: flex; align-items: center; gap: 1.2rem; padding: 1rem 1.5rem; flex-wrap: wrap; }
+.top img { width: 100px; height: auto; }
+.top h1 { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: 1.7rem; line-height: 1; }
+.top .me { margin-left: auto; font-size: 0.82rem; color: var(--muted); }
+.top select { font: inherit; font-weight: 700; border: var(--rule); padding: 0.5rem 0.6rem; background: var(--white); }
+.wrapx { max-width: 1400px; margin: 0 auto; padding: 1.5rem; }
+.counts { display: grid; grid-template-columns: repeat(6, 1fr); border: var(--rule); background: var(--white); margin-bottom: 1.2rem; }
+.counts button { background: none; border: none; border-right: var(--rule-thin); padding: 0.9rem 1rem; text-align: left; cursor: pointer; font: inherit; color: var(--ink); }
+.counts button:last-child { border-right: none; }
+.counts button.on { box-shadow: inset 0 -5px 0 var(--coral); background: var(--tint); }
+.counts b { display: block; font-family: var(--display); font-weight: 400; font-size: 2rem; line-height: 1; }
+.counts span { font-size: 0.64rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.tools { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.2rem; align-items: center; }
+.tools .btn { padding: 0.65rem 1rem; font-size: 0.74rem; }
+.tools .btn[disabled] { opacity: 0.45; cursor: default; transform: none; }
+.tools .sp { flex: 1; }
+.tools input[type=search] { border: var(--rule); padding: 0.6rem 0.8rem; font: inherit; min-width: 220px; border-radius: 0; }
+.tbl-wrap { overflow-x: auto; border: var(--rule); background: var(--white); }
+table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+th { text-align: left; font-size: 0.64rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; padding: 0.7rem 0.8rem; border-bottom: var(--rule); background: var(--porcelain); white-space: nowrap; position: sticky; top: 0; }
+td { padding: 0.65rem 0.8rem; border-bottom: var(--rule-thin); vertical-align: middle; }
+tr.removed td { opacity: 0.45; }
+td.nm b { display: block; font-weight: 700; }
+td.nm span { color: var(--muted); font-size: 0.8rem; }
+.th { width: 40px; height: 50px; border: 1px solid var(--ink); background: center / cover no-repeat var(--porcelain); }
+.th.small { outline: 3px solid var(--yellow); outline-offset: 1px; }
+.pill { display: inline-block; font-size: 0.6rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; border: 1.5px solid var(--ink); padding: 0.18rem 0.45rem; white-space: nowrap; }
+.pill.y { background: var(--cyan); } .pill.n { color: var(--muted); border-color: rgba(21,23,26,0.25); } .pill.q { background: var(--magenta); color: #fff; } .pill.w { background: var(--yellow); }
+.mini { font-size: 0.66rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; border: 1.5px solid var(--ink); background: var(--white); padding: 0.38rem 0.6rem; cursor: pointer; font-family: inherit; color: var(--ink); white-space: nowrap; }
+.mini:hover { background: var(--porcelain); }
+.empty { padding: 2.5rem; text-align: center; color: var(--muted); }
+/* drawer + dialog */
+.scrim { position: fixed; inset: 0; background: rgba(21,23,26,0.35); z-index: 90; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(620px, 100%); background: var(--white); border-left: var(--rule); z-index: 100; display: flex; flex-direction: column; }
+.drawer header { padding: 1.1rem 1.4rem; border-bottom: var(--rule); display: flex; align-items: center; gap: 1rem; }
+.drawer header h2 { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: 1.6rem; line-height: 1; }
+.drawer header .x { margin-left: auto; }
+.drawer .body { padding: 1.3rem 1.4rem; overflow-y: auto; flex: 1; }
+.drawer footer { padding: 1rem 1.4rem; border-top: var(--rule); display: flex; gap: 0.8rem; align-items: center; background: var(--porcelain); flex-wrap: wrap; }
+.f { margin-bottom: 1rem; }
+.f label { display: block; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.35rem; }
+.f input[type=text], .f input[type=email], .f input[type=datetime-local], .f textarea { width: 100%; border: var(--rule); padding: 0.6rem 0.7rem; font: inherit; font-size: 0.94rem; border-radius: 0; }
+.f textarea { min-height: 6rem; resize: vertical; line-height: 1.5; }
+.f .hint { font-size: 0.78rem; color: var(--muted); margin-top: 0.3rem; }
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
+.g3 { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 0.5rem; align-items: end; margin-bottom: 0.5rem; }
+.sec { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--coral-deep); margin: 1.4rem 0 0.7rem; padding-top: 1rem; border-top: var(--rule-thin); }
+.rec { border: var(--rule); padding: 0.9rem 1rem; background: var(--porcelain); font-size: 0.86rem; line-height: 1.6; }
+.rec b { font-weight: 700; }
+.photo-row { display: flex; gap: 1rem; align-items: center; }
+.photo-row .th { width: 80px; height: 100px; }
+.check { display: flex; gap: 0.5rem; align-items: center; font-size: 0.9rem; cursor: pointer; }
+.msg { font-size: 0.82rem; font-weight: 700; color: var(--coral-deep); }
+.signin { max-width: 440px; margin: 4rem auto; background: var(--white); border: var(--rule); padding: 1.6rem; }
+.signin h2 { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: 2rem; margin-bottom: 0.6rem; }
+.signin p { color: var(--muted); font-size: 0.92rem; margin-bottom: 1rem; }
+.toast { position: fixed; bottom: 1.2rem; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 0.7rem 1.1rem; font-size: 0.86rem; font-weight: 600; z-index: 200; }
+.demo-flag { position: fixed; bottom: 0; left: 0; right: 0; background: var(--yellow); border-top: var(--rule); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; text-align: center; padding: 0.45rem; z-index: 150; }
+@media (max-width: 900px) { .counts { grid-template-columns: repeat(3, 1fr); } .counts button:nth-child(3) { border-right: none; } .counts button:nth-child(-n+3) { border-bottom: var(--rule-thin); } }
+</style>
+</head>
+<body>
+<div class="regstrip" aria-hidden="true"><span class="c"></span><span class="m"></span><span class="y"></span><span class="k"></span><span class="o"></span></div>
+<div class="top"><div class="in">
+  <img src="project-c_lockup_color.png" alt="Project C">
+  <h1>Speaker Hub</h1>
+  <label class="sr-only" for="evSel">Event</label><select id="evSel" hidden></select>
+  <span class="me" id="me"></span>
+</div></div>
+<main class="wrapx" id="root"></main>
+<div id="layer"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+<script>
+(function () {
+  'use strict';
+  var API = '/.netlify/functions/speaker-hub';
+  var TOKEN_KEY = 'speakerHubAdmin';
+  var DEMO = location.protocol === 'file:' || new URLSearchParams(location.search).get('demo') === '1';
+  var root = document.getElementById('root'), layer = document.getElementById('layer');
+  var S = { token: null, data: null, filter: 'all', search: '', selected: new Set(), event: null };
+  var SOCIAL_KEYS = ['x', 'bluesky', 'threads', 'instagram', 'tiktok', 'youtube', 'linkedin', 'newsletter', 'website'];
+  var SOCIAL_NAMES = { x: 'X', bluesky: 'Bluesky', threads: 'Threads', instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube', linkedin: 'LinkedIn', newsletter: 'Newsletter', website: 'Website' };
+  var DEFAULTS = {
+    inviteSubject: 'Your speaker page for {event}',
+    inviteMessage: 'Hi {first},\n\nWe’re so glad you’re joining us. Before we announce the full lineup, we need a few things from you: a short bio, a headshot, where you post, whether you\u2019re traveling in, and a quick photo and recording release. If you\u2019re coming from out of town, there\u2019s a hotel block and an optional $500 travel stipend, and the page has the details.\n\nIt takes about five minutes and works on your phone. Your personal page is here:\n\n{link}\n\nThank you,\nLiz and Anna',
+    reminderSubject: 'Quick reminder: your speaker page for {event}',
+    reminderMessage: 'Hi {first},\n\nA quick nudge: we still need a couple of things from you for the program and the event page. It takes about five minutes.\n\n{link}\n\nThanks so much,\nAnna'
+  };
+
+  // ---------- helpers ----------
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function words(s) { var t = String(s || '').trim(); return t ? t.split(/\s+/).length : 0; }
+  function api(p) {
+    if (DEMO) return Demo.call(p);
+    if (S.token) p.token = S.token;
+    if (S.event && !p.event) p.event = S.event;
+    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p) }).then(function (r) {
+      return r.json().then(function (j) {
+        if (r.status === 401) { signOut(); throw new Error('expired'); }
+        if (!r.ok) throw new Error(j.error || 'Something went wrong.');
+        return j;
+      });
+    });
+  }
+  function toast(t) { var d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2800); }
+  function fmt(iso) { return iso ? new Date(iso).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''; }
+  function fmtLong(iso) { return iso ? new Date(iso).toLocaleString('en-US', { timeZone: 'America/New_York', dateStyle: 'long', timeStyle: 'long' }) : ''; }
+  function nameParts(n) { var p = String(n || '').trim().split(/\s+/); return { first: p[0] || '', last: p.length > 1 ? p[p.length - 1] : p[0] || '' }; }
+  function slug(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+  function settings() { return (S.data && S.data.event.settings) || {}; }
+
+  function status(s) {
+    if (s.status === 'removed') return 'removed';
+    if (s.profile_done_at && s.photo_done_at && s.release_signed_at) return 'done';
+    if (s.release_questions_at && !s.release_signed_at) return 'questions';
+    if (s.first_opened_at) return 'started';
+    if (s.invited_at) return 'invited';
+    return 'new';
+  }
+  var FILTERS = [
+    ['all', 'Everyone', function (s) { return s.status !== 'removed'; }],
+    ['new', 'Not invited', function (s) { return status(s) === 'new'; }],
+    ['waiting', 'Invited, not opened', function (s) { return status(s) === 'invited'; }],
+    ['started', 'Started', function (s) { return status(s) === 'started'; }],
+    ['questions', 'Release questions', function (s) { return status(s) === 'questions'; }],
+    ['done', 'Finished', function (s) { return status(s) === 'done'; }]
+  ];
+  function filtered() {
+    var f = FILTERS.find(function (x) { return x[0] === S.filter; }) || FILTERS[0];
+    var q = S.search.toLowerCase();
+    var list = S.data.speakers.filter(f[2]);
+    if (S.filter === 'all' && S.showRemoved) list = S.data.speakers;
+    if (q) list = list.filter(function (s) { return (s.name + ' ' + s.email + ' ' + (s.organization || '') + ' ' + (s.role || '')).toLowerCase().indexOf(q) > -1; });
+    return list;
+  }
+
+  // ---------- sign in ----------
+  function signOut() { try { localStorage.removeItem(TOKEN_KEY); } catch (_) {} S.token = null; signIn(); }
+  function signIn() {
+    document.getElementById('me').textContent = '';
+    root.innerHTML = '<form class="signin" id="si"><h2>Sign in</h2><p>Admins only. We’ll email you a 6-digit code.</p>' +
+      '<div class="f"><label for="siEmail">Email</label><input type="email" id="siEmail" autocomplete="email" required></div>' +
+      '<div class="f" id="codeRow" hidden><label for="siCode">Code</label><input type="text" id="siCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></div>' +
+      '<button class="btn btn-fill" type="submit" id="siBtn">Email me a code</button> <span class="msg" id="siMsg" role="status"></span></form>';
+    var step = 'email';
+    document.getElementById('si').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var email = document.getElementById('siEmail').value.trim(), msg = document.getElementById('siMsg');
+      if (step === 'email') {
+        msg.textContent = 'Sending…';
+        api({ action: 'admin_request_code', email: email }).then(function (r) {
+          if (!r.ok) { msg.textContent = r.reason === 'not_admin' ? 'That address isn’t on the admin list.' : 'Check that email.'; return; }
+          step = 'code'; document.getElementById('codeRow').hidden = false; document.getElementById('siCode').focus();
+          document.getElementById('siBtn').textContent = 'Sign in'; msg.textContent = 'Check your inbox.';
+        }).catch(function (er) { msg.textContent = er.message; });
+      } else {
+        api({ action: 'admin_verify_code', email: email, code: document.getElementById('siCode').value }).then(function (r) {
+          if (!r.ok) { msg.textContent = r.reason === 'expired_code' ? 'That code expired. Reload and ask for a new one.' : r.reason === 'too_many' ? 'Too many tries. Reload and ask for a new code.' : 'That code didn’t match.'; return; }
+          S.token = r.token; try { localStorage.setItem(TOKEN_KEY, r.token); } catch (_) {}
+          load();
+        }).catch(function (er) { msg.textContent = er.message; });
+      }
+    });
+  }
+
+  // ---------- load + render ----------
+  function load() {
+    root.innerHTML = '<div class="empty">Loading…</div>';
+    return api({ action: 'admin_list' }).then(function (r) {
+      if (!r.ok) { root.innerHTML = '<div class="empty">No events set up yet.</div>'; return; }
+      S.data = r; S.event = r.event.slug;
+      var sel = document.getElementById('evSel');
+      sel.innerHTML = r.events.map(function (e) { return '<option value="' + esc(e.slug) + '"' + (e.slug === S.event ? ' selected' : '') + '>' + esc(e.name) + '</option>'; }).join('');
+      sel.hidden = r.events.length < 2;
+      sel.onchange = function () { S.event = sel.value; S.selected.clear(); load(); };
+      document.getElementById('me').innerHTML = esc(r.me.name || r.me.email) + ' &middot; <button class="mini" id="so">Sign out</button>';
+      document.getElementById('so').onclick = signOut;
+      render();
+    }).catch(function (e) { if (e.message !== 'expired') root.innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
+  }
+
+  function render() {
+    var d = S.data, all = d.speakers;
+    var list = filtered();
+    var visibleIds = new Set(list.map(function (s) { return s.id; }));
+    S.selected.forEach(function (id) { if (!visibleIds.has(id)) S.selected.delete(id); });
+    var lockTxt = d.event.lock_at ? (d.event.locked ? 'Locked since ' : 'Locks ') + fmt(d.event.lock_at) : 'No lock date';
+    root.innerHTML =
+      '<div class="counts" role="tablist">' + FILTERS.map(function (f) {
+        var n = all.filter(f[2]).length;
+        return '<button role="tab" aria-selected="' + (S.filter === f[0]) + '" class="' + (S.filter === f[0] ? 'on' : '') + '" data-f="' + f[0] + '"><b>' + n + '</b><span>' + f[1] + '</span></button>';
+      }).join('') + '</div>' +
+      '<div class="tools">' +
+      '<button class="btn btn-fill" id="tAdd">Add speakers</button>' +
+      '<button class="btn" id="tInvite"' + (S.selected.size ? '' : ' disabled') + '>Email invite' + (S.selected.size ? ' (' + S.selected.size + ')' : '') + '</button>' +
+      '<button class="btn" id="tRemind"' + (S.selected.size ? '' : ' disabled') + '>Email reminder' + (S.selected.size ? ' (' + S.selected.size + ')' : '') + '</button>' +
+      '<span class="sp"></span>' +
+      '<label class="sr-only" for="q">Search</label><input type="search" id="q" placeholder="Search names, orgs" value="' + esc(S.search) + '">' +
+      '<button class="btn" id="tCsv">Profiles CSV</button><button class="btn" id="tZip">Headshots ZIP</button><button class="btn" id="tRel">Release log</button>' +
+      '<button class="btn" id="tSettings" title="' + esc(lockTxt) + '">Event settings</button>' +
+      '</div>' +
+      '<div class="tbl-wrap"><table><thead><tr>' +
+      '<th><label class="sr-only" for="selAll">Select all shown</label><input type="checkbox" id="selAll"' + (list.length && list.every(function (s) { return S.selected.has(s.id); }) ? ' checked' : '') + '></th>' +
+      '<th></th><th>Speaker</th><th>Role / session</th><th>Travel</th><th>Invited</th><th>Profile</th><th>Photo</th><th>Release</th><th>Bio OK</th><th></th></tr></thead><tbody>' +
+      (list.length ? list.map(row).join('') : '<tr><td colspan="11" class="empty">' + (all.length ? 'Nobody here.' : 'No speakers yet. Use “Add speakers” to start.') + '</td></tr>') +
+      '</tbody></table></div>' +
+      '<p style="margin-top:0.8rem;font-size:0.8rem;color:var(--muted)">' + esc(lockTxt) + '. Release is on version ' + (d.releases[0] ? d.releases[0].version : '–') + '. ' +
+      '<button class="mini" id="tShowRemoved">' + (S.showRemoved ? 'Hide' : 'Show') + ' removed</button></p>';
+    wire();
+  }
+  function row(s) {
+    var st = status(s);
+    var small = s.headshot_w && Math.min(s.headshot_w, s.headshot_h) < 1500;
+    var sess = (s.sessions || [])[0];
+    return '<tr class="' + (s.status === 'removed' ? 'removed' : '') + '">' +
+      '<td><input type="checkbox" data-sel="' + s.id + '"' + (S.selected.has(s.id) ? ' checked' : '') + ' aria-label="Select ' + esc(s.name) + '"></td>' +
+      '<td><div class="th' + (small ? ' small' : '') + '" style="background-image:url(\'' + esc(s.photo_url || '') + '\')" title="' + (small ? 'Small photo: ' + s.headshot_w + '×' + s.headshot_h : '') + '"></div></td>' +
+      '<td class="nm"><b>' + esc(s.print_name || s.name) + '</b><span>' + esc(s.email) + '</span></td>' +
+      '<td>' + esc(s.role || '') + (sess ? '<br><span style="color:var(--muted);font-size:0.8rem">' + esc(sess.title) + '</span>' : '') + '</td>' +
+      '<td>' + (s.travel === 'out_of_town' ? '<span class="pill w" title="' + esc(s.travel_from || '') + '">Out of town</span>' + (s.travel_stipend ? ' <span class="pill' + (s.w9_received ? ' y' : '') + '" title="' + (s.w9_received ? 'W-9 received' : 'Waiting on W-9') + '">Stipend' + (s.w9_received ? ' &#10003; W-9' : '') + '</span>' : '') + (s.travel_from ? '<br><span style="color:var(--muted);font-size:0.78rem">' + esc(s.travel_from) + '</span>' : '') : s.travel === 'local' ? '<span class="pill">Local</span>' : '<span class="pill n">–</span>') + '</td>' +
+      '<td>' + (s.invited_at ? '<span class="pill y" title="' + esc(fmt(s.invited_at)) + '">Sent</span>' : '<span class="pill n">No</span>') + (s.first_opened_at ? ' <span class="pill" title="Opened ' + esc(fmt(s.first_opened_at)) + '">Opened</span>' : '') + '</td>' +
+      '<td>' + (s.profile_done_at ? '<span class="pill y">Done</span>' : '<span class="pill n">–</span>') + '</td>' +
+      '<td>' + (s.photo_done_at ? '<span class="pill ' + (small ? 'w' : 'y') + '">' + (small ? 'Small' : 'Done') + '</span>' : '<span class="pill n">–</span>') + '</td>' +
+      '<td>' + (s.release_signed_at ? '<span class="pill y" title="' + esc(fmt(s.release_signed_at)) + '">Signed v' + s.release_version + '</span>' : st === 'questions' ? '<span class="pill q">Questions</span>' : '<span class="pill n">–</span>') + '</td>' +
+      '<td>' + (s.bio_approved ? '<span class="pill y">Yes</span>' : '') + '</td>' +
+      '<td style="white-space:nowrap"><button class="mini" data-copy="' + s.id + '">Copy link</button> <button class="mini" data-edit="' + s.id + '">Open</button></td></tr>';
+  }
+  function wire() {
+    root.querySelectorAll('[data-f]').forEach(function (b) { b.onclick = function () { S.filter = b.dataset.f; S.selected.clear(); render(); }; });
+    root.querySelectorAll('[data-sel]').forEach(function (c) { c.onchange = function () { c.checked ? S.selected.add(c.dataset.sel) : S.selected.delete(c.dataset.sel); render(); }; });
+    var all = document.getElementById('selAll');
+    all.onchange = function () { filtered().forEach(function (s) { if (s.status === 'removed') return; all.checked ? S.selected.add(s.id) : S.selected.delete(s.id); }); render(); };
+    root.querySelectorAll('[data-copy]').forEach(function (b) { b.onclick = function () { var s = byId(b.dataset.copy); copy(s.link); toast('Link for ' + (s.print_name || s.name) + ' copied'); }; });
+    root.querySelectorAll('[data-edit]').forEach(function (b) { b.onclick = function () { openSpeaker(b.dataset.edit); }; });
+    var q = document.getElementById('q');
+    q.oninput = function () { S.search = q.value; var pos = q.selectionStart; render(); var n = document.getElementById('q'); n.focus(); n.setSelectionRange(pos, pos); };
+    document.getElementById('tAdd').onclick = openAdd;
+    document.getElementById('tInvite').onclick = function () { openSend('invite'); };
+    document.getElementById('tRemind').onclick = function () { openSend('reminder'); };
+    document.getElementById('tCsv').onclick = exportCsv;
+    document.getElementById('tZip').onclick = exportZip;
+    document.getElementById('tRel').onclick = exportReleases;
+    document.getElementById('tSettings').onclick = openSettings;
+    document.getElementById('tShowRemoved').onclick = function () { S.showRemoved = !S.showRemoved; S.filter = 'all'; render(); };
+  }
+  function byId(id) { return S.data.speakers.find(function (s) { return s.id === id; }); }
+  function copy(t) { if (navigator.clipboard) navigator.clipboard.writeText(t).catch(function () {}); }
+
+  // ---------- drawers ----------
+  function drawer(title, bodyHtml, footHtml) {
+    layer.innerHTML = '<div class="scrim" id="scrim"></div><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="dwT"><header><h2 id="dwT">' + esc(title) + '</h2><button class="mini x" id="dwX">Close</button></header><div class="body">' + bodyHtml + '</div><footer>' + footHtml + '</footer></aside>';
+    var close = function () { layer.innerHTML = ''; document.removeEventListener('keydown', onKey); };
+    var onKey = function (e) { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', onKey);
+    document.getElementById('scrim').onclick = close; document.getElementById('dwX').onclick = close;
+    var f = layer.querySelector('input,textarea,button'); if (f) f.focus();
+    return close;
+  }
+  function L(sel) { return layer.querySelector(sel); }
+
+  function openSpeaker(id) {
+    var s = byId(id), soc = s.socials || {};
+    var sessions = (s.sessions && s.sessions.length ? s.sessions : [{ title: '', time: '', role: '' }]);
+    var rel = s.release_signed_at ? S.data.releases.find(function (r) { return r.version === s.release_version; }) : null;
+    var body =
+      '<div class="rec" style="margin-bottom:1rem">Personal link: <a href="' + esc(s.link) + '" target="_blank" rel="noopener" style="color:var(--coral-deep);font-weight:700;word-break:break-all">' + esc(s.link) + '</a></div>' +
+      '<div class="g2"><div class="f"><label for="eName">Name (internal)</label><input type="text" id="eName" value="' + esc(s.name) + '"></div><div class="f"><label for="eEmail">Email</label><input type="email" id="eEmail" value="' + esc(s.email) + '"></div></div>' +
+      '<div class="f"><label for="eRole">Role</label><input type="text" id="eRole" value="' + esc(s.role || '') + '" placeholder="Keynote, panelist, moderator, caucus lead…"></div>' +
+      '<div class="f"><label>Sessions</label><div id="eSess">' + sessions.map(sessRow).join('') + '</div><button class="mini" id="eAddSess" type="button">Add a session</button></div>' +
+      '<div class="sec">What they told us</div>' +
+      '<div class="f"><label for="ePrint">Name as printed</label><input type="text" id="ePrint" value="' + esc(s.print_name || '') + '"></div>' +
+      '<div class="g2"><div class="f"><label for="eTitle">Title</label><input type="text" id="eTitle" value="' + esc(s.title || '') + '"></div><div class="f"><label for="eOrg">Organization or channel</label><input type="text" id="eOrg" value="' + esc(s.organization || '') + '"></div></div>' +
+      '<div class="f"><label for="eBio">Short bio</label><textarea id="eBio">' + esc(s.short_bio || '') + '</textarea><div class="hint" id="eBioN">' + words(s.short_bio) + ' of 50 words. If you fill this in before inviting, they’ll see it as a draft to approve.</div></div>' +
+      '<label class="check"><input type="checkbox" id="eApproved"' + (s.bio_approved ? ' checked' : '') + '> Bio approved for print (resets if they edit it)</label>' +
+      '<div class="sec">Social</div><div class="g2">' + SOCIAL_KEYS.map(function (k) {
+        return '<div class="f"><label for="eS_' + k + '">' + SOCIAL_NAMES[k] + (s.tag_handle === k ? ' &#9733; tag this one' : '') + '</label><input type="text" id="eS_' + k + '" data-soc="' + k + '" value="' + esc(soc[k] || '') + '"></div>';
+      }).join('') + '</div>' +
+      '<div class="sec">Getting here</div><div class="g2"><div class="f"><label for="eTravel">Traveling in?</label><select id="eTravel" style="width:100%;border:var(--rule);padding:0.6rem;font:inherit;background:var(--white)"><option value="">Not answered</option><option value="out_of_town"' + (s.travel === 'out_of_town' ? ' selected' : '') + '>Yes, out of town</option><option value="local"' + (s.travel === 'local' ? ' selected' : '') + '>No, local</option></select></div>' +
+      '<div class="f"><label for="eTravelFrom">Traveling from</label><input type="text" id="eTravelFrom" value="' + esc(s.travel_from || '') + '"></div></div>' +
+      '<label class="check"><input type="checkbox" id="eStipend"' + (s.travel_stipend ? ' checked' : '') + '> Wants the travel stipend</label>' +
+      '<label class="check" style="margin-top:0.4rem"><input type="checkbox" id="eW9"' + (s.w9_received ? ' checked' : '') + '> W-9 received</label>' +
+      '<div class="hint" style="font-size:0.78rem;color:var(--muted);margin:0.3rem 0 1rem">Collect the W-9 by email or a secure form, not through the hub.</div>' +
+      '<div class="f"><label for="eNotes">Their notes to us</label><textarea id="eNotes" style="min-height:4rem">' + esc(s.notes || '') + '</textarea></div>' +
+      '<div class="sec">Headshot</div><div class="photo-row"><div class="th" id="ePhoto" style="background-image:url(\'' + esc(s.photo_url || '') + '\')"></div><div>' +
+      (s.headshot_w ? '<div style="font-size:0.85rem">' + s.headshot_w + ' × ' + s.headshot_h + ' px' + (Math.min(s.headshot_w, s.headshot_h) < 1500 ? ' (smaller than 1500 on the short side)' : '') + '</div>' : '<div style="font-size:0.85rem;color:var(--muted)">No photo yet.</div>') +
+      (s.photo_url ? '<a class="mini" style="display:inline-block;margin-top:0.4rem" href="' + esc(s.photo_url) + '" target="_blank" rel="noopener">Open full size</a> ' : '') +
+      '<label class="mini" style="display:inline-block;margin-top:0.4rem">Swap photo<input type="file" id="ePhotoFile" accept="image/jpeg,image/png" hidden></label><span class="msg" id="ePhotoMsg"></span></div></div>' +
+      '<div class="f" style="margin-top:0.8rem"><label for="eAlt">Photo description (alt text)</label><input type="text" id="eAlt" value="' + esc(s.headshot_alt || '') + '"></div>' +
+      '<div class="sec">Release</div>' +
+      (s.release_signed_at ? '<div class="rec">Signed as <b style="font-family:var(--serif);font-style:italic">' + esc(s.release_signature) + '</b><br>' + esc(fmtLong(s.release_signed_at)) + '<br>Version ' + s.release_version + ' &middot; IP ' + esc(s.release_ip || '') + '<br><button class="mini" id="ePrintRel" style="margin-top:0.5rem">Printable record (save as PDF)</button></div>'
+        : (s.release_questions_at ? '<div class="rec" style="border-color:var(--magenta)"><b>Has questions</b> (' + esc(fmt(s.release_questions_at)) + ')<br>' + esc(s.release_questions_note || 'No note.') + '<br><label class="check" style="margin-top:0.5rem"><input type="checkbox" id="eClearQ"> Mark resolved</label></div>' : '<div class="rec">Not signed yet.</div>')) +
+      '<div class="sec">Internal</div><div class="f"><label for="eAdmin">Notes for the team (speakers never see this)</label><textarea id="eAdmin" style="min-height:4rem">' + esc(s.admin_notes || '') + '</textarea></div>' +
+      '<div style="font-size:0.78rem;color:var(--muted)">Invited ' + (fmt(s.invited_at) || 'never') + ' &middot; opened ' + (fmt(s.first_opened_at) || 'never') + ' &middot; last reminder ' + (fmt(s.last_reminded_at) || 'never') + '</div>';
+    var foot = '<button class="btn btn-fill" id="eSave">Save</button><button class="mini" id="eCopy">Copy link</button>' +
+      '<button class="mini" id="eRemove" style="margin-left:auto">' + (s.status === 'removed' ? 'Restore speaker' : 'Remove speaker') + '</button><span class="msg" id="eMsg"></span>';
+    drawer(s.print_name || s.name, body, foot);
+    L('#eBio').oninput = function () { L('#eBioN').textContent = words(L('#eBio').value) + ' of 50 words.'; };
+    L('#eAddSess').onclick = function () { L('#eSess').insertAdjacentHTML('beforeend', sessRow({})); wireSess(); };
+    wireSess();
+    L('#eCopy').onclick = function () { copy(s.link); toast('Link copied'); };
+    if (L('#ePrintRel')) L('#ePrintRel').onclick = function () { printRelease(s, rel); };
+    L('#ePhotoFile').onchange = function () { var f = this.files[0]; if (f) adminPhoto(s, f); };
+    L('#eSave').onclick = function () { saveSpeaker(s, {}); };
+    L('#eRemove').onclick = function () {
+      if (s.status !== 'removed' && !confirmInline(this, 'Click again to remove')) return;
+      saveSpeaker(s, { status: s.status === 'removed' ? 'active' : 'removed' });
+    };
+  }
+  function confirmInline(btn, label) { if (btn.dataset.armed) return true; btn.dataset.armed = '1'; btn.textContent = label; return false; }
+  function sessRow(x) {
+    return '<div class="g3 sess"><input type="text" placeholder="Session title" data-k="title" value="' + esc(x.title || '') + '" aria-label="Session title"><input type="text" placeholder="Time" data-k="time" value="' + esc(x.time || '') + '" aria-label="Time"><input type="text" placeholder="Role" data-k="role" value="' + esc(x.role || '') + '" aria-label="Role in session"><button class="mini" type="button" data-rm>Remove</button></div>';
+  }
+  function wireSess() { layer.querySelectorAll('[data-rm]').forEach(function (b) { b.onclick = function () { b.parentNode.remove(); }; }); }
+  function saveSpeaker(s, extra) {
+    var socials = {}; layer.querySelectorAll('[data-soc]').forEach(function (i) { if (i.value.trim()) socials[i.dataset.soc] = i.value.trim(); });
+    var sessions = Array.prototype.map.call(layer.querySelectorAll('.sess'), function (r) { var o = {}; r.querySelectorAll('[data-k]').forEach(function (i) { o[i.dataset.k] = i.value; }); return o; }).filter(function (o) { return o.title && o.title.trim(); });
+    var fields = Object.assign({
+      name: L('#eName').value, email: L('#eEmail').value, role: L('#eRole').value, sessions: sessions,
+      printName: L('#ePrint').value, title: L('#eTitle').value, organization: L('#eOrg').value, shortBio: L('#eBio').value,
+      bioApproved: L('#eApproved').checked, socials: socials, tagHandle: socials[s.tag_handle] ? s.tag_handle : '', notes: L('#eNotes').value, travel: L('#eTravel').value, travelFrom: L('#eTravelFrom').value, travelStipend: L('#eStipend').checked, w9Received: L('#eW9').checked,
+      photoAlt: L('#eAlt').value, adminNotes: L('#eAdmin').value, clearQuestions: L('#eClearQ') ? L('#eClearQ').checked : false
+    }, extra);
+    var msg = L('#eMsg'); msg.textContent = 'Saving…';
+    api({ action: 'admin_update', id: s.id, fields: fields }).then(function (r) {
+      if (!r.ok) { msg.textContent = r.reason === 'duplicate_email' ? 'Another speaker already has that email.' : 'Didn’t save.'; return; }
+      var i = S.data.speakers.findIndex(function (x) { return x.id === s.id; }); S.data.speakers[i] = r.speaker;
+      layer.innerHTML = ''; render(); toast('Saved');
+    }).catch(function (e) { msg.textContent = e.message; });
+  }
+  function adminPhoto(s, f) {
+    var msg = L('#ePhotoMsg'); msg.textContent = ' Uploading…';
+    var url = URL.createObjectURL(f), img = new Image();
+    img.onload = function () {
+      api({ action: 'admin_photo_url', id: s.id, type: f.type }).then(function (r) {
+        if (!r.ok) throw new Error('That file type won’t work.');
+        if (DEMO) return { ok: true, speaker: s };
+        var fd = new FormData(); fd.append('cacheControl', '3600'); fd.append('', f);
+        return fetch(r.uploadUrl, { method: 'PUT', headers: { 'x-upsert': 'false' }, body: fd }).then(function (u) {
+          if (!u.ok) throw new Error('Upload failed.');
+          return api({ action: 'admin_photo_done', id: s.id, path: r.path, w: img.naturalWidth, h: img.naturalHeight });
+        });
+      }).then(function (r) {
+        if (!r.ok) throw new Error('Upload failed.');
+        L('#ePhoto').style.backgroundImage = 'url(\'' + url + '\')'; msg.textContent = ' Swapped.';
+        return api({ action: 'admin_list' }).then(function (d) { S.data = d; render(); });
+      }).catch(function (e) { msg.textContent = ' ' + e.message; });
+    };
+    img.src = url;
+  }
+
+  function openAdd() {
+    var body = '<p style="font-size:0.9rem;color:var(--muted);margin-bottom:1rem">Add one at a time, or paste a list. Adding someone doesn’t email them. You send invites from the main table when you’re ready.</p>' +
+      '<div class="g2"><div class="f"><label for="aName">Name</label><input type="text" id="aName"></div><div class="f"><label for="aEmail">Email</label><input type="email" id="aEmail"></div></div>' +
+      '<div class="g2"><div class="f"><label for="aRole">Role</label><input type="text" id="aRole" placeholder="Panelist"></div><div class="f"><label for="aSess">Session</label><input type="text" id="aSess"></div></div>' +
+      '<div class="sec">Or paste a list</div><div class="f"><label for="aCsv">One speaker per line: name, email, session, role</label><textarea id="aCsv" style="min-height:10rem;font-family:monospace;font-size:0.82rem" placeholder="Jordan Rivera, jordan@example.com, Who Gets a Seat in the Briefing Room?, Panelist"></textarea>' +
+      '<div class="hint">Comma or tab separated, so you can paste straight from a spreadsheet. A header row is fine. Anyone already on the list gets updated, not duplicated.</div></div>';
+    drawer('Add speakers', body, '<button class="btn btn-fill" id="aGo">Add</button><span class="msg" id="aMsg"></span>');
+    L('#aGo').onclick = function () {
+      var rows = [];
+      if (L('#aName').value.trim() || L('#aEmail').value.trim()) rows.push({ name: L('#aName').value, email: L('#aEmail').value, role: L('#aRole').value, session: L('#aSess').value });
+      rows = rows.concat(parseList(L('#aCsv').value));
+      if (!rows.length) { L('#aMsg').textContent = 'Nothing to add yet.'; return; }
+      L('#aMsg').textContent = 'Adding…';
+      api({ action: 'admin_add', rows: rows }).then(function (r) {
+        var t = r.added.length + ' added' + (r.updated.length ? ', ' + r.updated.length + ' updated' : '') + (r.skipped.length ? '. Skipped (check name and email): ' + r.skipped.join(', ') : '');
+        layer.innerHTML = ''; toast(t); load();
+      }).catch(function (e) { L('#aMsg').textContent = e.message; });
+    };
+  }
+  function parseList(text) {
+    var out = [];
+    String(text || '').split(/\r?\n/).forEach(function (line) {
+      if (!line.trim()) return;
+      var cells = line.indexOf('\t') > -1 ? line.split('\t') : splitCsv(line);
+      cells = cells.map(function (c) { return c.trim(); });
+      if (/^name$/i.test(cells[0]) && /mail/i.test(cells[1] || '')) return;
+      out.push({ name: cells[0], email: cells[1], session: cells[2] || '', role: cells[3] || '' });
+    });
+    return out;
+  }
+  function splitCsv(line) {
+    var out = [], cur = '', q = false;
+    for (var i = 0; i < line.length; i++) {
+      var c = line[i];
+      if (c === '"') { if (q && line[i + 1] === '"') { cur += '"'; i++; } else q = !q; }
+      else if (c === ',' && !q) { out.push(cur); cur = ''; }
+      else cur += c;
+    }
+    out.push(cur); return out;
+  }
+
+  function openSend(kind) {
+    var ids = Array.from(S.selected);
+    var people = ids.map(byId).filter(function (s) { return s && s.status !== 'removed'; });
+    var st = settings();
+    var subj = st[kind + 'Subject'] || DEFAULTS[kind + 'Subject'];
+    var body = st[kind + 'Message'] || DEFAULTS[kind + 'Message'];
+    var already = kind === 'invite' ? people.filter(function (s) { return s.invited_at; }).length : 0;
+    var html = '<p style="font-size:0.9rem;margin-bottom:1rem">To <b>' + people.length + '</b> speaker' + (people.length === 1 ? '' : 's') + ': ' + esc(people.slice(0, 8).map(function (s) { return s.print_name || s.name; }).join(', ')) + (people.length > 8 ? ' and ' + (people.length - 8) + ' more' : '') + '.</p>' +
+      (already ? '<p class="rec" style="margin-bottom:1rem">' + already + ' of them already got an invite. They’ll get it again.</p>' : '') +
+      '<div class="f"><label for="mSubj">Subject</label><input type="text" id="mSubj" value="' + esc(subj) + '"></div>' +
+      '<div class="f"><label for="mBody">Message</label><textarea id="mBody" style="min-height:16rem">' + esc(body) + '</textarea>' +
+      '<div class="hint">{first} becomes their first name and {link} their personal link. Every email also gets an “Open your speaker page” button. Replies go to ' + esc(st.contactEmail || 'liz@projectc.com') + '.</div></div>' +
+      '<label class="check"><input type="checkbox" id="mKeep" checked> Save this wording for next time</label>';
+    drawer(kind === 'invite' ? 'Email invites' : 'Email a reminder', html,
+      '<button class="btn btn-fill" id="mSend">Send to ' + people.length + '</button><button class="mini" id="mTest">Send me a test</button><span class="msg" id="mMsg"></span>');
+    function payload(action) { return { action: action, kind: kind, ids: people.map(function (s) { return s.id; }), subject: L('#mSubj').value, message: L('#mBody').value }; }
+    function keep() {
+      if (!L('#mKeep').checked) return Promise.resolve();
+      var f = {}; f[kind + 'Subject'] = L('#mSubj').value; f[kind + 'Message'] = L('#mBody').value;
+      return api({ action: 'admin_event_update', fields: f }).then(function () { Object.assign(S.data.event.settings, f); });
+    }
+    L('#mTest').onclick = function () { L('#mMsg').textContent = 'Sending test…'; api(payload('admin_send_test')).then(function (r) { L('#mMsg').textContent = r.ok ? 'Test sent to ' + r.sentTo + '.' : 'Didn’t send.'; }).catch(function (e) { L('#mMsg').textContent = e.message; }); };
+    L('#mSend').onclick = function () {
+      var b = this; if (!confirmInline(b, 'Click again to send ' + people.length)) return;
+      b.disabled = true; L('#mMsg').textContent = 'Sending…';
+      keep().then(function () { return api(payload('admin_send')); }).then(function (r) {
+        if (!r.ok) { b.disabled = false; L('#mMsg').textContent = 'Didn’t send.'; return; }
+        layer.innerHTML = ''; S.selected.clear(); toast('Sent to ' + r.sent); load();
+      }).catch(function (e) { b.disabled = false; L('#mMsg').textContent = e.message; });
+    };
+  }
+
+  function openSettings() {
+    var ev = S.data.event, st = ev.settings || {}, rel = S.data.releases[0];
+    var lockLocal = ev.lock_at ? new Date(new Date(ev.lock_at).getTime() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '';
+    var body = '<div class="f"><label for="sWelcome">Welcome note</label><textarea id="sWelcome">' + esc(st.welcome || '') + '</textarea></div>' +
+      '<div class="f"><label for="sFrom">Signed by</label><input type="text" id="sFrom" value="' + esc(st.welcomeFrom || '') + '"></div>' +
+      '<div class="f"><label for="sNext">What happens next (finish screen)</label><textarea id="sNext">' + esc(st.nextSteps || '') + '</textarea></div>' +
+      '<div class="g2"><div class="f"><label for="sCName">Contact name</label><input type="text" id="sCName" value="' + esc(st.contactName || '') + '"></div><div class="f"><label for="sCEmail">Contact email</label><input type="email" id="sCEmail" value="' + esc(st.contactEmail || '') + '"></div></div>' +
+      '<div class="f"><label for="sTravel">Hotel and stipend note</label><textarea id="sTravel" style="min-height:5rem">' + esc(st.travelNote || '') + '</textarea><div class="hint">Shown to speakers who say they\u2019re traveling in.</div></div>' +
+      '<div class="f"><label for="sStipNote">Stipend note (under the checkbox)</label><textarea id="sStipNote" style="min-height:4rem">' + esc(st.stipendNote || '') + '</textarea></div>' +
+      '<div class="f"><label for="sLock">Lock date</label><input type="datetime-local" id="sLock" value="' + lockLocal + '"><div class="hint">After this, speakers can see their page but can’t change it. Leave blank for no lock. They can still sign the release.</div></div>' +
+      '<div class="sec">Release text (version ' + (rel ? rel.version : 0) + ')</div>' +
+      '<div class="f"><label for="sRel">Release</label><textarea id="sRel" style="min-height:11rem">' + esc(rel ? rel.body : '') + '</textarea>' +
+      '<div class="hint">Changing this saves a new version. People who already signed keep the version they signed, and the record shows which one.</div></div>';
+    drawer('Event settings', body, '<button class="btn btn-fill" id="sSave">Save</button><span class="msg" id="sMsg"></span>');
+    L('#sSave').onclick = function () {
+      var msg = L('#sMsg'); msg.textContent = 'Saving…';
+      var lock = L('#sLock').value ? new Date(L('#sLock').value).toISOString() : null;
+      var jobs = [api({ action: 'admin_event_update', fields: { welcome: L('#sWelcome').value, welcomeFrom: L('#sFrom').value, nextSteps: L('#sNext').value, contactName: L('#sCName').value, contactEmail: L('#sCEmail').value, travelNote: L('#sTravel').value, stipendNote: L('#sStipNote').value, lockAt: lock } })];
+      if (rel && L('#sRel').value.trim() !== rel.body.trim()) jobs.push(api({ action: 'admin_release_new', body: L('#sRel').value }));
+      Promise.all(jobs).then(function () { layer.innerHTML = ''; toast('Saved'); load(); }).catch(function (e) { msg.textContent = e.message; });
+    };
+  }
+
+  // ---------- exports ----------
+  function csvCell(v) { v = v == null ? '' : String(v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  function download(name, text, type) {
+    var b = new Blob([text], { type: type || 'text/csv;charset=utf-8' }), a = document.createElement('a');
+    a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  }
+  function fileBase() { return slug(S.data.event.slug); }
+  function exportCsv() {
+    var cols = ['Name as printed', 'Email', 'Role', 'Session', 'Session time', 'Title', 'Organization', 'Short bio', 'Bio words', 'Bio approved']
+      .concat(SOCIAL_KEYS.map(function (k) { return SOCIAL_NAMES[k]; })).concat(['Tag them on', 'Tag handle', 'Traveling in', 'Traveling from', 'Wants stipend', 'W-9 received', 'Notes to us', 'Photo file', 'Photo size', 'Photo alt text', 'Release signed', 'Status', 'Personal link']);
+    var rows = S.data.speakers.filter(function (s) { return s.status !== 'removed'; }).map(function (s) {
+      var soc = s.socials || {}, sess = (s.sessions || [])[0] || {};
+      return [s.print_name || s.name, s.email, s.role, (s.sessions || []).map(function (x) { return x.title; }).join(' | '), sess.time, s.title, s.organization, s.short_bio, words(s.short_bio), s.bio_approved ? 'yes' : '']
+        .concat(SOCIAL_KEYS.map(function (k) { return soc[k] || ''; }))
+        .concat([s.tag_handle ? SOCIAL_NAMES[s.tag_handle] : '', s.tag_handle ? soc[s.tag_handle] : '', s.travel === 'out_of_town' ? 'yes' : s.travel === 'local' ? 'no, local' : '', s.travel_from, s.travel_stipend ? 'yes' : '', s.travel_stipend ? (s.w9_received ? 'yes' : 'not yet') : '', s.notes, s.headshot_path ? photoName(s) : '', s.headshot_w ? s.headshot_w + 'x' + s.headshot_h : '', s.headshot_alt,
+          s.release_signed_at ? fmtLong(s.release_signed_at) : (s.release_questions_at ? 'questions' : ''), status(s), s.link]);
+    });
+    download(fileBase() + '-speakers-' + new Date().toISOString().slice(0, 10) + '.csv', '﻿' + [cols].concat(rows).map(function (r) { return r.map(csvCell).join(','); }).join('\r\n'));
+  }
+  function photoName(s) {
+    var n = nameParts(s.print_name || s.name), ext = (s.headshot_path || '').split('.').pop() || 'jpg';
+    return slug(n.last) + '-' + slug(n.first) + '.' + ext;
+  }
+  function exportZip() {
+    var btn = document.getElementById('tZip');
+    if (!window.JSZip) { toast('Zip tool still loading. Try again in a second.'); return; }
+    btn.disabled = true; btn.textContent = 'Getting photos…';
+    api({ action: 'admin_photo_links' }).then(function (r) {
+      if (!r.files.length) { toast('No headshots yet.'); return; }
+      var zip = new JSZip(), used = {}, done = 0;
+      return Promise.all(r.files.map(function (f) {
+        var s = byId(f.id) || { name: f.name, headshot_path: f.path };
+        var nm = photoName(s); if (used[nm]) { nm = nm.replace(/\./, '-' + (++used[nm]) + '.'); } else used[nm] = 1;
+        return fetch(f.url).then(function (x) { if (!x.ok) throw new Error('fetch'); return x.blob(); }).then(function (b) { zip.file(nm, b); done++; btn.textContent = 'Zipping ' + done + '/' + r.files.length; });
+      })).then(function () { return zip.generateAsync({ type: 'blob' }); }).then(function (blob) {
+        var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fileBase() + '-headshots.zip'; document.body.appendChild(a); a.click(); a.remove();
+      });
+    }).catch(function () { toast('Some photos didn’t download. Try again.'); }).then(function () { btn.disabled = false; btn.textContent = 'Headshots ZIP'; });
+  }
+  function exportReleases() {
+    var cols = ['Name as printed', 'Email', 'Status', 'Signed (ET)', 'Signed at (UTC)', 'Typed signature', 'Release version', 'Release text fingerprint (SHA-256)', 'IP address', 'Browser', 'Questions raised', 'Question note'];
+    var rows = S.data.speakers.filter(function (s) { return s.status !== 'removed'; }).map(function (s) {
+      return [s.print_name || s.name, s.email, s.release_signed_at ? 'signed' : s.release_questions_at ? 'questions' : 'not signed', fmtLong(s.release_signed_at), s.release_signed_at, s.release_signature, s.release_version, s.release_text_sha256, s.release_ip, s.release_user_agent, s.release_questions_at, s.release_questions_note];
+    });
+    var vers = S.data.releases.map(function (r) { return ['', '', 'RELEASE VERSION ' + r.version, fmtLong(r.created_at), r.created_at, '', r.version, '', '', '', '', r.body]; });
+    download(fileBase() + '-release-log-' + new Date().toISOString().slice(0, 10) + '.csv', '﻿' + [cols].concat(rows, [[]], vers).map(function (r) { return r.map(csvCell).join(','); }).join('\r\n'));
+  }
+  function printRelease(s, rel) {
+    var w = window.open('', '_blank'); if (!w) { toast('Allow pop-ups to open the printable record.'); return; }
+    var ev = S.data.event;
+    w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Release record: ' + esc(s.print_name || s.name) + '</title><style>body{font-family:Georgia,serif;max-width:680px;margin:48px auto;padding:0 24px;color:#15171A;line-height:1.6}h1{font-family:Helvetica,Arial,sans-serif;font-size:13px;letter-spacing:.14em;text-transform:uppercase;border-bottom:2px solid #15171A;padding-bottom:10px}h2{font-size:22px;margin:0 0 4px}.body{border:2px solid #15171A;padding:18px 20px;margin:20px 0}table{font-family:Helvetica,Arial,sans-serif;font-size:13px;border-collapse:collapse;width:100%}td{padding:6px 0;border-bottom:1px solid #ddd;vertical-align:top}td:first-child{color:#666;width:170px}.sig{font-style:italic;font-size:20px}</style></head><body>' +
+      '<h1>Speaker release record</h1><h2>' + esc(ev.name) + '</h2><div>' + esc((ev.settings || {}).dateLine || '') + '</div>' +
+      '<div class="body">' + esc(rel ? rel.body : '(release text not found)') + '</div><table>' +
+      '<tr><td>Signed by (typed)</td><td class="sig">' + esc(s.release_signature) + '</td></tr>' +
+      '<tr><td>Name as printed</td><td>' + esc(s.print_name || s.name) + '</td></tr>' +
+      '<tr><td>Email</td><td>' + esc(s.email) + '</td></tr>' +
+      '<tr><td>Agreed</td><td>Checked “I agree to the release above”</td></tr>' +
+      '<tr><td>Date and time</td><td>' + esc(fmtLong(s.release_signed_at)) + ' (' + esc(s.release_signed_at) + ' UTC)</td></tr>' +
+      '<tr><td>Release version</td><td>' + esc(s.release_version) + '</td></tr>' +
+      '<tr><td>Text fingerprint</td><td style="font-family:monospace;font-size:11px;word-break:break-all">SHA-256 ' + esc(s.release_text_sha256) + '</td></tr>' +
+      '<tr><td>IP address</td><td>' + esc(s.release_ip) + '</td></tr>' +
+      '<tr><td>Browser</td><td style="font-size:11px">' + esc(s.release_user_agent) + '</td></tr></table>' +
+      '<p style="font-family:Helvetica,Arial,sans-serif;font-size:11px;color:#666;margin-top:24px">Generated from the Project C Speaker Hub on ' + esc(new Date().toLocaleString('en-US')) + '.</p>' +
+      '<script>setTimeout(function(){print()},300)<\/script></body></html>');
+    w.document.close();
+  }
+
+  // ---------- demo ----------
+  var Demo = {
+    data: null,
+    seed: function () {
+      var now = Date.now(), h = 3600000;
+      var mk = function (o) { return Object.assign({ id: 'id' + Math.random().toString(36).slice(2, 8), status: 'active', sessions: [], socials: {}, link: 'speaker-hub.html?demo=1' }, o); };
+      Demo.data = { ok: true, me: { name: 'Liz Kelly Nelson', email: 'liz@projectc.com' }, events: [{ slug: 'covering-washington-2027', name: 'Covering Washington in the Creator Era' }],
+        event: { slug: 'covering-washington-2027', name: 'Covering Washington in the Creator Era', path: 'covering-washington', lock_at: '2027-02-15T05:00:00Z', locked: false,
+          settings: { dateLine: 'Tuesday, March 30, 2027', contactName: 'Anna', contactEmail: 'coveringwashington@projectc.com', welcome: 'Thank you for joining us on March 30…', welcomeFrom: 'Liz Kelly Nelson, Project C', nextSteps: 'In January…' } },
+        releases: [{ version: 1, body: 'I give Project C (Liz Kelly Nelson Consulting LLC) and The George Washington University School of Media and Public Affairs permission to use my name, my photo and my bio…', created_at: new Date(now - 48 * h).toISOString() }],
+        speakers: [
+          mk({ name: 'Sample Keynote', print_name: 'Sample Keynote', email: 'keynote@example.com', role: 'Keynote', sessions: [{ title: 'Opening keynote', time: '9:15 a.m.' }], title: 'Founder', organization: 'Example Media', short_bio: 'A sample bio of a reasonable length for the program.', socials: { x: '@sample', bluesky: '@sample.bsky.social' }, tag_handle: 'bluesky', travel: 'out_of_town', travel_from: 'Chicago', travel_stipend: true, headshot_path: 'x.jpg', headshot_w: 2400, headshot_h: 3000, invited_at: new Date(now - 30 * h).toISOString(), first_opened_at: new Date(now - 20 * h).toISOString(), profile_done_at: new Date(now - 20 * h).toISOString(), photo_done_at: new Date(now - 20 * h).toISOString(), release_signed_at: new Date(now - 19 * h).toISOString(), release_version: 1, release_signature: 'Sample Keynote', release_ip: '203.0.113.7', bio_approved: true }),
+          mk({ name: 'Sample Panelist', print_name: 'Sample Panelist', email: 'panelist@example.com', role: 'Panelist', title: 'Reporter', organization: 'Daily Example', short_bio: 'Draft bio here.', travel: 'local', headshot_path: 'y.jpg', headshot_w: 900, headshot_h: 1100, invited_at: new Date(now - 30 * h).toISOString(), first_opened_at: new Date(now - 4 * h).toISOString(), profile_done_at: new Date(now - 4 * h).toISOString(), photo_done_at: new Date(now - 4 * h).toISOString(), release_questions_at: new Date(now - 3 * h).toISOString(), release_questions_note: 'Does this cover the livestream archive?' }),
+          mk({ name: 'Sample Creator', email: 'creator@example.com', role: 'Panelist', invited_at: new Date(now - 30 * h).toISOString() }),
+          mk({ name: 'Sample Moderator', email: 'moderator@example.com', role: 'Moderator' })
+        ] };
+    },
+    call: function (p) {
+      if (!Demo.data) Demo.seed();
+      return new Promise(function (res) { setTimeout(function () {
+        if (p.action === 'admin_list') return res(JSON.parse(JSON.stringify(Demo.data)));
+        if (p.action === 'admin_update') { var s = Demo.data.speakers.find(function (x) { return x.id === p.id; }); if (p.fields.status) s.status = p.fields.status; s.print_name = p.fields.printName; s.bio_approved = p.fields.bioApproved; return res({ ok: true, speaker: s }); }
+        if (p.action === 'admin_add') return res({ ok: true, added: p.rows.map(function (r) { Demo.data.speakers.push({ id: 'n' + Math.random(), name: r.name, email: r.email, role: r.role, status: 'active', sessions: r.session ? [{ title: r.session }] : [], socials: {}, link: '#' }); return r.email; }), updated: [], skipped: [] });
+        if (p.action === 'admin_send') { p.ids.forEach(function (id) { var s = Demo.data.speakers.find(function (x) { return x.id === id; }); s[p.kind === 'invite' ? 'invited_at' : 'last_reminded_at'] = new Date().toISOString(); }); return res({ ok: true, sent: p.ids.length }); }
+        if (p.action === 'admin_send_test') return res({ ok: true, sentTo: 'liz@projectc.com' });
+        if (p.action === 'admin_photo_links') return res({ ok: true, files: [] });
+        res({ ok: true });
+      }, 200); });
+    }
+  };
+
+  // ---------- boot ----------
+  if (DEMO) { var f = document.createElement('div'); f.className = 'demo-flag'; f.textContent = 'Preview with sample data. Nothing is saved or sent.'; document.body.appendChild(f); load(); return; }
+  try { S.token = localStorage.getItem(TOKEN_KEY); } catch (_) {}
+  if (S.token) load(); else signIn();
+})();
+</script>
+</body>
+</html>

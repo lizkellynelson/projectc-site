@@ -49,3 +49,35 @@ schedule = "17 * * * *"
 # Install function-level dependencies automatically
 [[plugins]]
   package = "@netlify/plugin-functions-install-core"
+
+# ---------------------------------------------------------------
+# Speaker Hub (added Dec 2026). Private speaker pages for any event:
+#   projectc.com/<event path>/speakers/<personal code>  -> speaker-hub.html
+#   projectc.com/<event path>/speakers/admin            -> speaker-hub-admin.html
+# The event path comes from the speaker_events table in Supabase, so a
+# new event needs a new row there, not a new rule here.
+[[redirects]]
+  from = "/:event/speakers/admin"
+  to = "/speaker-hub-admin.html"
+  status = 200
+
+[[redirects]]
+  from = "/:event/speakers/*"
+  to = "/speaker-hub.html"
+  status = 200
+
+[[redirects]]
+  from = "/:event/speakers"
+  to = "/speaker-hub.html"
+  status = 200
+
+[[headers]]
+  for = "/*/speakers/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Referrer-Policy = "no-referrer"
+
+[[headers]]
+  for = "/speaker-hub*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"

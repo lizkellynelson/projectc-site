@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Code of conduct · Covering Washington in the Creator Era</title>
+<meta name="description" content="The code of conduct for Covering Washington in the Creator Era, March 30, 2027, at GW's Jack Morton Auditorium.">
+<link rel="canonical" href="https://projectc.com/covering-washington/code-of-conduct">
+<script>
+  // Served at /covering-washington/code-of-conduct, so asset paths need the site root.
+  if (location.protocol !== 'file:') document.write('<base href="/">');
+</script>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="projectc-ds.css">
+<script defer data-domain="projectc.com" src="https://plausible.io/js/script.js"></script>
+<style>
+/* COVERING WASHINGTON · code of conduct (L3 reference page) */
+:root { --navy: #003A5D; --gw-gold: #8A7444; }
+.cw-mast { display: grid; grid-template-columns: 1fr auto 1fr; border-bottom: var(--rule); }
+.cw-side { display: flex; align-items: center; gap: 1.4rem; padding: 1.4rem 2.5rem; }
+.cw-side.host { justify-content: flex-end; text-align: right; }
+.cw-side .pc-logo { width: 120px; height: auto; }
+.cw-side .gw-logo { width: 84px; height: auto; }
+.cw-role { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: var(--coral-deep); margin-bottom: 0.3rem; }
+.host .cw-role { color: var(--gw-gold); }
+.cw-who { font-family: var(--serif); font-style: italic; font-size: 1.1rem; line-height: 1.25; max-width: 24ch; }
+.host .cw-who { color: var(--navy); margin-left: auto; }
+.cw-x { width: 2px; background: var(--ink); position: relative; }
+.cw-x span { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 42px; height: 42px; border: var(--rule); border-radius: 50%; background: var(--white); display: flex; align-items: center; justify-content: center; }
+.cw-x svg { width: 16px; height: 16px; }
+.cc-head { display: grid; grid-template-columns: 1fr 1fr; border-bottom: var(--rule); }
+.cc-head > div { padding: clamp(2.4rem, 4.5vw, 4rem) clamp(1.5rem, 4vw, 3.6rem); }
+.cc-head > div + div { border-left: var(--rule); display: flex; flex-direction: column; justify-content: flex-end; }
+.cw-kick { display: flex; align-items: center; gap: 0.55em; font-size: 0.85rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 1.4rem; }
+.cw-kick a { text-decoration: underline; text-underline-offset: 3px; }
+.cc-head h1 { font-family: var(--display); font-weight: 400; text-transform: uppercase; color: var(--navy); font-size: clamp(3rem, 6.4vw, 6.2rem); line-height: 0.88; }
+.cc-head .era { font-family: var(--serif); font-style: italic; color: var(--coral-deep); font-size: clamp(1.4rem, 2.4vw, 2.2rem); margin-top: 0.7rem; }
+.cc-head p { font-size: 1.05rem; line-height: 1.65; color: var(--muted); max-width: 56ch; }
+.cc-sec { display: grid; grid-template-columns: minmax(240px, 0.7fr) 1.3fr; border-bottom: var(--rule); }
+.cc-sec > div { padding: clamp(2rem, 3.6vw, 3rem) 2.5rem; }
+.cc-sec > div + div { border-left: var(--rule); }
+.cc-sec .idx { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--coral-deep); margin-bottom: 0.8rem; }
+.cc-sec h2 { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(1.9rem, 3vw, 2.7rem); line-height: 0.95; color: var(--navy); }
+.cc-sec p, .cc-sec li { font-size: 1rem; line-height: 1.65; max-width: 64ch; }
+.cc-sec p + p, .cc-sec p + ul, .cc-sec ul + p { margin-top: 0.9rem; }
+.cc-sec ul { list-style: none; border-top: var(--rule-thin); }
+.cc-sec li { padding: 0.7rem 0 0.7rem 1.6rem; border-bottom: var(--rule-thin); position: relative; }
+.cc-sec li::before { content: ""; position: absolute; left: 0; top: 1.2rem; width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--ink); background: var(--cyan); }
+.cc-sec:nth-of-type(3n+2) li::before { background: var(--magenta); }
+.cc-sec:nth-of-type(3n) li::before { background: var(--yellow); }
+.cc-sec .callout { border: var(--rule); border-left-width: 6px; border-left-color: var(--magenta); padding: 1rem 1.2rem; background: var(--porcelain); margin-top: 1.2rem; }
+.cc-sec a { color: var(--coral-deep); font-weight: 700; }
+.cc-sec.alt > div:first-child { background: var(--porcelain); }
+.cw-foot { display: grid; grid-template-columns: 1fr auto; border-bottom: var(--rule); }
+.cw-foot .blk { padding: 1.6rem 2.5rem; display: flex; align-items: center; }
+.cw-foot .blk + .blk { border-left: var(--rule); }
+.cw-foot p { font-size: 0.86rem; color: var(--muted); line-height: 1.6; }
+.cw-foot a { color: var(--coral-deep); font-weight: 700; }
+@media (max-width: 900px) {
+  .cw-mast { grid-template-columns: 1fr; }
+  .cw-side, .cw-side.host { padding: 1.1rem 1.25rem; justify-content: flex-start; text-align: left; }
+  .cw-side.host { flex-direction: row-reverse; justify-content: flex-end; border-top: var(--rule); }
+  .host .cw-who { margin-left: 0; }
+  .cw-x { display: none; }
+  .cc-head, .cc-sec { grid-template-columns: 1fr; }
+  .cc-head > div + div, .cc-sec > div + div { border-left: none; border-top: var(--rule); }
+  .cc-sec > div, .cc-head > div { padding: 1.8rem 1.25rem; }
+  .cc-sec.alt > div:first-child { background: var(--white); }
+  .cw-foot { grid-template-columns: 1fr; }
+  .cw-foot .blk { padding: 1.3rem 1.25rem; }
+  .cw-foot .blk + .blk { display: none; }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="regstrip"><span class="c"></span><span class="m"></span><span class="y"></span><span class="k"></span><span class="o"></span></div>
+<header class="cw-mast">
+  <div class="cw-side"><a href="index.html"><img class="pc-logo" src="project-c_lockup_color.png" alt="Project C"></a><div><div class="cw-role">Presented by</div><div class="cw-who">Project C, the home for creator journalists</div></div></div>
+  <div class="cw-x" aria-hidden="true"><span><svg viewBox="0 0 18 18"><line x1="3" y1="3" x2="15" y2="15" stroke="#15171A" stroke-width="2"/><line x1="15" y1="3" x2="3" y2="15" stroke="#15171A" stroke-width="2"/></svg></span></div>
+  <div class="cw-side host"><div><div class="cw-role">Hosted by</div><div class="cw-who">GW's School of Media &amp; Public Affairs</div></div><img class="gw-logo" src="gw-smpa-logo.png" alt="The George Washington University School of Media and Public Affairs"></div>
+</header>
+<main id="main">
+<section class="cc-head">
+  <div class="crops">
+    <div class="cw-kick"><a href="covering-washington.html">Covering Washington</a> &middot; March 30, 2027</div>
+    <h1>Code of<br>conduct</h1>
+    <p class="era">for the creator era</p>
+  </div>
+  <div>
+    <p>Covering Washington in the Creator Era is an on-the-record event built for open, sometimes heated, conversation. This code applies to everyone who takes part: attendees, speakers, moderators, sponsors, press, students, volunteers and staff. It covers the Creator Academy, the main day in Jack Morton Auditorium, the caucuses, the Midway, the Group Chat taping, any reception, and the online conversation around them.</p>
+  </div>
+</section>
+
+<section class="cc-sec">
+  <div><div class="idx">01</div><h2>This event is on the record</h2></div>
+  <div>
+    <p>Everything said on stage, on the Midway and at the taping is on the record. You&rsquo;re welcome, and encouraged, to post about it, quote people, clip sessions and make content throughout the day.</p>
+    <ul>
+      <li>The day will be filmed, and parts of it may be livestreamed.</li>
+      <li>If you want to say something off the record, ask first. It&rsquo;s off the record only if the other person agrees before you say it.</li>
+      <li>If you&rsquo;d rather not be filmed or photographed, tell us at check-in. We&rsquo;ll give you a marker on your badge, and we ask everyone creating content to respect it.</li>
+      <li>Private conversations in the hallway are still private conversations. Ask before you record or post one.</li>
+    </ul>
+    <p class="callout"><b>The caucuses are the exception.</b> They run under the Chatham House Rule, so people can speak frankly. You&rsquo;re free to use what you hear in a caucus, but don&rsquo;t name or identify who said it, and don&rsquo;t record or livestream the rooms. Caucus stewards will write up findings for the field report without names.</p>
+  </div>
+</section>
+
+<section class="cc-sec alt">
+  <div><div class="idx">02</div><h2>Quote fairly</h2></div>
+  <div>
+    <p>This is a room full of people who publish. Hold yourself to the standard you&rsquo;d want applied to you.</p>
+    <ul>
+      <li>Quote people accurately and in context, and credit them by name.</li>
+      <li>Don&rsquo;t edit a clip to change what someone meant.</li>
+      <li>If you get something wrong, correct it where you posted it.</li>
+      <li>If you&rsquo;re being paid to post about this event or anyone in it, say so.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="cc-sec">
+  <div><div class="idx">03</div><h2>Disagree well</h2></div>
+  <div>
+    <p>The room spans left and right, institutions and independents, people who report on Washington and people who work in it. That&rsquo;s the point.</p>
+    <ul>
+      <li>Argue with ideas, not people. Challenge claims hard; don&rsquo;t attack the person making them.</li>
+      <li><em>Crossfire, Reloaded</em> is built for sparring, and the moderator sets the rules there. Everywhere else, the usual rules of a good newsroom apply.</li>
+      <li>Let people finish. Panels and caucuses run on tight clocks, so keep questions to questions.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="cc-sec alt">
+  <div><div class="idx">04</div><h2>No harassment</h2></div>
+  <div>
+    <p>We don&rsquo;t tolerate harassment in any form, in person or online. That includes:</p>
+    <ul>
+      <li>Insults or slurs about race, ethnicity, national origin, religion, gender, gender identity, sexual orientation, disability, age, appearance or political affiliation</li>
+      <li>Unwelcome sexual attention or physical contact</li>
+      <li>Intimidation, stalking or following someone</li>
+      <li>Recording, photographing or posting someone who has asked you not to</li>
+      <li>Sharing someone&rsquo;s private information without their consent</li>
+      <li>Repeatedly disrupting a session</li>
+    </ul>
+  </div>
+</section>
+
+<section class="cc-sec">
+  <div><div class="idx">05</div><h2>Be a good guest</h2></div>
+  <div>
+    <ul>
+      <li>Many of the people in the room are GW students. Treat them as colleagues.</li>
+      <li>The Midway is for meeting people. Make your pitch, and take no for an answer.</li>
+      <li>Wear your badge, follow GW&rsquo;s building rules and staff directions, and keep food and drink out of Jack Morton Auditorium.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="cc-sec alt">
+  <div><div class="idx">06</div><h2>If something goes wrong</h2></div>
+  <div>
+    <p>Find any staff member or student ambassador, or email <a href="mailto:coveringwashington@projectc.com">coveringwashington@projectc.com</a>. We&rsquo;ll take every report seriously and keep it as confidential as we can.</p>
+    <p>If someone breaks this code, the organizers may warn them, ask them to stop posting about a person, remove them from the event, or decline to invite them to future events.</p>
+  </div>
+</section>
+</main>
+<footer class="cw-foot">
+  <div class="blk"><p>Covering Washington in the Creator Era is presented by <a href="index.html">Project C</a> and hosted by <a href="https://smpa.gwu.edu">GW&rsquo;s School of Media and Public Affairs</a>. <a href="covering-washington.html">Back to the event page</a>.</p></div>
+  <div class="blk"><span class="cmyk-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
+</footer>
+<div class="legal"><span>&copy; 2026 Project C &middot; Independent by design. <a href="privacy-policy.html">Privacy Policy</a></span><span class="cmyk-dots"><i></i><i></i><i></i><i></i></span></div>
+</body>
+</html>

@@ -345,7 +345,7 @@
           <div class="lock" aria-hidden="true"><svg width="28" height="32" viewBox="0 0 28 32"><rect x="2" y="14" width="24" height="16" fill="none" stroke="#15171A" stroke-width="3"/><path d="M7 14V9a7 7 0 0 1 14 0v5" fill="none" stroke="#15171A" stroke-width="3"/></svg></div>
           <div>
             <h3 id="ballotTitle">Opens Dec. 7</h3>
-            <p id="ballotBody">You'll each judge three or four of the ten categories, about 20 candidates apiece, with a card you can open for the details. Pick up to 10 per category and star up to 2 you'd fight for. You'll get an email when it opens.<span id="ballotRubric" hidden> It's worth a read of <a id="ballotRubricLink" href="#" target="_blank" rel="noopener" style="color:var(--coral-deep);text-decoration:underline;text-underline-offset:3px">the rubric</a> before then.</span></p>
+            <p id="ballotBody"><span id="ballotText">You'll each judge three or four of the ten categories, about 20 candidates apiece, with a card you can open for the details. Pick up to 10 per category and star up to 2 you'd fight for. You'll get an email when it opens.</span><span id="ballotRubric" hidden> It's worth a read of <a id="ballotRubricLink" href="#" target="_blank" rel="noopener" style="color:var(--coral-deep);text-decoration:underline;text-underline-offset:3px">the rubric</a> before then.</span></p>
             <div class="keys" aria-label="Your choices for each name"><span class="kk">In</span><span class="ks">Maybe</span><span>Not this year</span><span class="kstar">Star</span><span>+ Who's missing</span></div>
             <a class="btn btn-coral" id="ballotGo" href="ballot/" hidden>Open your ballot &rarr;</a>
           </div>
@@ -516,7 +516,7 @@
     if (s.ballot_status === 'open') {
       $('ballotLocked').classList.add('is-open');
       $('ballotTitle').textContent = 'Your ballot is open';
-      $('ballotBody').textContent = 'You\'ll judge three or four of the ten categories, about 20 candidates apiece. Your ballot lists yours first. Pick up to 10 per category and star up to 2 you\'d fight for. It saves as you go, and nothing counts until you submit a category. Voting closes Monday, Dec. 14, at 11:59 p.m. ET.';
+      $('ballotText').textContent = 'You\'ll judge three or four of the ten categories, about 20 candidates apiece. Your ballot lists yours first. Pick up to 10 per category and star up to 2 you\'d fight for. It saves as you go, and nothing counts until you submit a category. Voting closes Monday, Dec. 14, at 11:59 p.m. ET.';
       $('ballotGo').hidden = false;
     } else if (isChair) {
       $('ballotGo').textContent = 'Preview the ballot →';

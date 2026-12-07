@@ -123,7 +123,9 @@
 .bdg { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; border: 1.5px solid var(--ink); padding: 0.18rem 0.42rem; }
 .bdg.t50 { background: var(--coral); }
 .bdg.also { background: var(--porcelain); }
-.bdg.flag { background: var(--yellow); }
+.headsup { margin-top: 0.8rem; border-left: 4px solid var(--yellow); background: #fffbe0; padding: 0.55rem 0.75rem; font-size: 0.9rem; line-height: 1.45; }
+.headsup .hu-k { display: block; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.2rem; }
+.headsup .hu-do { display: block; margin-top: 0.3rem; font-size: 0.8rem; color: var(--muted, #555); }
 .bdg.mine { background: var(--magenta); color: var(--white); }
 
 .c-ctl { display: grid; grid-template-columns: 1fr auto; border-top: var(--rule-thin); }
@@ -509,7 +511,6 @@ dialog .actions { margin-top: 1.25rem; }
     var badges = '';
     if (p.top50) badges += '<span class="bdg t50">2025 Top 50 honoree</span>';
     if (also.length) badges += '<span class="bdg also">Also eligible in: ' + esc(also.join(', ')) + '</span>';
-    if (val(p.flags_public)) badges += '<span class="bdg flag">Flag: read before voting</span>';
     if (S.flags[id]) badges += '<span class="bdg mine">You flagged this</span>';
     var plats = val(p.platforms) ? '<span class="plats">' + p.platforms.split(/[;,]/).map(function (x) { return x.trim() ? '<span class="plat">' + esc(x.trim()) + '</span>' : ''; }).join('') + '</span>' : '';
     var meta = (val(p.location) ? '<span>' + esc(p.location) + '</span>' : '') + plats;
@@ -551,7 +552,6 @@ dialog .actions { margin-top: 1.25rem; }
         factRow(isInside ? 'Current employer' : 'Background', orNyc(p.background)) +
         factRow('How they\'re funded', orNyc(p.funding)) +
         '</dl>' +
-        (val(p.flags_public) ? '<div><div class="eyebrow-s" style="margin-bottom:0.35rem">Flag from the team</div><div class="flagnote">' + esc(p.flags_public) + '</div></div>' : '') +
         (isRec ? '' :
         '<div class="flagbox"><div class="fld"><label for="fr-' + esc(id) + '">Flag a concern</label><div class="hint">Separate from your vote. You can flag someone you marked In.</div>' +
         '<select id="fr-' + esc(id) + '" data-flag' + (readOnly ? ' disabled' : '') + '><option value="">No concern</option>' +
@@ -565,7 +565,9 @@ dialog .actions { margin-top: 1.25rem; }
     return '<article class="' + cls + '" data-id="' + esc(id) + '"><div class="c-top"><div class="c-name">' + esc(p.name) + '</div>' +
       (val(p.work) ? '<div class="c-work">' + esc(p.work) + '</div>' : '') +
       (val(p.one_liner) ? '<div class="c-one">' + esc(p.one_liner) + '</div>' : '') +
-      (meta ? '<div class="c-meta">' + meta + '</div>' : '') + (badges ? '<div class="badges">' + badges + '</div>' : '') + '</div>' + ctl + body + '</article>';
+      (meta ? '<div class="c-meta">' + meta + '</div>' : '') + (badges ? '<div class="badges">' + badges + '</div>' : '') +
+      (val(p.flags_public) ? '<div class="headsup"><span class="hu-k">Heads-up</span>' + esc(p.flags_public) + '<span class="hu-do">Weigh this when you vote. If you think it rules them out, open More about this creator and use Flag a concern.</span></div>' : '') +
+      '</div>' + ctl + body + '</article>';
   }
 
   function voteKey() {
@@ -823,7 +825,7 @@ dialog .actions { margin-top: 1.25rem; }
           one_liner: 'An invented creator who covers a made-up beat for a real-sounding audience, here so you can see the card.',
           location: 'Springfield, USA', platforms: PLATS[n % 8] + ', ' + PLATS[(n + 3) % 8], languages: 'English',
           background: j % 3 ? '' : 'Ex-local TV reporter', audience: j % 2 ? '' : 'YouTube 410K; Newsletter 52K', audience_status: j % 2 ? '' : 'Reported (Nov. 2026)',
-          funding: j % 4 ? 'Not yet confirmed' : 'Paid subscriptions and sponsors', flags_public: j === 2 ? 'Sponsorship with a platform: check independence' : '',
+          funding: j % 4 ? 'Not yet confirmed' : 'Paid subscriptions and sponsors', flags_public: j === 2 ? 'Has a partnership with a platform.' : '',
           primary_link: 'https://example.com', top50: j === 4, last_published: '', beat: '',
           example_1_title: j === 1 ? "It's a live stream. Click in!" : (j % 2 ? '' : 'A sample story title'), example_1_link: j % 2 ? '' : 'https://example.com/story',
           categories: [cat]

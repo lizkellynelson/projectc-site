@@ -248,6 +248,10 @@ section[id] { scroll-margin-top: 56px; }
 .cw-prow > .cw-ptier { border-bottom: none; grid-template-columns: 220px 1fr; }
 .cw-prow > .cw-ptier + .cw-ptier { border-left: var(--rule); }
 .cw-prow > .cw-ptier .logos > a { min-height: 130px; padding-left: 2.5rem; }
+/* Tier tints: a light wash of each tier's dot color behind label + logo. */
+.cw-ptier.t2 { background: rgba(0, 174, 239, 0.10); }
+.cw-ptier.t3 { background: rgba(255, 232, 0, 0.20); }
+.cw-ptier.t2 > .lbl, .cw-ptier.t3 > .lbl { border-right-color: var(--ink); }
 .cw-ptier .more { font-size: 0.82rem; color: var(--muted); font-style: italic; justify-content: flex-start !important; }
 
 /* ---------- press ---------- */

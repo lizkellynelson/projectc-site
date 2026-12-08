@@ -231,6 +231,18 @@ section[id] { scroll-margin-top: 56px; }
 .cw-ptier .logos > a, .cw-ptier .logos > div { flex: 1 1 260px; padding: 2rem 2.5rem; display: flex; align-items: center; justify-content: center; border-right: var(--rule-thin); min-height: 130px; }
 .cw-ptier .logos > :last-child { border-right: none; }
 .cw-ptier img { display: block; height: auto; }
+/* Partner tiers (Dec 2026): Founding > Supporting > Community.
+   Each tier gets its own row; logo size and row height step down by tier. */
+.cw-ptier .logos > a { justify-content: flex-start; padding-left: 3.5rem; }
+.cw-ptier > .lbl span { display: inline-flex; align-items: center; gap: 0.7rem; }
+.cw-ptier > .lbl span::before { content: ""; width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.cw-ptier.t1 > .lbl { background: var(--navy); color: var(--white); }
+.cw-ptier.t1 > .lbl span::before { background: var(--coral); }
+.cw-ptier.t1 .logos > a { min-height: 190px; }
+.cw-ptier.t2 > .lbl span::before { background: var(--cyan); }
+.cw-ptier.t2 .logos > a { min-height: 140px; }
+.cw-ptier.t3 > .lbl span::before { background: var(--yellow); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.cw-ptier.t3 .logos > a { min-height: 120px; }
 .cw-ptier .more { font-size: 0.82rem; color: var(--muted); font-style: italic; justify-content: flex-start !important; }
 
 /* ---------- press ---------- */
@@ -306,6 +318,8 @@ section[id] { scroll-margin-top: 56px; }
   .cw-tl > div:last-child { border-bottom: none; }
   .cw-ptier .logos > a, .cw-ptier .logos > div { flex-basis: 100%; border-right: none; border-bottom: var(--rule-thin); padding: 1.6rem 1.5rem; min-height: 0; }
   .cw-ptier .logos > :last-child { border-bottom: none; }
+  .cw-ptier .logos > a { justify-content: center; padding-left: 1.5rem; min-height: 0 !important; }
+  .cw-ptier.t1 img { max-width: 260px; }
 }
 @media (max-width: 1000px) {
   .cw-roster { grid-template-columns: 1fr 1fr; }
@@ -571,11 +585,22 @@ section[id] { scroll-margin-top: 56px; }
       <p>Additional partners will be announced in the coming months. Interested in joining them? <a href="mailto:coveringwashington@projectc.com?subject=Covering%20Washington%20%C2%B7%20Sponsorship%20inquiry" style="color:var(--coral-deep);font-weight:700">Get in touch</a>.</p>
     </div>
   </div>
-  <div class="cw-ptier">
-    <div class="lbl">Supported by</div>
+  <div class="cw-ptier t1">
+    <div class="lbl"><span>Founding Partner</span></div>
     <div class="logos">
-      <a href="https://knightfoundation.org"><img src="sponsor-knight-foundation.png" alt="John S. and James L. Knight Foundation" style="width:230px"></a>
-      <a href="https://delaskifamilyfoundation.org"><img src="sponsor-delaski-family-foundation.png" alt="deLaski Family Foundation" style="width:260px"></a>
+      <a href="https://knightfoundation.org"><img src="sponsor-knight-foundation.png" alt="John S. and James L. Knight Foundation" style="width:320px"></a>
+    </div>
+  </div>
+  <div class="cw-ptier t2">
+    <div class="lbl"><span>Supporting Partner</span></div>
+    <div class="logos">
+      <a href="https://delaskifamilyfoundation.org"><img src="sponsor-delaski-family-foundation.png" alt="deLaski Family Foundation" style="width:250px"></a>
+    </div>
+  </div>
+  <div class="cw-ptier t3">
+    <div class="lbl"><span>Community Partner</span></div>
+    <div class="logos">
+      <a href="https://www.lenfestinstitute.org"><img src="sponsor-lenfest-institute.svg" alt="The Lenfest Institute for Journalism" style="width:118px"></a>
     </div>
   </div>
 </section>

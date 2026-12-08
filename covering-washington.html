@@ -243,6 +243,11 @@ section[id] { scroll-margin-top: 56px; }
 .cw-ptier.t2 .logos > a { min-height: 120px; }
 .cw-ptier.t3 > .lbl span::before { background: var(--yellow); box-shadow: inset 0 0 0 1.5px var(--ink); }
 .cw-ptier.t3 .logos > a { min-height: 105px; }
+/* Supporting + Community share one row on desktop while each has a single partner. */
+.cw-prow { display: grid; grid-template-columns: 1fr 1fr; }
+.cw-prow > .cw-ptier { border-bottom: none; grid-template-columns: 220px 1fr; }
+.cw-prow > .cw-ptier + .cw-ptier { border-left: var(--rule); }
+.cw-prow > .cw-ptier .logos > a { min-height: 130px; padding-left: 2.5rem; }
 .cw-ptier .more { font-size: 0.82rem; color: var(--muted); font-style: italic; justify-content: flex-start !important; }
 
 /* ---------- press ---------- */
@@ -301,6 +306,9 @@ section[id] { scroll-margin-top: 56px; }
   .cw-report > div { padding: 1.3rem 1.5rem; }
   .cw-report > div + div { border-left: none; border-top: var(--rule-thin); }
   .cw-ptier { grid-template-columns: 1fr; }
+  .cw-prow { grid-template-columns: 1fr; }
+  .cw-prow > .cw-ptier { grid-template-columns: 1fr; }
+  .cw-prow > .cw-ptier + .cw-ptier { border-left: none; border-top: var(--rule); }
   .cw-ptier > .lbl { padding: 1.1rem 1.5rem; border-right: none; border-bottom: var(--rule-thin); }
   .cw-pr { grid-template-columns: 1fr; }
   .cw-pr > div { padding: 2rem 1.5rem; }
@@ -591,16 +599,18 @@ section[id] { scroll-margin-top: 56px; }
       <a href="https://knightfoundation.org"><img src="sponsor-knight-foundation.png" alt="John S. and James L. Knight Foundation" style="width:320px"></a>
     </div>
   </div>
-  <div class="cw-ptier t2">
-    <div class="lbl"><span>Supporting Partner</span></div>
-    <div class="logos">
-      <a href="https://delaskifamilyfoundation.org"><img src="sponsor-delaski-family-foundation.png" alt="deLaski Family Foundation" style="width:190px"></a>
+  <div class="cw-prow">
+    <div class="cw-ptier t2">
+      <div class="lbl"><span>Supporting Partner</span></div>
+      <div class="logos">
+        <a href="https://delaskifamilyfoundation.org"><img src="sponsor-delaski-family-foundation.png" alt="deLaski Family Foundation" style="width:190px"></a>
+      </div>
     </div>
-  </div>
-  <div class="cw-ptier t3">
-    <div class="lbl"><span>Community Partner</span></div>
-    <div class="logos">
-      <a href="https://www.lenfestinstitute.org"><img src="sponsor-lenfest-institute.svg" alt="The Lenfest Institute for Journalism" style="width:88px"></a>
+    <div class="cw-ptier t3">
+      <div class="lbl"><span>Community Partner</span></div>
+      <div class="logos">
+        <a href="https://www.lenfestinstitute.org"><img src="sponsor-lenfest-institute.svg" alt="The Lenfest Institute for Journalism" style="width:88px"></a>
+      </div>
     </div>
   </div>
 </section>

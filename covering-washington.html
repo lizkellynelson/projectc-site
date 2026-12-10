@@ -104,9 +104,14 @@
 .cw-line-head p { font-size: 1.02rem; color: var(--muted); line-height: 1.65; max-width: 54ch; }
 .cw-line-head p em { color: var(--ink); }
 .cw-roster { display: grid; grid-template-columns: repeat(4, 1fr); list-style: none; margin: 0; padding: 0; }
-.cw-roster li { padding: 2rem 2.5rem 2.2rem; border-right: var(--rule); border-bottom: var(--rule); display: flex; flex-direction: column; min-height: 210px; }
+.cw-roster li { padding: 2rem 2.5rem 2.2rem; border-right: var(--rule); border-top: var(--rule); display: flex; flex-direction: column; min-height: 210px; }
 .cw-roster li:nth-child(4n) { border-right: none; }
-.cw-roster li:nth-last-child(-n+4) { border-bottom: none; }
+.cw-roster li:nth-child(-n+4) { border-top: none; }
+.cw-roster li.tbd:nth-child(4n+1) { grid-column: span 4; }
+.cw-roster li.tbd:nth-child(4n+2) { grid-column: span 3; }
+.cw-roster li.tbd:nth-child(4n+3) { grid-column: span 2; }
+.cw-roster li.tbd { border-right: none; background: var(--porcelain); justify-content: center; gap: 1rem; }
+.cw-roster li.tbd p { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); max-width: none; }
 .cw-roster .role { align-self: flex-start; font-size: 0.64rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; border: var(--rule); padding: 0.25rem 0.6rem; margin-bottom: 1.1rem; background: var(--white); }
 .cw-roster .role.c { background: var(--cyan); }
 .cw-roster .role.m { background: var(--magenta); }
@@ -115,24 +120,6 @@
 .cw-roster p { font-size: 0.93rem; color: var(--muted); line-height: 1.55; max-width: 34ch; }
 .cw-roster p em { font-style: italic; color: var(--ink); }
 .cw-roster li.ref .role { background: var(--coral); }
-/* "Also confirmed" strip (Dec 2026): interim list under the featured cards.
-   Add a <li> per newly booked speaker; it wraps onto more lines as it grows. */
-.cw-also { border-top: var(--rule); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); background: var(--porcelain); }
-.cw-also .lbl { padding: 1.4rem 2.5rem; border-right: var(--rule); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; display: flex; align-items: center; }
-.cw-also ul { list-style: none; margin: 0; padding: 1.2rem 2.5rem; display: flex; flex-wrap: wrap; gap: 0.7rem 2.2rem; align-items: baseline; }
-.cw-also li { display: inline-flex; align-items: baseline; gap: 0.55rem; font-size: 1rem; }
-.cw-also li::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--coral); flex: none; transform: translateY(-1px); }
-.cw-also li:nth-child(4n+2)::before { background: var(--cyan); }
-.cw-also li:nth-child(4n+3)::before { background: var(--magenta); }
-.cw-also li:nth-child(4n+4)::before { background: var(--yellow); box-shadow: inset 0 0 0 1.5px var(--ink); }
-.cw-also b { font-weight: 800; color: var(--ink); white-space: nowrap; }
-.cw-also span { color: var(--muted); font-size: 0.92rem; }
-@media (max-width: 760px) {
-  .cw-also { grid-template-columns: 1fr; }
-  .cw-also .lbl { border-right: none; border-bottom: var(--rule); padding: 1rem 1.5rem; }
-  .cw-also ul { padding: 1.1rem 1.5rem; flex-direction: column; gap: 0.6rem; }
-  .cw-also li { flex-wrap: wrap; }
-}
 .cw-more { border-top: var(--rule); padding: 1rem 2.5rem; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
 
 /* ---------- supporters ---------- */
@@ -353,9 +340,11 @@ section[id] { scroll-margin-top: 56px; }
 }
 @media (max-width: 1000px) {
   .cw-roster { grid-template-columns: 1fr 1fr; }
-  .cw-roster li { border-right: var(--rule) !important; border-bottom: var(--rule) !important; }
-  .cw-roster li:nth-child(2n) { border-right: none !important; }
-  .cw-roster li:nth-last-child(-n+2) { border-bottom: none !important; }
+  .cw-roster li { border-right: var(--rule) !important; border-top: var(--rule) !important; }
+  .cw-roster li:nth-child(2n), .cw-roster li.tbd { border-right: none !important; }
+  .cw-roster li:nth-child(-n+2) { border-top: none !important; }
+  .cw-roster li.tbd { grid-column: auto !important; }
+  .cw-roster li.tbd:nth-child(2n+1) { grid-column: span 2 !important; }
   .cw-support { grid-template-columns: 1fr 1fr; }
   .cw-support .lbl { grid-column: 1 / -1; border-bottom: var(--rule); }
   .cw-support > div:nth-child(2) { border-left: none; }
@@ -369,8 +358,8 @@ section[id] { scroll-margin-top: 56px; }
 }
 @media (max-width: 600px) {
   .cw-roster { grid-template-columns: 1fr; }
-  .cw-roster li { border-right: none !important; border-bottom: var(--rule) !important; min-height: 0; padding: 1.7rem 1.5rem 1.9rem; }
-  .cw-roster li:last-child { border-bottom: none !important; }
+  .cw-roster li { border-right: none !important; border-top: var(--rule) !important; min-height: 0; padding: 1.7rem 1.5rem 1.9rem; }
+  .cw-roster li:first-child { border-top: none !important; }
   .cw-support { grid-template-columns: 1fr; }
   .cw-support > div + div { border-left: none; border-top: var(--rule); }
   .cw-support .lbl { border-bottom: none; }
@@ -572,19 +561,41 @@ section[id] { scroll-margin-top: 56px; }
       <h3>Frank Sesno</h3>
       <p>Former CNN anchor and Washington bureau chief.</p>
     </li>
+    <li>
+      <span class="role y">Speaker</span>
+      <h3>Amy Mitchell</h3>
+      <p>Executive director of the Center for News, Technology &amp; Innovation and longtime head of journalism research at Pew Research Center.</p>
+    </li>
+    <li>
+      <span class="role y">Speaker</span>
+      <h3>Sara Fischer</h3>
+      <p>Senior media reporter at <em>Axios</em>.</p>
+    </li>
+    <li>
+      <span class="role y">Speaker</span>
+      <h3>Brody Mullins</h3>
+      <p>Pulitzer Prize-winning journalist and author of <em>The Wolves of K Street</em>, now writing the <em>Influence</em> newsletter.</p>
+    </li>
+    <li>
+      <span class="role y">Speaker</span>
+      <h3>Dave Jorgenson</h3>
+      <p>Founder of Local News International and the creator behind the <em>Washington Post</em>&rsquo;s TikTok.</p>
+    </li>
+    <li>
+      <span class="role y">Speaker</span>
+      <h3>Allison Brennan</h3>
+      <p>Co-founder of Dash Studios, which books independent journalists, and a former political booker for CBS News and CNN.</p>
+    </li>
+    <li>
+      <span class="role y">Speaker</span>
+      <h3>Ashwath Narayanan</h3>
+      <p>CEO and co-founder of Social Currant, a creator advocacy agency.</p>
+    </li>
+    <li class="tbd">
+      <p>More speakers to be announced in January</p>
+      <span class="cmyk-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </li>
   </ul>
-  <div class="cw-also" aria-label="Also confirmed">
-    <div class="lbl">Also confirmed</div>
-    <ul>
-      <li><b>Allison Brennan</b> <span>Dash Studios</span></li>
-      <li><b>Sara Fischer</b> <span>Formerly of Axios</span></li>
-      <li><b>Dave Jorgenson</b> <span>Local News International</span></li>
-      <li><b>Amy Mitchell</b> <span>Center for News, Technology &amp; Innovation</span></li>
-      <li><b>Brody Mullins</b> <span>535.news</span></li>
-      <li><b>Ashwath Narayanan</b> <span>Social Currant</span></li>
-    </ul>
-  </div>
-  <div class="cw-more"><span>More speakers to be announced in January</span><span class="cmyk-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
 </section>
 
 <section class="cw-asks" id="updates" aria-label="Get involved">

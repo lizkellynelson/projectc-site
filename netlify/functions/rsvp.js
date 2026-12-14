@@ -937,6 +937,17 @@ exports.handler = async (event) => {
       return json(200, { ok: true });
     }
 
+    // Sends one guest the current saved invitation (only people who haven't answered).
+    async function inviteOne(guestId) {
+      const { data: g } = await supabase.from('rsvp_guests').select('*').eq('event_id', ev.id).eq('id', guestId).maybeSingle();
+      if (!g || g.status !== 'invited') return false;
+      await sendEmail(inviteEmail(ev, g));
+      const stamp = now();
+      await supabase.from('rsvp_guests').update({ invited_at: g.invited_at || stamp, updated_at: stamp }).eq('id', g.id);
+      await supabase.from('rsvp_email_log').insert({ guest_id: g.id, kind: g.invited_at ? 'invite_resend' : 'invite' });
+      return true;
+    }
+
     if (action === 'admin_send' || action === 'admin_send_test' || action === 'admin_preview') {
       const block = needFull(); if (block) return block;
       const ids = Array.isArray(body.ids) ? body.ids.map(String) : [];
@@ -986,7 +997,19 @@ exports.handler = async (event) => {
         row.guest_id = guest.id;
       }
       await supabase.from('rsvp_nominations').update(row).eq('id', n.id);
+      // "Approve and invite now": send this one person their invitation right away.
+      if (status === 'approved' && body.sendNow && row.guest_id) {
+        const sent = await inviteOne(row.guest_id);
+        return json(200, { ok: true, sent });
+      }
       return json(200, { ok: true });
+    }
+
+    if (action === 'admin_invite_one') {
+      const block = needFull(); if (block) return block;
+      const sent = await inviteOne(String(body.id || ''));
+      if (!sent) return json(200, { ok: false, reason: 'not_sendable' });
+      return json(200, { ok: true, sent });
     }
 
     if (action === 'admin_settings') {

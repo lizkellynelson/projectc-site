@@ -198,6 +198,7 @@ video.cam { width: 100%; max-height: 300px; border: var(--rule); background: var
   function $$(s) { return Array.prototype.slice.call(root.querySelectorAll(s)); }
   function fmt(iso) { if (!iso) return ''; try { return new Date(iso).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch (_) { return iso; } }
   function full() { return D && D.me.role === 'full'; }
+  function confirmSend(m) { return DEMO ? true : window.confirm(m); }
   function api(payload) {
     if (DEMO) return Demo.call(payload);
     payload.token = token; payload.event = EVENT;
@@ -447,7 +448,7 @@ video.cam { width: 100%; max-height: 300px; border: var(--rule); background: var
         '<div class="fg"><label class="fl">Wave</label><input class="in" id="eWave" type="number" min="0" value="' + (g.wave != null ? g.wave : '') + '"></div></div>' +
         '<div class="fg"><span class="fl">Sessions</span>' + sessBoxes + '<div class="help">Admins can place people in a session even when it&rsquo;s full. Use it for the class and crew.</div></div>' : '<div class="fg"><span class="fl">Sessions</span>' + sessBoxes + '</div>') +
       '<div class="fg"><label class="fl" for="eNotes">Team notes</label><textarea class="in" id="eNotes" style="min-height:90px">' + esc(g.notes || '') + '</textarea></div>' +
-      '<button class="btn-s ink" id="eSave">Save</button> ' + (f && !g.checkedInAt && g.status === 'yes' ? '<button class="btn-s" id="eIn">Mark checked in</button>' : '') + '<p class="msg" id="eMsg"></p></div>';
+      '<button class="btn-s ink" id="eSave">Save</button> ' + (f && g.status === 'invited' ? '<button class="btn-s c" id="eInv">' + (g.invitedAt ? 'Resend invitation' : 'Send invitation now') + '</button> ' : '') + (f && !g.checkedInAt && g.status === 'yes' ? '<button class="btn-s" id="eIn">Mark checked in</button>' : '') + '<p class="msg" id="eMsg"></p></div>';
     document.body.appendChild(bg); document.body.appendChild(dr);
     function close() { bg.remove(); dr.remove(); }
     bg.onclick = close; dr.querySelector('.close').onclick = close;
@@ -462,6 +463,14 @@ video.cam { width: 100%; max-height: 300px; border: var(--rule); background: var
       }
       api({ action: 'admin_update', id: g.id, fields: fields }).then(function () { close(); load(); }).catch(function (e) { dr.querySelector('#eMsg').textContent = e.message; });
     };
+    var einv = dr.querySelector('#eInv'); if (einv) einv.onclick = function () {
+      if (!confirmSend((g.invitedAt ? 'Resend' : 'Send') + ' the invitation to ' + (g.name || g.email) + ' now?')) return;
+      einv.disabled = true;
+      api({ action: 'admin_invite_one', id: g.id }).then(function (d) {
+        if (d.ok === false) { dr.querySelector('#eMsg').textContent = 'Only people who haven\u2019t answered yet can get an invitation.'; einv.disabled = false; return; }
+        close(); load();
+      }).catch(function (e) { dr.querySelector('#eMsg').textContent = e.message; einv.disabled = false; });
+    };
     var ein = dr.querySelector('#eIn'); if (ein) ein.onclick = function () { api({ action: 'admin_update', id: g.id, fields: { checkedIn: true } }).then(function () { close(); load(); }); };
   }
 
@@ -469,7 +478,7 @@ video.cam { width: 100%; max-height: 300px; border: var(--rule); background: var
   function tQueue(body) {
     var groups = [['pending', 'Waiting on you'], ['hold', 'On hold'], ['approved', 'Approved'], ['declined', 'Declined']];
     var nextWave = Math.max(0, Math.max.apply(null, [0].concat(D.guests.map(function (g) { return g.wave || 0; })))) + 1;
-    var h = '<p class="help" style="margin:0 0 1rem">Requests from the public page, press credential requests and guests&rsquo; nominations all land here. Approving adds the person to the guest list in the wave you pick. Nobody gets an email until you send that wave.</p>';
+    var h = '<p class="help" style="margin:0 0 1rem">Requests from the public page, press credential requests and guests&rsquo; nominations all land here. &ldquo;Approve and invite now&rdquo; emails them the current invitation right away. &ldquo;Approve for wave&rdquo; adds them to the guest list in the wave you pick, and they get an email when you send that wave.</p>';
     groups.forEach(function (gr) {
       var list = D.nominations.filter(function (n) { return n.status === gr[0]; });
       if (!list.length && gr[0] !== 'pending') return;
@@ -484,7 +493,7 @@ video.cam { width: 100%; max-height: 300px; border: var(--rule); background: var
           (n.note ? '<div class="meta" style="margin-top:0.5rem">Note: ' + esc(n.note) + (n.decided_by ? ' (' + esc(n.decided_by) + ')' : '') + '</div>' : '') + '</div>' +
           (full() && n.status !== 'approved' ? '<div class="acts">' + (n.email ? '' : '<input placeholder="Email (needed to approve)" class="qe">') +
             '<div class="row2"><label style="display:flex;align-items:center;gap:0.3rem;font-size:0.7rem;font-weight:800;text-transform:uppercase">Wave <input type="number" class="qw" min="1" value="' + nextWave + '" style="width:60px"></label><input class="qn" placeholder="Note (optional)"></div>' +
-            '<div class="row2"><button class="btn-s c" data-d="approved">Approve</button><button class="btn-s y" data-d="hold">Hold</button><button class="btn-s" data-d="declined">Decline</button></div></div>' : '<div></div>') +
+            '<div class="row2"><button class="btn-s c" data-d="approved" data-now="1">Approve and invite now</button><button class="btn-s" data-d="approved">Approve for wave</button><button class="btn-s y" data-d="hold">Hold</button><button class="btn-s" data-d="declined">Decline</button></div></div>' : '<div></div>') +
           '</div>';
       });
       h += '</div>';
@@ -494,6 +503,10 @@ video.cam { width: 100%; max-height: 300px; border: var(--rule); background: var
       b.onclick = function () {
         var q = b.closest('.q');
         var payload = { action: 'admin_decide', id: q.getAttribute('data-id'), status: b.getAttribute('data-d'), wave: q.querySelector('.qw').value, note: q.querySelector('.qn').value };
+        if (b.getAttribute('data-now')) {
+          if (!confirmSend('Approve ' + q.querySelector('h3').textContent.replace(/^(Asked to come|Press|Nominated)/, '') + ' and email their invitation now?')) return;
+          payload.sendNow = true;
+        }
         var e = q.querySelector('.qe'); if (e) payload.email = e.value;
         b.disabled = true;
         api(payload).then(function (d) {
@@ -506,7 +519,7 @@ video.cam { width: 100%; max-height: 300px; border: var(--rule); background: var
 
   // ---------------- send a wave ----------------
   function tSend(body) {
-    if (!full()) { body.innerHTML = '<div class="panel pad">Only Liz and Matt can send invitations.</div>'; return; }
+    if (!full()) { body.innerHTML = '<div class="panel pad">Only full-access admins can send invitations.</div>'; return; }
     var s = D.event.settings || {};
     var picked = D.guests.filter(function (g) { return sel[g.id]; });
     var waves = {}; D.guests.forEach(function (g) { if (g.wave != null) waves[g.wave] = 1; });

@@ -517,7 +517,7 @@ video.cam { width: 100%; max-height: 300px; border: var(--rule); background: var
       '<div id="who" class="help" style="font-size:0.86rem;color:var(--ink)"></div></div></div>' +
       '<div class="panel"><h2>The email</h2><div class="pad">' +
       '<div class="fg"><label class="fl" for="subj">Subject</label><input class="in" id="subj" value="' + esc(s.inviteSubject || '') + '"></div>' +
-      '<div class="fg"><label class="fl" for="msgB">Message</label><textarea class="in" id="msgB" style="min-height:220px">' + esc(s.inviteBody || '') + '</textarea><div class="help">{first} becomes their first name. Their personal RSVP button is added under the message.</div></div>' +
+      '<div class="fg"><label class="fl" for="msgB">Message</label><textarea class="in" id="msgB" style="min-height:220px">' + esc(s.inviteBody || '') + '</textarea><div class="help">{first} becomes their first name. {academy} becomes the Creator Academy paragraph for creators and disappears for everyone else. Their personal RSVP button is added under the message.</div></div>' +
       '<label class="switch"><input type="checkbox" id="saveW" checked> Save this wording for next time</label>' +
       '<div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:1rem"><button class="btn-s" id="prev">Preview</button><button class="btn-s" id="test">Send me a test</button><button class="btn-s ink" id="go" disabled>Send</button></div><p class="msg" id="sm"></p></div></div></div>' +
       '<div class="panel" id="pvWrap" hidden><h2>Preview</h2><iframe class="preview" id="pv" title="Email preview"></iframe></div>';
@@ -538,7 +538,7 @@ video.cam { width: 100%; max-height: 300px; border: var(--rule); background: var
     $('#grp').onchange = who; who();
     function payload(a) { return { action: a, subject: $('#subj').value, message: $('#msgB').value, ids: targets.map(function (g) { return g.id; }), saveWording: $('#saveW').checked }; }
     $('#prev').onclick = function () { api(payload('admin_preview')).then(function (d) { $('#pvWrap').hidden = false; $('#pv').srcdoc = d.html; }); };
-    $('#test').onclick = function () { api(payload('admin_send_test')).then(function (d) { $('#sm').textContent = 'Test sent to ' + d.sentTo + '.'; }).catch(function (e) { $('#sm').textContent = e.message; }); };
+    $('#test').onclick = function () { api(payload('admin_send_test')).then(function (d) { $('#sm').textContent = (d.versions === 2 ? 'Two tests (creator version and everyone else) sent to ' : 'Test sent to ') + d.sentTo + '.'; }).catch(function (e) { $('#sm').textContent = e.message; }); };
     $('#go').onclick = function () {
       if (!confirm('Send this invitation to ' + targets.length + ' people now?')) return;
       $('#go').disabled = true;

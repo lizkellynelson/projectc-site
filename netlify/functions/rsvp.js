@@ -183,8 +183,14 @@ function button(href, label) {
 function paras(text) {
   return String(text || '').split(/\n{2,}/).map((p) => `<p style="margin:0 0 14px;">${esc(p).replace(/\n/g, '<br>')}</p>`).join('');
 }
+// {academy} becomes the Creator Academy paragraph (settings.academyBlurb) for
+// guests marked as creators, and disappears for everyone else.
 function fill(t, g, ev) {
-  return String(t || '').replace(/\{first\}/g, firstName(g.name)).replace(/\{name\}/g, g.name || '').replace(/\{link\}/g, linkFor(ev, g)).replace(/\{event\}/g, ev.name);
+  const blurb = String(((ev && ev.settings) || {}).academyBlurb || '').trim();
+  const isCreator = g.category === 'creator' && blurb;
+  return String(t || '')
+    .replace(/\n*[ \t]*\{academy\}[ \t]*\n*/g, isCreator ? '\n\n' + blurb + '\n\n' : '\n\n')
+    .replace(/\{first\}/g, firstName(g.name)).replace(/\{name\}/g, g.name || '').replace(/\{link\}/g, linkFor(ev, g)).replace(/\{event\}/g, ev.name);
 }
 function linkEmail(ev, g, { subject, body, label, note }) {
   const s = ev.settings || {};
@@ -924,9 +930,12 @@ exports.handler = async (event) => {
       if (action === 'admin_preview' || action === 'admin_send_test') {
         const sample = { id: '00000000', code: 'SAMPLE-LINK', name: admin.name || 'Liz Kelly Nelson', email: admin.email };
         const m = inviteEmail(ev, sample, subject, msg);
-        if (action === 'admin_preview') return json(200, { ok: true, subject: m.subject, html: m.html, text: m.text });
-        await sendEmail({ ...m, to: admin.email, subject: '[Test] ' + m.subject });
-        return json(200, { ok: true, sentTo: admin.email });
+        const mc = inviteEmail(ev, { ...sample, category: 'creator' }, subject, msg);
+        if (action === 'admin_preview') return json(200, { ok: true, subject: m.subject, html: m.html, text: m.text, creatorHtml: mc.html });
+        // Two tests: what creators get (with the Academy paragraph) and what everyone else gets.
+        await sendEmail({ ...mc, to: admin.email, subject: '[Test: creator version] ' + mc.subject });
+        await sendEmail({ ...m, to: admin.email, subject: '[Test: everyone else] ' + m.subject });
+        return json(200, { ok: true, sentTo: admin.email, versions: 2 });
       }
       if (!ids.length) return json(200, { ok: false, reason: 'none_selected' });
       const { data: list } = await supabase.from('rsvp_guests').select('*').eq('event_id', ev.id).in('id', ids);

@@ -24,7 +24,7 @@ const WAITLIST_TAG   = 'coaching waitlist';
 const BEEHIIV_BASE   = 'https://api.beehiiv.com/v2';
 
 const NOTIFY_TO  = ['blair@idamedia.co', 'liz@projectc.com'];
-const FROM_EMAIL = 'Project C <community@projectc.biz>';
+const FROM_EMAIL = 'Project C <community@projectc.com>';
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -148,7 +148,7 @@ exports.handler = async (event) => {
 <p><strong>What they're working on:</strong><br>${escapeHtml(note || '(not given)').replace(/\n/g, '<br>')}</p>
 <p style="color:#666;font-size:13px;">They're tagged "coaching waitlist" in beehiiv and show up in the Coaching Waitlist segment.</p>`;
     try {
-      const mailRes = await fetch('https://api.resend.com/emails', {
+      const mailRes = await resendFetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: { Authorization: `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -171,3 +171,20 @@ exports.handler = async (event) => {
 
   return jsonResponse(200, { ok: true });
 };
+
+
+// ---------------------------------------------------------------------------
+// Sender fallback (Dec 2026). Mail goes from community@projectc.com. If Resend
+// refuses that sender (403/422, e.g. a verification hiccup on projectc.com),
+// the same email is retried once from the long-verified community@projectc.biz,
+// so nothing is lost. Drop-in replacement for fetch() on Resend calls.
+async function resendFetch(url, init) {
+  let res = await fetch(url, init);
+  const body = init && typeof init.body === 'string' ? init.body : '';
+  if ([403, 422].includes(res.status) && body.includes('<community@projectc.com>')) {
+    const detail = await res.clone().text().catch(() => '');
+    console.warn('Resend refused community@projectc.com, retrying from community@projectc.biz', res.status, detail.slice(0, 300));
+    res = await fetch(url, { ...init, body: body.split('<community@projectc.com>').join('<community@projectc.biz>') });
+  }
+  return res;
+}

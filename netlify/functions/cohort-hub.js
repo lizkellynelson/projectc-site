@@ -35,7 +35,7 @@
 //   MEMBERS_SESSION_SECRET  (reused; tokens are signed with a derived key)
 //   RESEND_API_KEY
 //   ZOOM_ACCOUNT_ID, ZOOM_CLIENT_ID, ZOOM_CLIENT_SECRET
-//   COHORT_FROM_EMAIL (optional, defaults to community@projectc.biz)
+//   COHORT_FROM_EMAIL (optional, defaults to community@projectc.com, falling back to .biz)
 
 const crypto = require('crypto');
 const { createClient } = require('@supabase/supabase-js');
@@ -44,7 +44,7 @@ const SUPABASE_URL = process.env.SUPABASE_COMMUNITY_URL;
 const SUPABASE_SECRET_KEY = process.env.SUPABASE_COMMUNITY_SECRET_KEY;
 const BASE_SECRET = process.env.MEMBERS_SESSION_SECRET;
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
-const FROM_EMAIL = process.env.COHORT_FROM_EMAIL || 'Project C <community@projectc.biz>';
+const FROM_EMAIL = process.env.COHORT_FROM_EMAIL || 'Project C <community@projectc.com>';
 
 const DEFAULT_PROGRAM = 'tiktok-q4-2026';
 const SITE = 'https://projectc.com';
@@ -156,7 +156,7 @@ function rateLimited(key, max, windowMs) {
 // ---------------------------------------------------------------------------
 async function sendEmail({ to, subject, html, text }) {
   if (!RESEND_API_KEY) throw new Error('RESEND_API_KEY missing');
-  const res = await fetch('https://api.resend.com/emails', {
+  const res = await resendFetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ from: FROM_EMAIL, to: [to], reply_to: 'liz@projectc.com', subject, html, text }),
@@ -173,7 +173,7 @@ async function sendEmailBatch(list) {
   const results = [];
   for (let i = 0; i < list.length; i += 100) {
     const chunk = list.slice(i, i + 100);
-    const res = await fetch('https://api.resend.com/emails/batch', {
+    const res = await resendFetch('https://api.resend.com/emails/batch', {
       method: 'POST',
       headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify(chunk.map(({ to, subject, html, text }) => ({ from: FROM_EMAIL, to: [to], reply_to: 'liz@projectc.com', subject, html, text }))),
@@ -1265,3 +1265,20 @@ exports.handler = async (event) => {
 
 // Exposed for the scheduled function.
 module.exports.internals = { cohortEmail, renderMarkup, db, loadProgram, loadWeeks, ensureZoomLink, zoomToken, sendEmail, sendEmailBatch, welcomeEmail, signToken, MAGIC_TTL_MS, emailShell, esc, firstName, fmtET, pageUrl };
+
+
+// ---------------------------------------------------------------------------
+// Sender fallback (Dec 2026). Mail goes from community@projectc.com. If Resend
+// refuses that sender (403/422, e.g. a verification hiccup on projectc.com),
+// the same email is retried once from the long-verified community@projectc.biz,
+// so nothing is lost. Drop-in replacement for fetch() on Resend calls.
+async function resendFetch(url, init) {
+  let res = await fetch(url, init);
+  const body = init && typeof init.body === 'string' ? init.body : '';
+  if ([403, 422].includes(res.status) && body.includes('<community@projectc.com>')) {
+    const detail = await res.clone().text().catch(() => '');
+    console.warn('Resend refused community@projectc.com, retrying from community@projectc.biz', res.status, detail.slice(0, 300));
+    res = await fetch(url, { ...init, body: body.split('<community@projectc.com>').join('<community@projectc.biz>') });
+  }
+  return res;
+}

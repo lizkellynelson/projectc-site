@@ -180,8 +180,16 @@ function shell(inner, ev) {
 function button(href, label) {
   return `<p style="margin:24px 0;"><a href="${esc(href)}" style="display:inline-block;background:#15171A;color:#ffffff;text-decoration:none;font-weight:700;font-size:14px;letter-spacing:0.05em;text-transform:uppercase;padding:14px 22px;border:2px solid #15171A;">${esc(label)}</a></p>`;
 }
+// Blank lines split paragraphs. A paragraph whose lines all start with "* " or
+// "- " becomes a bulleted list.
 function paras(text) {
-  return String(text || '').split(/\n{2,}/).map((p) => `<p style="margin:0 0 14px;">${esc(p).replace(/\n/g, '<br>')}</p>`).join('');
+  return String(text || '').split(/\n{2,}/).map((p) => p.trim()).filter(Boolean).map((p) => {
+    const lines = p.split('\n');
+    if (lines.every((l) => /^\s*[*\-\u2022]\s+/.test(l))) {
+      return `<ul style="margin:0 0 14px;padding-left:20px;">${lines.map((l) => `<li style="margin:0 0 6px;">${esc(l.replace(/^\s*[*\-\u2022]\s+/, ''))}</li>`).join('')}</ul>`;
+    }
+    return `<p style="margin:0 0 14px;">${esc(p).replace(/\n/g, '<br>')}</p>`;
+  }).join('');
 }
 // {academy} becomes the Creator Academy paragraph (settings.academyBlurb) for
 // guests marked as creators, and disappears for everyone else.
@@ -190,23 +198,31 @@ function fill(t, g, ev) {
   const isCreator = g.category === 'creator' && blurb;
   return String(t || '')
     .replace(/\n*[ \t]*\{academy\}[ \t]*\n*/g, isCreator ? '\n\n' + blurb + '\n\n' : '\n\n')
-    .replace(/\{first\}/g, firstName(g.name)).replace(/\{name\}/g, g.name || '').replace(/\{link\}/g, linkFor(ev, g)).replace(/\{event\}/g, ev.name);
+    .replace(/\{first(?:_name)?\}/g, firstName(g.name)).replace(/\{name\}/g, g.name || '').replace(/\{link\}/g, linkFor(ev, g)).replace(/\{event\}/g, ev.name);
 }
+// {rsvp} in the body marks where the RSVP button goes; without it the button
+// follows the message.
 function linkEmail(ev, g, { subject, body, label, note }) {
   const s = ev.settings || {};
   const text = fill(body, g, ev);
   const link = linkFor(ev, g);
+  const foot = note || "This link is just for you. Please don't forward it.";
+  const parts = text.split(/[ \t]*\{rsvp\}[ \t]*/);
+  const before = parts[0];
+  const after = parts.slice(1).join('');
   return {
     to: g.email,
     replyTo: s.contactEmail,
     subject: fill(subject, g, ev),
-    text: `${text}\n\nYour personal link: ${link}\n\n${note || "This link is just for you. Please don't forward it."}`,
-    html: shell(`${paras(text)}${button(link, label || 'RSVP')}<p style="margin:0;color:#5b5d60;font-size:13px;">${esc(note || "This link is just for you. Please don't forward it.")}</p>`, ev),
+    text: parts.length > 1
+      ? `${before.trimEnd()}\n\n${label || 'RSVP'}: ${link}\n\n${after.trim()}\n\n${foot}`
+      : `${text}\n\nYour personal link: ${link}\n\n${foot}`,
+    html: shell(`${paras(before)}${button(link, label || 'RSVP')}${parts.length > 1 ? paras(after) : ''}<p style="margin:0;color:#5b5d60;font-size:13px;">${esc(foot)}</p>`, ev),
   };
 }
 function inviteEmail(ev, g, subject, body) {
   const s = ev.settings || {};
-  return linkEmail(ev, g, { subject: subject || s.inviteSubject, body: body || s.inviteBody, label: 'RSVP' });
+  return linkEmail(ev, g, { subject: subject || s.inviteSubject, body: body || s.inviteBody, label: s.inviteButton || 'RSVP', note: s.inviteNote });
 }
 
 // .ics calendar file for the confirmation email

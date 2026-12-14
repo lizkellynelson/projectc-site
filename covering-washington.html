@@ -58,7 +58,7 @@
 .cw-bar .soon { color: var(--muted); }
 
 /* ---------- the two asks ---------- */
-.cw-asks { display: grid; grid-template-columns: 1fr 1fr; border-bottom: var(--rule); }
+.cw-asks { display: grid; grid-template-columns: 1fr; border-bottom: var(--rule); }
 .cw-ask { padding: clamp(2.5rem, 4.5vw, 3.8rem) 2.5rem; display: flex; flex-direction: column; align-items: flex-start; }
 .cw-ask + .cw-ask { border-left: var(--rule); }
 .cw-ask.attend { box-shadow: inset 0 6px 0 var(--cyan); }
@@ -68,6 +68,7 @@
 .cw-ask h2 { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(2rem, 3.6vw, 3rem); line-height: 0.98; margin-bottom: 0.9rem; }
 .cw-ask p { font-size: 1rem; color: var(--muted); line-height: 1.65; max-width: 44ch; margin-bottom: 1.8rem; }
 .cw-ask .btn { font-size: 0.86rem; padding: 1rem 1.8rem; }
+@media (min-width: 820px) { .cw-ask.sponsor { display: grid; grid-template-columns: 1fr auto; column-gap: 3rem; align-items: center; } .cw-ask.sponsor > :not(.btn) { grid-column: 1; } .cw-ask.sponsor > .btn { grid-column: 2; grid-row: 1 / span 3; } .cw-ask.sponsor p { max-width: 62ch; margin-bottom: 0; } }
 .cw-ask .btn svg { width: 18px; height: 12px; }
 
 /* ---------- email signup ---------- */
@@ -494,7 +495,7 @@ section[id] { scroll-margin-top: 56px; }
       <div role="listitem"><b>Jack Morton Auditorium</b><span>George Washington University, Washington, D.C.</span></div>
     </div>
     <div class="cw-ctas">
-      <a class="btn btn-fill" href="#updates">Get updates <svg viewBox="0 0 18 12" aria-hidden="true"><path d="M0 6h16M11 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
+      <a class="btn btn-fill" href="#request">Request an invitation <svg viewBox="0 0 18 12" aria-hidden="true"><path d="M0 6h16M11 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
       <a class="btn" href="#speakers">See who's speaking <svg viewBox="0 0 18 12" aria-hidden="true"><path d="M0 6h16M11 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
     </div>
   </div>
@@ -632,7 +633,7 @@ section[id] { scroll-margin-top: 56px; }
   <div class="lead-col">
     <div class="idx">Invitation only</div>
     <h2 id="cw-req-h">Request an invitation</h2>
-    <p>The day is free and the room holds 260, so we&rsquo;re sending invitations in waves to keep the room balanced between the people who report on Washington and the people who work in it. Tell us who you are and why you want to be there. We read every request.</p>
+    <p>The day is free, but space is limited.</p>
     <p>Already invited? Your personal link is in your email. <a href="covering-washington/rsvp">Find my link</a>. Press: <a href="covering-washington/rsvp/press">request credentials</a>.</p>
   </div>
   <div>
@@ -649,34 +650,14 @@ section[id] { scroll-margin-top: 56px; }
     </form>
     <div class="cw-done" id="rqDone" hidden>
       <span class="cw-done-tag">Request received</span>
-      <p>Thanks. We read every request and send invitations in waves. If there&rsquo;s a seat for you, your personal link will come from coveringwashington@projectc.com.</p>
+      <p>Thanks. If there&rsquo;s a seat for you, your personal link will come from coveringwashington@projectc.com.</p>
     </div>
   </div>
 </section>
 
-<section class="cw-asks" id="updates" aria-label="Get involved">
-  <div class="cw-ask attend">
-    <div class="idx">01 &middot; Stay in the loop</div>
-    <h2>Be the first to know</h2>
-    <p>This day is for anyone who wants to understand how Americans are learning about Washington right now. Journalists and creators will be there. So will the people on the other side of the story, from Hill staff and campaign communicators to policy wonks. Leave your email and we'll let you know the moment the full program is set.</p>
-    <form class="cw-sign" id="cwSign" novalidate>
-      <label for="cwEmail" class="cw-sign-lbl">Your email</label>
-      <div class="cw-sign-row">
-        <input id="cwEmail" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
-        <button type="submit" class="btn btn-fill" id="cwBtn">Keep me posted <svg viewBox="0 0 18 12" aria-hidden="true"><path d="M0 6h16M11 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
-      </div>
-      <label class="cw-nl"><input type="checkbox" id="cwNewsletter" name="newsletter" value="yes"><span>Also send me the Project C newsletter</span></label>
-      <div class="cw-hp" aria-hidden="true"><label for="cwWebsite">Leave this empty</label><input id="cwWebsite" name="website" type="text" tabindex="-1" autocomplete="off"></div>
-      <p class="cw-sign-msg" id="cwMsg" role="status" aria-live="polite"></p>
-      <p class="cw-sign-fine">We&rsquo;ll only email you about this event unless you tick the newsletter box. No spam, and you can unsubscribe anytime.</p>
-    </form>
-    <div class="cw-done" id="cwDone" hidden>
-      <span class="cw-done-tag">You're on the list</span>
-      <p>Thanks. We'll be in touch as the program comes together.</p>
-    </div>
-  </div>
+<section class="cw-asks" id="sponsor" aria-label="Sponsor the day">
   <div class="cw-ask sponsor">
-    <div class="idx">02 &middot; Sponsor</div>
+    <div class="idx">Sponsor</div>
     <h2>Back the day</h2>
     <p>We're partnering with a small group of organizations that care about who Americans turn to for news about Washington, and what it takes to earn that trust. If yours is one of them, let's talk.</p>
     <a class="btn btn-coral" href="mailto:coveringwashington@projectc.com?subject=Covering%20Washington%20%C2%B7%20Sponsorship%20inquiry">Sponsor inquiry <svg viewBox="0 0 18 12" aria-hidden="true"><path d="M0 6h16M11 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
@@ -759,49 +740,6 @@ section[id] { scroll-margin-top: 56px; }
   <span>&copy; 2026 Project C &middot; Independent by design. <a href="privacy-policy.html">Privacy Policy</a></span>
   <span class="cmyk-dots"><i></i><i></i><i></i><i></i></span>
 </div>
-<script>
-(function () {
-  var form = document.getElementById('cwSign');
-  if (!form) return;
-  var started = Date.now();
-  var input = document.getElementById('cwEmail');
-  var btn = document.getElementById('cwBtn');
-  var msg = document.getElementById('cwMsg');
-  var params = new URLSearchParams(location.search);
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    msg.textContent = '';
-    var email = (input.value || '').trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = 'Please enter a valid email address.'; input.focus(); return; }
-    btn.disabled = true;
-    fetch('https://projectc.com/.netlify/functions/event-signup', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        event: 'covering-washington-2027',
-        email: email,
-        website: document.getElementById('cwWebsite').value,
-        newsletter: document.getElementById('cwNewsletter').checked,
-        elapsed: Date.now() - started,
-        source: document.referrer ? document.referrer.slice(0, 200) : 'direct',
-        utm_source: params.get('utm_source'),
-        utm_medium: params.get('utm_medium'),
-        utm_campaign: params.get('utm_campaign')
-      })
-    }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
-      .then(function (res) {
-        if (!res.ok) throw new Error(res.d && res.d.error);
-        form.hidden = true;
-        document.getElementById('cwDone').hidden = false;
-        if (window.plausible) window.plausible('Covering Washington signup');
-      })
-      .catch(function (err) {
-        msg.textContent = (err && err.message) || 'Something went wrong. Please try again or email coveringwashington@projectc.com.';
-        btn.disabled = false;
-      });
-  });
-})();
-</script>
 <script>
 (function () {
   var links = document.querySelectorAll('.cw-nav a[href^="#"]:not(.cta)');

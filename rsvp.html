@@ -585,6 +585,33 @@ body.demo { padding-bottom: 64px; }
     if (firstBad) { firstBad.scrollIntoView({ behavior: 'smooth', block: 'center' }); var i = firstBad.querySelector('input,select,textarea'); if (i) setTimeout(function () { i.focus({ preventScroll: true }); }, 350); }
   }
 
+  // One "Add to my calendar" button: Apple devices get a calendar file,
+  // everyone else goes to Google Calendar with the event filled in.
+  function addToCalendar(ev, g) {
+    var z = function (iso) { return new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); };
+    var title = ev.name || 'Covering Washington in the Creator Era';
+    var where = [ev.venue, ev.venueLine].filter(Boolean).join(', ');
+    var details = 'Your RSVP: ' + location.href;
+    var apple = /Mac|iPhone|iPad|iPod/.test(navigator.platform || '') || /iPhone|iPad|Macintosh/.test(navigator.userAgent);
+    if (apple) {
+      var esc2 = function (t) { return String(t).replace(/([,;\\])/g, '\\$1'); };
+      var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Project C//RSVP//EN', 'BEGIN:VEVENT',
+        'UID:' + (g.id || 'guest') + '@projectc.com', 'DTSTAMP:' + z(new Date().toISOString()),
+        'DTSTART:' + z(ev.startsAt), 'DTEND:' + z(ev.endsAt), 'SUMMARY:' + esc2(title),
+        'LOCATION:' + esc2(where), 'DESCRIPTION:' + esc2(details), 'URL:' + location.href,
+        'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+      var a = document.createElement('a');
+      a.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics);
+      a.download = 'covering-washington.ics';
+      document.body.appendChild(a); a.click(); a.remove();
+    } else {
+      var u = 'https://calendar.google.com/calendar/render?action=TEMPLATE' +
+        '&text=' + encodeURIComponent(title) + '&dates=' + z(ev.startsAt) + '/' + z(ev.endsAt) +
+        '&location=' + encodeURIComponent(where) + '&details=' + encodeURIComponent(details);
+      window.open(u, '_blank', 'noopener');
+    }
+  }
+
   // ---------------- after they answer ----------------
   function renderStatus() {
     var d = S.data, g = d.guest, ev = d.event;
@@ -609,6 +636,7 @@ body.demo { padding-bottom: 64px; }
     var offeredSess = (g.selections || []).filter(function (x) { return x.status === 'offered'; });
     var acts = '';
     if (g.status === 'offered' || offeredSess.length) acts += '<button class="btn btn-fill" type="button" id="confirmOffer">Confirm my seat ' + ARROW + '</button>';
+    if (g.status === 'yes' && !pass && ev.startsAt && ev.endsAt) acts += '<button class="btn btn-fill" type="button" id="addCal">Add to my calendar ' + ARROW + '</button>';
     if (['yes', 'waitlist', 'offered'].indexOf(g.status) !== -1) acts += '<button class="btn" type="button" id="edit">Change my sessions</button>';
     if (['no', 'cancelled'].indexOf(g.status) !== -1) acts += '<button class="btn btn-fill" type="button" id="changeMind">I can come after all ' + ARROW + '</button>';
     var left = '<span class="stamp">' + stamp + '</span><h2>' + head + '</h2><p class="lede">' + lede + '</p>' + (acts ? '<div class="acts">' + acts + '</div>' : '');
@@ -640,6 +668,7 @@ body.demo { padding-bottom: 64px; }
 
     var c = document.getElementById('confirmOffer');
     if (c) c.addEventListener('click', function () { S.editing = true; S.answer = 'yes'; renderGuest(); });
+    var ac = document.getElementById('addCal'); if (ac) ac.onclick = function () { addToCalendar(ev, g); };
     var ed = document.getElementById('edit');
     if (ed) ed.addEventListener('click', function () { S.editing = true; S.answer = 'yes'; renderGuest(); });
     var cm = document.getElementById('changeMind');
@@ -814,7 +843,7 @@ body.demo { padding-bottom: 64px; }
   // ======================================================================
   var Demo = (function () {
     var ev = {
-      slug: 'covering-washington-2027', path: 'covering-washington', name: 'Covering Washington in the Creator Era', open: true,
+      slug: 'covering-washington-2027', path: 'covering-washington', name: 'Covering Washington in the Creator Era', open: true, startsAt: '2027-03-30T09:00:00-04:00', endsAt: '2027-03-30T17:30:00-04:00',
       dateLine: 'Tuesday, March 30, 2027', venue: 'Jack Morton Auditorium', venueLine: 'George Washington University, 805 21st St. NW, Washington, D.C.',
       eventUrl: 'covering-washington.html', contactEmail: 'coveringwashington@projectc.com', conductUrl: 'covering-washington-code-of-conduct.html',
       provided: 'Morning coffee is on us. Lunch is on your own, and there are plenty of spots nearby.', offerHours: 48, studentDomain: 'gwu.edu', maxNominations: 3,

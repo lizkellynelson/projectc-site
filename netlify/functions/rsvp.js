@@ -379,6 +379,7 @@ function publicEvent(ev) {
     dateLine: s.dateLine, venue: s.venue, venueLine: s.venueLine, eventUrl: s.eventUrl,
     contactEmail: s.contactEmail, conductUrl: s.conductUrl, provided: s.provided,
     conductShort: s.conductShort, offerHours: s.offerHours || 48, studentDomain: s.studentDomain,
+    startsAt: s.startsAt, endsAt: s.endsAt,
     categories: CATEGORIES, platforms: PLATFORMS, beats: BEATS, maxNominations: MAX_NOMINATIONS,
   };
 }

@@ -477,9 +477,9 @@ video.cam { width: 100%; max-height: 300px; border: var(--rule); background: var
 
   // ---------------- queue ----------------
   function tQueue(body) {
-    var groups = [['pending', 'Waiting on you'], ['hold', 'On hold'], ['approved', 'Approved'], ['declined', 'Declined']];
+    var groups = [['pending', 'Waiting on you'], ['hold', 'On hold'], ['approved', 'Approved'], ['duplicate', 'Already invited'], ['declined', 'Declined']];
     var nextWave = Math.max(0, Math.max.apply(null, [0].concat(D.guests.map(function (g) { return g.wave || 0; })))) + 1;
-    var h = '<p class="help" style="margin:0 0 1rem">Requests from the public page, press credential requests and guests&rsquo; nominations all land here. &ldquo;Approve and invite now&rdquo; emails them the current invitation right away. &ldquo;Approve for wave&rdquo; adds them to the guest list in the wave you pick, and they get an email when you send that wave.</p>';
+    var h = '<p class="help" style="margin:0 0 1rem">Requests from the public page, press credential requests and guests&rsquo; nominations all land here. &ldquo;Approve and invite now&rdquo; emails them the current invitation right away. &ldquo;Approve for wave&rdquo; adds them to the guest list in the wave you pick, and they get an email when you send that wave. &ldquo;Already invited&rdquo; clears a request for someone who&rsquo;s already on the list, without sending anything.</p>';
     groups.forEach(function (gr) {
       var list = D.nominations.filter(function (n) { return n.status === gr[0]; });
       if (!list.length && gr[0] !== 'pending') return;
@@ -500,13 +500,13 @@ video.cam { width: 100%; max-height: 300px; border: var(--rule); background: var
           (n.reason ? '<div class="why">&ldquo;' + esc(n.reason) + '&rdquo;</div>' : '') +
           (n.kind === 'press' ? '<div class="why" style="font-family:var(--sans);font-size:0.9rem">' + esc(p.title || '') + (p.assignment ? ': ' + esc(p.assignment) : '') + ' &middot; crew of ' + esc(p.crew || 1) + '</div>' : '') +
           exLine + (n.note ? '<div class="meta" style="margin-top:0.5rem">Note: ' + esc(n.note) + (n.decided_by ? ' (' + esc(n.decided_by) + ')' : '') + '</div>' : '') + '</div>' +
-          (full() && n.status !== 'approved' && ex ? '<div class="acts"><input type="hidden" class="qw" value=""><input type="hidden" class="qn" value="Already on the guest list">' +
+          (full() && n.status !== 'approved' && n.status !== 'duplicate' && ex ? '<div class="acts"><input type="hidden" class="qw" value=""><input type="hidden" class="qn" value="Already on the guest list">' +
             '<div class="row2">' + (ex.status === 'invited' && ex.invitedAt ? '<button class="btn-s c" data-d="approved" data-now="1" data-resend="1">Resend their invitation</button>' : '') +
             (ex.status === 'invited' && !ex.invitedAt ? '<button class="btn-s c" data-d="approved" data-now="1">Send their invitation now</button>' : '') +
-            '<button class="btn-s" data-d="approved">Mark as handled</button></div></div>' :
-          full() && n.status !== 'approved' ? '<div class="acts">' + (n.email ? '' : '<input placeholder="Email (needed to approve)" class="qe">') +
+            '<button class="btn-s" data-d="duplicate">Already invited</button></div></div>' :
+          full() && n.status !== 'approved' && n.status !== 'duplicate' ? '<div class="acts">' + (n.email ? '' : '<input placeholder="Email (needed to approve)" class="qe">') +
             '<div class="row2"><label style="display:flex;align-items:center;gap:0.3rem;font-size:0.7rem;font-weight:800;text-transform:uppercase">Wave <input type="number" class="qw" min="1" value="' + nextWave + '" style="width:60px"></label><input class="qn" placeholder="Note (optional)"></div>' +
-            '<div class="row2"><button class="btn-s c" data-d="approved" data-now="1">Approve and invite now</button><button class="btn-s" data-d="approved">Approve for wave</button><button class="btn-s y" data-d="hold">Hold</button><button class="btn-s" data-d="declined">Decline</button></div></div>' : '<div></div>') +
+            '<div class="row2"><button class="btn-s c" data-d="approved" data-now="1">Approve and invite now</button><button class="btn-s" data-d="approved">Approve for wave</button><button class="btn-s y" data-d="hold">Hold</button><button class="btn-s" data-d="duplicate">Already invited</button><button class="btn-s" data-d="declined">Decline</button></div></div>' : '<div></div>') +
           '</div>';
       });
       h += '</div>';
@@ -521,7 +521,8 @@ video.cam { width: 100%; max-height: 300px; border: var(--rule); background: var
           if (!confirmSend(b.getAttribute('data-resend') ? 'Resend ' + who + '\u2019s invitation now?' : 'Approve ' + who + ' and email their invitation now?')) return;
           payload.sendNow = true;
         }
-        var e = q.querySelector('.qe'); if (e) payload.email = e.value;
+        if (payload.status === 'duplicate' && !payload.note) payload.note = 'Already invited';
+        var e = q.querySelector('.qe'); if (e && payload.status === 'approved') payload.email = e.value;
         b.disabled = true;
         api(payload).then(function (d) {
           if (d.ok === false && d.reason === 'needs_email') { alert('Add an email address before approving.'); b.disabled = false; return; }

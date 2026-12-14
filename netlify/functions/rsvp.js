@@ -1034,7 +1034,7 @@ exports.handler = async (event) => {
       const block = needFull(); if (block) return block;
       const { data: n } = await supabase.from('rsvp_nominations').select('*').eq('id', String(body.id || '')).eq('event_id', ev.id).maybeSingle();
       if (!n) return json(404, { error: 'Not found.' });
-      const status = ['approved', 'declined', 'hold', 'pending'].includes(body.status) ? body.status : null;
+      const status = ['approved', 'declined', 'hold', 'pending', 'duplicate'].includes(body.status) ? body.status : null;
       if (!status) return json(400, { error: 'Pick approve, decline or hold.' });
       const row = { status, note: str(body.note, 1000) || n.note, decided_by: admin.email, decided_at: now() };
       let newGuest = null;

@@ -522,6 +522,56 @@ async function addNominations(supabase, ev, g, list) {
   return rows.length;
 }
 
+// ---------- Google Sheet log of queue approvals ----------
+// Approved requests and nominations get a row on the "From the RSVP queue" tab
+// of the Covering Washington invite list. Uses the site's Google service
+// account (GOOGLE_SERVICE_ACCOUNT_EMAIL / GOOGLE_PRIVATE_KEY, already set for
+// the Project C 100). The sheet must be shared with that account as an editor.
+// A failure here is logged and never blocks the approval itself.
+const INVITE_SHEET_ID = '1VGg-5BaJwRzaXAApxgqhfO5DTQz2j1k3yp5kt8QtwLM';
+const INVITE_SHEET_TAB = 'From the RSVP queue';
+let sheetToken = null;
+async function sheetsToken() {
+  if (sheetToken && sheetToken.exp - 60 > Date.now() / 1000) return sheetToken.token;
+  const nodeCrypto = require('crypto');
+  const email = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
+  let key = process.env.GOOGLE_PRIVATE_KEY;
+  if (!email || !key) throw new Error('Google service account env vars not set');
+  key = key.replace(/\\n/g, '\n').replace(/^"|"$/g, '');
+  const b64 = (v) => Buffer.from(v).toString('base64').replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
+  const t = Math.floor(Date.now() / 1000);
+  const head = b64(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
+  const claim = b64(JSON.stringify({ iss: email, scope: 'https://www.googleapis.com/auth/spreadsheets', aud: 'https://oauth2.googleapis.com/token', iat: t, exp: t + 3600 }));
+  const sig = nodeCrypto.createSign('RSA-SHA256').update(`${head}.${claim}`).sign(key);
+  const res = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: `${head}.${claim}.${b64(sig)}` }),
+    signal: AbortSignal.timeout(5000),
+  });
+  const d = await res.json().catch(() => ({}));
+  if (!res.ok || !d.access_token) throw new Error(`Google token error ${res.status}`);
+  sheetToken = { token: d.access_token, exp: t + (d.expires_in || 3600) };
+  return sheetToken.token;
+}
+async function logApprovalToSheet(values) {
+  try {
+    const token = await sheetsToken();
+    const range = encodeURIComponent(`'${INVITE_SHEET_TAB}'!A1:K1`);
+    const res = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${INVITE_SHEET_ID}/values/${range}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`, {
+      method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ values: [values] }), signal: AbortSignal.timeout(7000),
+    });
+    if (!res.ok) throw new Error(`Sheets append ${res.status} ${(await res.text().catch(() => '')).slice(0, 200)}`);
+    return true;
+  } catch (e) {
+    console.error('rsvp: sheet log failed', e.message);
+    return false;
+  }
+}
+function etDay(d) {
+  return new Date(d || Date.now()).toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' });
+}
+
 async function createGuest(supabase, ev, row) {
   const email = cleanEmail(row.email);
   const { data: existing } = await supabase.from('rsvp_guests').select('*').eq('event_id', ev.id).eq('email', email).maybeSingle();
@@ -987,23 +1037,37 @@ exports.handler = async (event) => {
       const status = ['approved', 'declined', 'hold', 'pending'].includes(body.status) ? body.status : null;
       if (!status) return json(400, { error: 'Pick approve, decline or hold.' });
       const row = { status, note: str(body.note, 1000) || n.note, decided_by: admin.email, decided_at: now() };
+      let newGuest = null;
       if (status === 'approved' && !n.guest_id) {
         const email = cleanEmail(body.email || n.email);
         if (!isEmail(email)) return json(200, { ok: false, reason: 'needs_email' });
-        const { guest } = await createGuest(supabase, ev, {
+        const { guest, existed } = await createGuest(supabase, ev, {
           email, name: n.name, organization: n.org, category: n.kind === 'press' ? 'press' : null,
           source: n.kind === 'nomination' ? 'nomination' : n.kind, wave: body.wave, nominated_by: n.nominated_by,
           notes: [n.reason, n.press ? `Press: ${n.press.outlet} · ${n.press.assignment} · crew of ${n.press.crew}` : ''].filter(Boolean).join('\n'),
         });
         row.guest_id = guest.id;
+        if (!existed) newGuest = guest;
       }
       await supabase.from('rsvp_nominations').update(row).eq('id', n.id);
       // "Approve and invite now": send this one person their invitation right away.
-      if (status === 'approved' && body.sendNow && row.guest_id) {
-        const sent = await inviteOne(row.guest_id);
-        return json(200, { ok: true, sent });
+      let sent = false;
+      if (status === 'approved' && body.sendNow && row.guest_id) sent = await inviteOne(row.guest_id);
+      // New people approved from the queue also get a row on the invite spreadsheet.
+      if (newGuest) {
+        let suggestedBy = '';
+        if (n.nominated_by) {
+          const { data: nb } = await supabase.from('rsvp_guests').select('name').eq('id', n.nominated_by).maybeSingle();
+          suggestedBy = (nb && nb.name) || '';
+        }
+        const kindLabel = n.kind === 'request' ? 'Asked to come' : n.kind === 'press' ? 'Press request' : 'Nominated';
+        await logApprovalToSheet([
+          newGuest.name || n.name || '', n.org || '', newGuest.email, kindLabel, suggestedBy, n.reason || '',
+          admin.email, etDay(), newGuest.wave != null ? newGuest.wave : '',
+          sent ? `Invited ${etDay()}` : `Approved for wave ${newGuest.wave != null ? newGuest.wave : '?'}`, row.note || '',
+        ]);
       }
-      return json(200, { ok: true });
+      return json(200, sent ? { ok: true, sent } : { ok: true });
     }
 
     if (action === 'admin_invite_one') {

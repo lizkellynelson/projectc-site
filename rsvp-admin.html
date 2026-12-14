@@ -96,6 +96,7 @@ tr.click { cursor: pointer; }
 .q:last-child { border-bottom: none; }
 .q h3 { font-size: 1rem; }
 .q .meta { font-size: 0.78rem; color: var(--muted); margin-top: 0.2rem; }
+.q .exists { margin-top: 0.5rem; display: inline-block; background: var(--yellow, #FFE600); font-size: 0.8rem; font-weight: 700; padding: 0.25rem 0.55rem; }
 .q .why { font-family: var(--serif); font-size: 1rem; margin-top: 0.5rem; max-width: 70ch; }
 .q .kind { font-size: 0.6rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; border: 2px solid var(--ink); padding: 0.1rem 0.4rem; margin-right: 0.4rem; }
 .q .kind.request { background: var(--cyan); }
@@ -484,14 +485,26 @@ video.cam { width: 100%; max-height: 300px; border: var(--rule); background: var
       if (!list.length && gr[0] !== 'pending') return;
       h += '<div class="panel"><h2>' + gr[1] + ' <small>' + list.length + '</small></h2>';
       if (!list.length) h += '<div class="pad help">Nothing waiting. Nice.</div>';
+      var byEmail = {}; D.guests.forEach(function (g) { if (g.email) byEmail[g.email.toLowerCase()] = g; });
       list.forEach(function (n) {
         var p = n.press || {};
+        var ex = n.email ? byEmail[String(n.email).toLowerCase()] : null;
+        var exLine = '';
+        if (ex) {
+          var st = ex.status === 'invited' ? (ex.invitedAt ? 'invited ' + fmt(ex.invitedAt) + (ex.wave != null ? ' (wave ' + ex.wave + ')' : '') + ', hasn&rsquo;t answered yet' : 'on the list for wave ' + (ex.wave != null ? ex.wave : '?') + ', not sent yet')
+            : ex.status === 'yes' ? 'already said yes' : ex.status === 'no' ? 'said no' : ex.status === 'waitlist' ? 'on the waitlist' : ex.status === 'offered' ? 'has a seat offer waiting' : ex.status;
+          exLine = '<div class="exists">Already on the guest list: ' + st + '.</div>';
+        }
         h += '<div class="q" data-id="' + n.id + '"><div><h3><span class="kind ' + n.kind + '">' + (n.kind === 'request' ? 'Asked to come' : n.kind === 'press' ? 'Press' : 'Nominated') + '</span>' + esc(n.name) + '</h3>' +
           '<div class="meta">' + esc([n.email, n.org].filter(Boolean).join(' · ')) + (n.nominatedByName ? ' &middot; suggested by <b>' + esc(n.nominatedByName) + '</b>' : '') + ' &middot; ' + fmt(n.created_at) + '</div>' +
           (n.reason ? '<div class="why">&ldquo;' + esc(n.reason) + '&rdquo;</div>' : '') +
           (n.kind === 'press' ? '<div class="why" style="font-family:var(--sans);font-size:0.9rem">' + esc(p.title || '') + (p.assignment ? ': ' + esc(p.assignment) : '') + ' &middot; crew of ' + esc(p.crew || 1) + '</div>' : '') +
-          (n.note ? '<div class="meta" style="margin-top:0.5rem">Note: ' + esc(n.note) + (n.decided_by ? ' (' + esc(n.decided_by) + ')' : '') + '</div>' : '') + '</div>' +
-          (full() && n.status !== 'approved' ? '<div class="acts">' + (n.email ? '' : '<input placeholder="Email (needed to approve)" class="qe">') +
+          exLine + (n.note ? '<div class="meta" style="margin-top:0.5rem">Note: ' + esc(n.note) + (n.decided_by ? ' (' + esc(n.decided_by) + ')' : '') + '</div>' : '') + '</div>' +
+          (full() && n.status !== 'approved' && ex ? '<div class="acts"><input type="hidden" class="qw" value=""><input type="hidden" class="qn" value="Already on the guest list">' +
+            '<div class="row2">' + (ex.status === 'invited' && ex.invitedAt ? '<button class="btn-s c" data-d="approved" data-now="1" data-resend="1">Resend their invitation</button>' : '') +
+            (ex.status === 'invited' && !ex.invitedAt ? '<button class="btn-s c" data-d="approved" data-now="1">Send their invitation now</button>' : '') +
+            '<button class="btn-s" data-d="approved">Mark as handled</button></div></div>' :
+          full() && n.status !== 'approved' ? '<div class="acts">' + (n.email ? '' : '<input placeholder="Email (needed to approve)" class="qe">') +
             '<div class="row2"><label style="display:flex;align-items:center;gap:0.3rem;font-size:0.7rem;font-weight:800;text-transform:uppercase">Wave <input type="number" class="qw" min="1" value="' + nextWave + '" style="width:60px"></label><input class="qn" placeholder="Note (optional)"></div>' +
             '<div class="row2"><button class="btn-s c" data-d="approved" data-now="1">Approve and invite now</button><button class="btn-s" data-d="approved">Approve for wave</button><button class="btn-s y" data-d="hold">Hold</button><button class="btn-s" data-d="declined">Decline</button></div></div>' : '<div></div>') +
           '</div>';
@@ -504,7 +517,8 @@ video.cam { width: 100%; max-height: 300px; border: var(--rule); background: var
         var q = b.closest('.q');
         var payload = { action: 'admin_decide', id: q.getAttribute('data-id'), status: b.getAttribute('data-d'), wave: q.querySelector('.qw').value, note: q.querySelector('.qn').value };
         if (b.getAttribute('data-now')) {
-          if (!confirmSend('Approve ' + q.querySelector('h3').textContent.replace(/^(Asked to come|Press|Nominated)/, '') + ' and email their invitation now?')) return;
+          var who = q.querySelector('h3').textContent.replace(/^(Asked to come|Press|Nominated)/, '');
+          if (!confirmSend(b.getAttribute('data-resend') ? 'Resend ' + who + '\u2019s invitation now?' : 'Approve ' + who + ' and email their invitation now?')) return;
           payload.sendNow = true;
         }
         var e = q.querySelector('.qe'); if (e) payload.email = e.value;
@@ -764,6 +778,8 @@ video.cam { width: 100%; max-height: 300px; border: var(--rule); background: var
       { id: 'n3', kind: 'press', name: 'Lee Park', email: 'lee@example.com', org: 'Nieman Lab', press: { outlet: 'Nieman Lab', title: 'Staff writer', assignment: 'A piece on the summit and the field report', crew: 1 }, status: 'pending', created_at: new Date(t0 - 3600000 * 5).toISOString() },
       { id: 'n4', kind: 'nomination', name: 'Max Ruiz', email: '', org: 'Podcast host', reason: 'Big audience among Latino voters.', status: 'hold', note: 'Ask Matt', nominatedByName: 'Dev Chen', created_at: new Date(t0 - 86400000 * 2).toISOString() },
     ];
+    var dupe = guests.filter(function (g) { return g.pool === 'guests' && g.status === 'invited' && g.invitedAt; })[0];
+    if (dupe) noms.unshift({ id: 'n5', kind: 'nomination', name: dupe.name, email: dupe.email, org: dupe.organization, reason: 'Would be great in the room.', status: 'pending', nominatedByName: 'Ana Abbott', created_at: new Date(t0 - 3600000).toISOString() });
     var data = {
       ok: true, me: { email: 'liz@projectc.com', name: 'Liz Kelly Nelson', role: 'full' },
       event: { slug: 'covering-washington-2027', path: 'covering-washington', name: 'Covering Washington in the Creator Era', totalCap: 260, open: true, settings: { inviteSubject: 'You’re invited: Covering Washington in the Creator Era, March 30', inviteBody: 'Hi {first},\n\nI’d love for you to be in the room on Tuesday, March 30, when Project C and GW’s School of Media and Public Affairs bring the people who cover Washington together with the people who work there, at Jack Morton Auditorium.\n\nIt’s free, and it’s invitation only. Your link below is just for you. It takes about two minutes to say yes and pick your sessions.\n\nLiz Kelly Nelson\nProject C' } },

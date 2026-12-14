@@ -416,6 +416,31 @@ section[id] { scroll-margin-top: 56px; }
 .cw-pr-actions { margin-top: 1.4rem; display: flex; gap: 0.8rem; flex-wrap: wrap; }
 .cw-pr-actions .btn svg { width: 13px; height: 15px; }
 .cw-pr-actions + details { margin-top: 1rem; }
+
+/* ---------- request an invitation (Dec 2026) ---------- */
+.cw-req { display: grid; grid-template-columns: minmax(260px, 0.9fr) 1.1fr; border-bottom: var(--rule); }
+.cw-req > div { padding: clamp(2.2rem, 4vw, 3.2rem) 2.5rem; }
+.cw-req > div + div { border-left: var(--rule); background: var(--white); }
+.cw-req .lead-col { background: var(--navy); color: var(--white); }
+.cw-req .idx { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--yellow); margin-bottom: 1rem; }
+.cw-req h2 { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(2.4rem, 4.6vw, 4rem); line-height: 0.95; }
+.cw-req .lead-col p { font-size: 1rem; line-height: 1.65; margin-top: 1rem; max-width: 46ch; opacity: 0.92; }
+.cw-req .lead-col a { color: var(--yellow); font-weight: 700; text-decoration: underline; }
+.cw-req-form { max-width: 640px; }
+.cw-req-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
+.cw-req-f { margin-bottom: 1.1rem; }
+.cw-req-f label { display: block; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.45rem; }
+.cw-req-f label span { color: var(--muted); }
+.cw-req-f input, .cw-req-f textarea { width: 100%; border: var(--rule); border-radius: 0; background: var(--white); font: inherit; font-size: 1rem; padding: 0.8rem 0.9rem; color: var(--ink); }
+.cw-req-f textarea { min-height: 84px; resize: vertical; }
+.cw-req-f input:focus, .cw-req-f textarea:focus { outline: 3px solid var(--cyan); outline-offset: 1px; }
+.cw-req-form .btn[disabled] { opacity: 0.6; cursor: wait; }
+@media (max-width: 860px) {
+  .cw-req { grid-template-columns: 1fr; }
+  .cw-req > div { padding: 2.2rem 1.5rem; }
+  .cw-req > div + div { border-left: none; border-top: var(--rule); }
+}
+@media (max-width: 520px) { .cw-req-two { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -447,7 +472,7 @@ section[id] { scroll-margin-top: 56px; }
     <a href="#partners">Partners</a>
     <a href="#press">Press</a>
     <span class="sp"></span>
-    <a class="cta" href="#updates">Get updates <svg viewBox="0 0 18 12" aria-hidden="true"><path d="M0 6h16M11 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
+    <a class="cta" href="#request">Request an invite <svg viewBox="0 0 18 12" aria-hidden="true"><path d="M0 6h16M11 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
   </div>
 </nav>
 
@@ -601,6 +626,32 @@ section[id] { scroll-margin-top: 56px; }
       <span class="cmyk-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
     </li>
   </ul>
+</section>
+
+<section class="cw-req" id="request" aria-labelledby="cw-req-h">
+  <div class="lead-col">
+    <div class="idx">Invitation only</div>
+    <h2 id="cw-req-h">Request an invitation</h2>
+    <p>The day is free and the room holds 260, so we&rsquo;re sending invitations in waves to keep the room balanced between the people who report on Washington and the people who work in it. Tell us who you are and why you want to be there. We read every request.</p>
+    <p>Already invited? Your personal link is in your email. <a href="covering-washington/rsvp">Find my link</a>. Press: <a href="covering-washington/rsvp/press">request credentials</a>.</p>
+  </div>
+  <div>
+    <form class="cw-req-form" id="cwReq" novalidate>
+      <div class="cw-req-two">
+        <div class="cw-req-f"><label for="rqName">Name</label><input id="rqName" type="text" autocomplete="name" required></div>
+        <div class="cw-req-f"><label for="rqEmail">Email</label><input id="rqEmail" type="email" autocomplete="email" inputmode="email" required></div>
+      </div>
+      <div class="cw-req-f"><label for="rqOrg">Organization, outlet or handle</label><input id="rqOrg" type="text" autocomplete="organization"></div>
+      <div class="cw-req-f"><label for="rqWhy">Why do you want to be in the room? <span>(a line or two)</span></label><textarea id="rqWhy" maxlength="600"></textarea></div>
+      <div class="cw-hp" aria-hidden="true"><label for="rqWebsite">Leave this empty</label><input id="rqWebsite" type="text" tabindex="-1" autocomplete="off"></div>
+      <p class="cw-sign-msg" id="rqMsg" role="status" aria-live="polite"></p>
+      <button type="submit" class="btn btn-fill" id="rqBtn">Request an invitation <svg viewBox="0 0 18 12" aria-hidden="true" style="width:18px;height:12px"><path d="M0 6h16M11 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+    </form>
+    <div class="cw-done" id="rqDone" hidden>
+      <span class="cw-done-tag">Request received</span>
+      <p>Thanks. We read every request and send invitations in waves. If there&rsquo;s a seat for you, your personal link will come from coveringwashington@projectc.com.</p>
+    </div>
+  </div>
 </section>
 
 <section class="cw-asks" id="updates" aria-label="Get involved">
@@ -766,6 +817,34 @@ section[id] { scroll-margin-top: 56px; }
     });
   }, { rootMargin: '-45% 0px -50% 0px' });
   Object.keys(map).forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
+})();
+</script>
+<script>
+(function () {
+  var form = document.getElementById('cwReq');
+  if (!form) return;
+  var started = Date.now();
+  var msg = document.getElementById('rqMsg');
+  var btn = document.getElementById('rqBtn');
+  function v(id) { return (document.getElementById(id).value || '').trim(); }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    msg.textContent = '';
+    if (!v('rqName')) { msg.textContent = 'Please add your name.'; document.getElementById('rqName').focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('rqEmail'))) { msg.textContent = 'Please enter a valid email address.'; document.getElementById('rqEmail').focus(); return; }
+    btn.disabled = true;
+    fetch('https://projectc.com/.netlify/functions/rsvp', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'request_invite', path: 'covering-washington', name: v('rqName'), email: v('rqEmail'), org: v('rqOrg'), reason: v('rqWhy'), website: v('rqWebsite'), elapsed: Date.now() - started })
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d.ok) throw new Error(d.reason === 'invalid_email' ? 'Please enter a valid email address.' : (d.error || 'Something went wrong.'));
+      form.hidden = true; document.getElementById('rqDone').hidden = false;
+      if (window.plausible) window.plausible('Covering Washington invite request');
+    }).catch(function (err) {
+      msg.textContent = (err && err.message) || 'Something went wrong. Please try again or email coveringwashington@projectc.com.';
+      btn.disabled = false;
+    });
+  });
 })();
 </script>
 </body>

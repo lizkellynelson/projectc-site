@@ -938,7 +938,7 @@ exports.handler = async (event) => {
     if (action === 'admin_add') {
       const block = needFull(); if (block) return block;
       const rows = Array.isArray(body.rows) ? body.rows.slice(0, 1000) : [];
-      const added = []; const skipped = [];
+      const added = []; const skipped = []; const sent = [];
       const sessions = await sessionsFor(supabase, ev.id);
       for (const r of rows) {
         const email = cleanEmail(r.email);
@@ -953,8 +953,10 @@ exports.handler = async (event) => {
           }
         }
         added.push(email);
+        // "Email their invitation now": one-off sends, no wave number.
+        if (body.sendNow && !r.confirmed && await inviteOne(guest.id)) sent.push(email);
       }
-      return json(200, { ok: true, added: added.length, skipped });
+      return json(200, { ok: true, added: added.length, sent: sent.length, skipped });
     }
 
     if (action === 'admin_update') {

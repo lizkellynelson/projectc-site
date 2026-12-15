@@ -774,12 +774,13 @@ section[id] { scroll-margin-top: 56px; }
     fetch('https://projectc.com/.netlify/functions/rsvp', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'request_invite', path: 'covering-washington', name: v('rqName'), email: v('rqEmail'), org: v('rqOrg'), reason: v('rqWhy'), website: v('rqWebsite'), elapsed: Date.now() - started })
-    }).then(function (r) { return r.json(); }).then(function (d) {
+    }).then(function (r) { if (r.status === 429) throw new Error('Too many tries from this network. Wait a few minutes, or email coveringwashington@projectc.com.'); return r.json(); }).then(function (d) {
       if (!d.ok) throw new Error(d.reason === 'invalid_email' ? 'Please enter a valid email address.' : (d.error || 'Something went wrong.'));
       form.hidden = true; document.getElementById('rqDone').hidden = false;
       if (window.plausible) window.plausible('Covering Washington invite request');
     }).catch(function (err) {
-      msg.textContent = (err && err.message) || 'Something went wrong. Please try again or email coveringwashington@projectc.com.';
+      var known = err && err.message && !(err instanceof TypeError) && err.message !== 'Something went wrong.';
+      msg.innerHTML = known ? err.message : 'We couldn&rsquo;t send that from here. Email <a href="mailto:coveringwashington@projectc.com?subject=Requesting%20an%20invitation">coveringwashington@projectc.com</a> and we&rsquo;ll take it from there.';
       btn.disabled = false;
     });
   });

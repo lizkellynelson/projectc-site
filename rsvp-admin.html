@@ -578,14 +578,23 @@ video.cam { width: 100%; max-height: 300px; border: var(--rule); background: var
 
   // ---------------- add people ----------------
   function tAdd(body) {
-    if (!full()) { body.innerHTML = '<div class="panel pad">Only Liz and Matt can add people.</div>'; return; }
-    var h = '<div class="grid2"><div class="panel"><h2>Paste a list</h2><div class="pad">' +
+    if (!full()) { body.innerHTML = '<div class="panel pad">Only full-access admins can add people.</div>'; return; }
+    var catOpts = '<option value="">Let them pick</option>' + Object.keys(D.categories).map(function (k) { return '<option value="' + k + '">' + esc(D.categories[k]) + '</option>'; }).join('');
+    var h = '<div class="panel"><h2>Add one person</h2><div class="pad">' +
+      '<div class="grid2" style="gap:0.8rem"><div class="fg"><label class="fl" for="oName">Name</label><input class="in" id="oName" autocomplete="off"></div>' +
+      '<div class="fg"><label class="fl" for="oEmail">Email</label><input class="in" id="oEmail" type="email" autocomplete="off"></div>' +
+      '<div class="fg"><label class="fl" for="oOrg">Organization</label><input class="in" id="oOrg" autocomplete="off"></div>' +
+      '<div class="fg"><label class="fl" for="oCat">Category</label><select class="in" id="oCat">' + catOpts + '</select><div class="help">Creators get the Creator Academy paragraph.</div></div></div>' +
+      '<label class="switch"><input type="checkbox" id="oSend" checked> Email their invitation now</label>' +
+      '<div style="margin-top:1rem"><button class="btn-s ink" id="oGo">Add</button></div><p class="msg" id="oMsg"></p></div></div>' +
+      '<div class="grid2"><div class="panel"><h2>Paste a list</h2><div class="pad">' +
       '<div class="fg"><label class="fl" for="paste">One person per line</label><textarea class="in" id="paste" style="min-height:240px" placeholder="Name, email, organization, category, wave&#10;Jane Doe, jane@example.com, Example News, newsroom, 1"></textarea>' +
       '<div class="help">Copy rows straight from the GW Project C Summit Invite List sheet (tabs work), or type them with commas. Columns in order: name, email, organization, category, wave. Only name and email are required. Category can be creator, newsroom, platform, research, politics, student, press or other. A header row is skipped.</div></div>' +
       '<div class="grid2" style="gap:0.8rem"><div class="fg"><label class="fl">Pool</label><select class="in" id="aPool">' + Object.keys(POOL_LABEL).filter(function (k) { return k !== 'speakers'; }).map(function (k) { return '<option value="' + k + '"' + (k === 'guests' ? ' selected' : '') + '>' + POOL_LABEL[k] + '</option>'; }).join('') + '</select></div>' +
       '<div class="fg"><label class="fl">Wave if not in the list</label><input class="in" id="aWave" type="number" min="1"></div></div>' +
       '<label class="switch"><input type="checkbox" id="aConf"> Already confirmed, no RSVP needed (crew, staff, the class)</label>' +
       '<div id="aSessWrap" hidden style="margin-top:0.8rem"><span class="fl">Put them in these sessions</span>' + D.sessions.map(function (s) { return '<label class="switch" style="display:flex;margin:0.25rem 0"><input type="checkbox" class="as" value="' + esc(s.key) + '"> ' + esc(s.name) + '</label>'; }).join('') + '</div>' +
+      '<label class="switch" style="margin-top:0.6rem"><input type="checkbox" id="aSend"> Email their invitations now (otherwise they wait for their wave)</label>' +
       '<div style="margin-top:1rem"><button class="btn-s" id="aCheck">Check the list</button> <button class="btn-s ink" id="aGo" disabled>Add them</button></div><p class="msg" id="aMsg"></p></div></div>' +
       '<div class="panel"><h2>What you&rsquo;re adding</h2><div class="tbl-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Organization</th><th>Category</th><th>Wave</th></tr></thead><tbody id="aPrev"><tr><td colspan="5" class="help">Paste a list and click Check the list.</td></tr></tbody></table></div></div></div>';
     body.innerHTML = h;
@@ -609,6 +618,7 @@ video.cam { width: 100%; max-height: 300px; border: var(--rule); background: var
       rows = $('#paste').value.split(/\n/).map(function (l) { return l.trim(); }).filter(Boolean).map(function (l) {
         var c = l.indexOf('\t') !== -1 ? l.split('\t') : l.split(',');
         c = c.map(function (x) { return x.trim(); });
+        if (/@/.test(c[0]) && !/@/.test(c[1] || '')) { var t0 = c[0]; c[0] = c[1] || ''; c[1] = t0; }
         return { name: c[0], email: (c[1] || '').toLowerCase(), organization: c[2] || '', category: guessCat(c[3]), wave: c[4] || w };
       }).filter(function (r) { return !(r.email === 'email' || /^name$/i.test(r.name)); });
       var have = {}; D.guests.forEach(function (g) { have[g.email] = 1; });
@@ -617,15 +627,31 @@ video.cam { width: 100%; max-height: 300px; border: var(--rule); background: var
         return '<tr style="' + (bad ? 'background:#FDE7F3' : dup ? 'background:#FFF9C4' : '') + '"><td>' + esc(r.name) + '</td><td>' + esc(r.email) + (bad ? ' <b>check this</b>' : dup ? ' <b>already on the list</b>' : '') + '</td><td>' + esc(r.organization) + '</td><td>' + esc(D.categories[r.category] || '') + '</td><td>' + esc(r.wave || '') + '</td></tr>';
       }).join('') || '<tr><td colspan="5" class="help">Nothing to add.</td></tr>';
       $('#aGo').disabled = !rows.length;
-      $('#aMsg').textContent = rows.length + ' rows read. Pink rows will be skipped, yellow rows are already on the list.';
+      $('#aMsg').textContent = rows.length + ' rows read. Pink rows will be skipped (every row needs a name and an email), yellow rows are already on the list.';
+    };
+    $('#oGo').onclick = function () {
+      var r = { name: $('#oName').value.trim(), email: $('#oEmail').value.trim().toLowerCase(), organization: $('#oOrg').value.trim(), category: $('#oCat').value, pool: 'guests', source: 'invite', wave: '' };
+      var m = $('#oMsg');
+      if (!r.name) { m.textContent = 'Add their name. The invitation opens with their first name.'; return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email)) { m.textContent = 'That email doesn\u2019t look right.'; return; }
+      var sendNow = $('#oSend').checked;
+      if (sendNow && !confirmSend('Add ' + r.name + ' and email their invitation now?')) return;
+      $('#oGo').disabled = true; m.textContent = 'Working\u2026';
+      api({ action: 'admin_add', sendNow: sendNow, rows: [r] }).then(function (d) {
+        if (d.skipped && d.skipped.length) { m.textContent = r.email + ' is ' + (d.skipped[0].reason === 'already on the list' ? 'already on the guest list. Use Resend invitation on their guest page.' : 'missing a name or email.'); $('#oGo').disabled = false; return; }
+        var done = sendNow ? (d.sent ? 'Added ' + r.name + ' and sent their invitation.' : 'Added ' + r.name + ', but the invitation didn\u2019t send. Try Send invitation now on their guest page.') : 'Added ' + r.name + '. No email sent yet.';
+        load().then(function () { tab = 'add'; render(); var mm = $('#oMsg'); if (mm) mm.textContent = done; });
+      }).catch(function (e) { m.textContent = e.message; $('#oGo').disabled = false; });
     };
     $('#aGo').onclick = function () {
       var conf = $('#aConf').checked, pool = $('#aPool').value;
       var sessions = Array.prototype.map.call(root.querySelectorAll('.as:checked'), function (i) { return i.value; });
       var src = pool === 'crew' ? 'crew' : pool === 'staff' ? 'staff' : pool === 'students' ? 'student' : 'invite';
       $('#aGo').disabled = true;
-      api({ action: 'admin_add', rows: rows.map(function (r) { return Object.assign({}, r, { pool: pool, confirmed: conf, sessions: conf ? sessions : [], source: src }); }) }).then(function (d) {
-        $('#aMsg').textContent = 'Added ' + d.added + '.' + (d.skipped.length ? ' Skipped ' + d.skipped.length + ': ' + d.skipped.map(function (s) { return s.email + ' (' + s.reason + ')'; }).join(', ') : '');
+      var sendNow = $('#aSend').checked && !conf;
+      if (sendNow && !confirmSend('Add these people and email their invitations now?')) { $('#aGo').disabled = false; return; }
+      api({ action: 'admin_add', sendNow: sendNow, rows: rows.map(function (r) { return Object.assign({}, r, { pool: pool, confirmed: conf, sessions: conf ? sessions : [], source: src, wave: sendNow && !r.wave ? '' : r.wave }); }) }).then(function (d) {
+        $('#aMsg').textContent = 'Added ' + d.added + '.' + (sendNow ? ' Invitations sent: ' + (d.sent || 0) + '.' : '') + (d.skipped.length ? ' Skipped ' + d.skipped.length + ': ' + d.skipped.map(function (s) { return s.email + ' (' + s.reason + ')'; }).join(', ') : '');
         load().then(function () { tab = 'add'; });
       }).catch(function (e) { $('#aMsg').textContent = e.message; $('#aGo').disabled = false; });
     };

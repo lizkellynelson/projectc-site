@@ -363,6 +363,19 @@ async function blobStore(event) {
   connectLambda(event);
   return getStore(BLOB_STORE);
 }
+// Store reads can lag a write by up to a minute. So the photo upload hands the
+// page a signed receipt, and a later save or submit that can't read the photo
+// details yet takes the receipt as proof instead.
+function sigFor(id, m) {
+  const secret = String(process.env.GOOGLE_PRIVATE_KEY || 'p100');
+  return crypto.createHmac('sha256', secret).update([id, m.at, m.bytes, m.w, m.h, m.type].join('|')).digest('hex').slice(0, 32);
+}
+function receipt(id, claimed) {
+  if (!claimed || typeof claimed !== 'object' || typeof claimed.sig !== 'string') return null;
+  const m = { at: String(claimed.at || ''), bytes: Number(claimed.bytes) || 0, w: Number(claimed.w) || 0, h: Number(claimed.h) || 0, type: String(claimed.type || '') };
+  const good = sigFor(id, m);
+  return claimed.sig.length === good.length && crypto.timingSafeEqual(Buffer.from(claimed.sig), Buffer.from(good)) ? Object.assign(m, { sig: good }) : null;
+}
 const keyFor = (prefix, id) => prefix + '-' + crypto.createHash('sha256').update(id).digest('hex').slice(0, 32);
 
 async function load(store, id) {
@@ -481,8 +494,9 @@ exports.handler = async (event) => {
   const action = String(body.action || '');
   const rec = await load(store, me.id);
   const prev = rec && rec.started ? rec.answers : null;
+  const claimed = body.answers && typeof body.answers === 'object' ? body.answers : {};
   const known = {
-    photo: rec ? rec.answers.photo : null,
+    photo: (rec && rec.answers.photo) || (action !== 'photo_remove' ? receipt(me.id, claimed.photo) : null),
     submitted_at: rec ? rec.answers.submitted_at : '',
   };
   const reply = (answers, saved_at) => json(200, { ok: true, saved_at, answers, missing: missing(answers) });
@@ -514,6 +528,7 @@ exports.handler = async (event) => {
       w: Math.max(0, Math.min(20000, Math.round(Number(body.w) || 0))),
       h: Math.max(0, Math.min(20000, Math.round(Number(body.h) || 0))),
     };
+    meta.sig = sigFor(me.id, meta);
     await store.set(keyFor('p', me.id), buf);
     await store.setJSON(keyFor('m', me.id), meta);
     const answers = Object.assign(sanitize(prev || {}, prev), known, { photo: meta });
@@ -534,14 +549,7 @@ exports.handler = async (event) => {
     const typed = sanitize(body.answers || prev, prev);
     const saved_at = new Date().toISOString();
     await store.setJSON(keyFor('a', me.id), { id: me.id, saved_at, answers: typed });
-    let photo = known.photo;
-    // The photo may have landed a moment ago and not be readable yet. Look once more.
-    if (!photo && body.answers && body.answers.photo) {
-      await new Promise((r) => setTimeout(r, 1500));
-      const meta = await store.get(keyFor('m', me.id), { type: 'json' });
-      photo = meta && meta.at ? meta : null;
-    }
-    const answers = Object.assign({}, typed, { photo, submitted_at: known.submitted_at });
+    const answers = Object.assign({}, typed, { photo: known.photo, submitted_at: known.submitted_at });
     const m = missing(answers);
     if (m.length) return json(400, { error: 'incomplete', missing: m, answers });
     const first = !answers.submitted_at;

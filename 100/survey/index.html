@@ -237,12 +237,14 @@
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
   }
-  var LOCAL = location.protocol === 'file:';
+  // Demo: opened from disk, or projectc.com/100/survey/?demo (for the panel).
+  // Invented honoree, nothing saves, no key involved.
+  var LOCAL = location.protocol === 'file:' || /(^|[?&])demo(=|&|$)/.test(location.search.slice(1));
 
   // —— Key: from the link, remembered on this device ——
   var params = new URLSearchParams(location.search);
-  var key = params.get('k');
-  try { if (key) localStorage.setItem(STORE_KEY, key); else key = localStorage.getItem(STORE_KEY); } catch (e) {}
+  var key = LOCAL ? null : params.get('k');
+  if (!LOCAL) { try { if (key) localStorage.setItem(STORE_KEY, key); else key = localStorage.getItem(STORE_KEY); } catch (e) {} }
 
   var S = null;      // what the server sent
   var A = null;      // answers being edited
@@ -319,7 +321,7 @@
       .then(function (r) { return r.json().then(function (j) { j._status = r.status; return j; }); });
   }
   function save() {
-    if (LOCAL) { pill('Preview · not saved'); return Promise.resolve(); }
+    if (LOCAL) { pill(location.protocol === 'file:' ? 'Preview · not saved' : 'Demo · not saved'); return Promise.resolve(); }
     if (inflight) { again = true; return Promise.resolve(); }
     inflight = true;
     return post({ action: 'save', answers: A }).then(function (j) {
@@ -585,7 +587,7 @@
       var ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0, c.width, c.height);
       var q = 0.9, data = c.toDataURL('image/jpeg', q);
       while (data.length > 5200000 && q > 0.5) { q -= 0.1; data = c.toDataURL('image/jpeg', q); }
-      if (LOCAL) { A.photo = { at: String(Date.now()), w: w, h: h }; A._localPhoto = data; render(false); pill('Preview · not saved'); return; }
+      if (LOCAL) { A.photo = { at: String(Date.now()), w: w, h: h }; A._localPhoto = data; render(false); pill(location.protocol === 'file:' ? 'Preview · not saved' : 'Demo · not saved'); return; }
       return post({ action: 'photo', data: data, w: w, h: h }).then(function (j) {
         if (j._status !== 200) throw new Error(j.error || 'upload failed');
         A.photo = j.answers.photo; render(false); pill('Photo saved');
@@ -609,7 +611,7 @@
   function submit() {
     submittedOnce = true;
     var btn = $('submitBtn'); btn.disabled = true; btn.textContent = 'Sending…';
-    if (LOCAL) { A.submitted_at = new Date().toISOString(); render(true); pill('Preview · not sent'); return; }
+    if (LOCAL) { A.submitted_at = new Date().toISOString(); render(true); pill('Demo · not sent'); return; }
     clearTimeout(saveTimer);
     post({ action: 'submit', answers: A }).then(function (j) {
       if (j._status === 200) { A.submitted_at = j.answers.submitted_at; missingNow = []; render(true); return; }
@@ -643,7 +645,9 @@
   if (LOCAL) {
     var pair = /pair/.test(location.search);
     $('previewBar').hidden = false;
-    $('previewBar').textContent = 'Local preview · invented honoree. Nothing saves.' + (pair ? '' : ' Add ?pair to the address to see a pair.');
+    $('previewBar').textContent = location.protocol === 'file:'
+      ? 'Local preview · invented honoree. Nothing saves.' + (pair ? '' : ' Add ?pair to the address to see a pair.')
+      : 'Demo · this is what honorees will see, with an invented name. Click around freely. Nothing you type is saved.';
     show({
       me: { first: 'Avery', name: 'Avery Okafor', category: 'Service Journalism', category_blurb: 'Creators whose work helps people make real decisions about their lives.', brand: 'The Kitchen Table', pair_with: pair ? ['Jordan Lindqvist'] : [], test: false },
       categories: ['Reaching the Next Generation', 'Never Set Foot in a Newsroom', 'Bigger Without a Newsroom', 'Local, Reinvented', 'The Beat Nobody Had', 'Creators Inside the Newsroom', 'Platform Pioneers', 'Service Journalism', 'Democracy Messengers', 'On the Bubble'].map(function (n) { return { name: n }; }),

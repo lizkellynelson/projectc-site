@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your honoree survey · The Project C 100 | Project C</title>
+<!-- PRIVATE: the Project C 100 honoree survey. Never index, never add to sitemap.xml.
+     This file holds no honoree data. Everything comes from
+     /.netlify/functions/p100-survey, and only for a valid personal key.
+     Opened from disk, it shows an invented honoree and saves nothing. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32.png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="stylesheet" href="../../projectc-ds.css">
+<style>
+/* ---- The Project C 100 honoree survey ----
+   Same system as the ballot: hard rules, CMYK plates, Anton heads.
+   Every question wears a label saying who sees the answer. ---- */
+.nav { position: relative; }
+[hidden] { display: none !important; }
+.eyebrow-s { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+
+/* gate / loading */
+.gate { min-height: 62vh; display: grid; place-items: center; padding: 3rem 1.25rem; border-bottom: var(--rule); background: var(--porcelain); }
+.gate-card { max-width: 560px; border: var(--rule); background: var(--white); box-shadow: 8px 8px 0 var(--ink); padding: clamp(1.75rem,4vw,2.75rem); }
+.gate-card h1 { font-family: var(--display); text-transform: uppercase; font-size: clamp(2.2rem,5vw,3.2rem); line-height: 0.95; margin: 1rem 0; }
+.gate-card p { line-height: 1.65; } .gate-card p + p { margin-top: 0.8rem; }
+.gate-card a { color: var(--coral-deep); text-decoration: underline; text-underline-offset: 3px; }
+.loading { min-height: 50vh; display: grid; place-items: center; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.preview-bar { background: var(--yellow); border-bottom: var(--rule); padding: 0.6rem 1.25rem; font-size: 0.85rem; font-weight: 700; text-align: center; }
+.closed-bar { background: var(--ink); color: var(--white); border-bottom: var(--rule); padding: 0.7rem 1.25rem; font-size: 0.9rem; font-weight: 700; text-align: center; }
+
+/* masthead */
+.mast { border-bottom: var(--rule); background: var(--porcelain); }
+.mast-inner { max-width: 1120px; margin: 0 auto; padding: clamp(1.5rem,3.5vw,2.5rem) clamp(1.1rem,3vw,2rem) clamp(1.25rem,2.5vw,1.75rem); display: grid; grid-template-columns: 1fr auto; gap: 1rem 2rem; align-items: end; }
+.mast h1 { font-family: var(--display); text-transform: uppercase; font-size: clamp(2.4rem,6vw,4.4rem); line-height: 0.92; margin-top: 0.6rem; }
+.mast h1 .dot { color: var(--coral); }
+.mast .eyebrow-s { color: var(--coral-deep); }
+.prog { text-align: right; font-size: 0.82rem; color: var(--muted); line-height: 1.45; }
+.prog b { color: var(--ink); }
+.prog .p2 { display: block; }
+@media (max-width: 640px) { .mast-inner { grid-template-columns: 1fr; } .prog { text-align: left; } .prog .p2 { display: inline; } .prog .p2::before { content: ' · '; } }
+
+/* step strip */
+.steps { position: sticky; top: 0; z-index: 40; background: var(--white); border-bottom: var(--rule); }
+.steps-inner { max-width: 1120px; margin: 0 auto; display: flex; overflow-x: auto; scrollbar-width: none; }
+.steps-inner::-webkit-scrollbar { display: none; }
+.step { flex: 0 0 auto; font: inherit; background: none; border: none; border-right: var(--rule-thin); padding: 0.85rem 1rem; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; font-weight: 700; white-space: nowrap; color: var(--ink); }
+.step:hover { background: var(--tint); }
+.step[aria-current="step"] { background: var(--ink); color: var(--white); }
+.step .n { font-family: var(--display); font-weight: 400; font-size: 1rem; line-height: 1; }
+.step .pip { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid currentColor; }
+.step.done .pip { background: var(--cyan); border-color: var(--ink); }
+
+/* views */
+.view { max-width: 820px; margin: 0 auto; padding: clamp(1.75rem,4vw,3rem) clamp(1.1rem,3vw,2rem) 4rem; }
+.view h2 { font-family: var(--display); text-transform: uppercase; font-size: clamp(2rem,4.5vw,3.1rem); line-height: 0.96; margin-bottom: 0.9rem; }
+.view .lede { font-size: 1.05rem; line-height: 1.65; color: var(--muted); margin-bottom: 1.75rem; max-width: 62ch; }
+.prose { font-family: var(--serif); font-size: clamp(1.08rem,1.6vw,1.22rem); line-height: 1.6; max-width: 60ch; }
+.prose p + p { margin-top: 0.9rem; }
+.prose a { color: var(--coral-deep); }
+
+/* your category */
+.yourcat { border: var(--rule); background: var(--white); box-shadow: 8px 8px 0 var(--ink); padding: clamp(1.25rem,3vw,1.75rem); margin: 1.75rem 0 2rem; }
+.yourcat .eyebrow-s { color: var(--coral-deep); }
+.yourcat .cn { font-family: var(--display); text-transform: uppercase; font-size: clamp(1.9rem,4.5vw,2.8rem); line-height: 0.98; margin: 0.5rem 0 0.6rem; }
+.yourcat p { line-height: 1.6; }
+.pairnote { margin-top: 1rem; padding-top: 0.9rem; border-top: var(--rule-thin); font-size: 0.95rem; line-height: 1.55; }
+
+.tenby { margin: 2rem 0; }
+.tenby h3 { font-family: var(--display); text-transform: uppercase; font-size: 1.5rem; font-weight: 400; margin-bottom: 0.4rem; }
+.tenby .sub { color: var(--muted); line-height: 1.55; margin-bottom: 1rem; max-width: 62ch; }
+.grid10 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); border: var(--rule); background: var(--white); }
+.grid10 div { padding: 0.75rem 0.9rem; border-bottom: var(--rule-thin); font-size: 0.92rem; font-weight: 700; display: flex; gap: 0.6rem; align-items: baseline; }
+.grid10 div:nth-child(odd) { border-right: var(--rule-thin); }
+.grid10 i { font-style: normal; font-family: var(--display); font-weight: 400; color: var(--coral-deep); min-width: 1.4rem; }
+.grid10 .mine { background: var(--coral); }
+.grid10 .mine i { color: var(--ink); }
+@media (max-width: 640px) { .grid10 { grid-template-columns: 1fr; } .grid10 div:nth-child(odd) { border-right: none; } }
+
+.embargo { border: var(--rule); background: var(--yellow); padding: 1.1rem 1.2rem; margin: 2rem 0 0; }
+.embargo b { display: block; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 0.4rem; }
+.embargo p { line-height: 1.55; }
+.embargo label { display: flex; gap: 0.7rem; align-items: flex-start; margin-top: 0.9rem; font-weight: 800; cursor: pointer; }
+.embargo input { width: 22px; height: 22px; accent-color: var(--ink); flex: 0 0 auto; margin-top: 1px; }
+
+/* who-sees-it key */
+.whokey { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; border: var(--rule-thin); background: var(--white); padding: 0.8rem 1rem; margin-bottom: 1.75rem; font-size: 0.86rem; line-height: 1.4; }
+.whokey span { display: inline-flex; gap: 0.5rem; align-items: center; }
+.vis { flex: 0 0 auto; display: inline-block; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; border: 1.5px solid var(--ink); padding: 0.14rem 0.42rem; white-space: nowrap; vertical-align: middle; }
+.vis.pub { background: var(--cyan); }
+.vis.tot { background: var(--yellow); }
+.vis.us { background: var(--ink); color: var(--white); }
+
+/* questions */
+.q { border: var(--rule); background: var(--white); padding: 1.1rem 1.2rem 1.25rem; margin-bottom: 0.9rem; }
+.q-head { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; }
+.q-label { font-weight: 800; font-size: 1.02rem; line-height: 1.35; }
+.q-label .opt-tag { font-weight: 600; color: var(--muted); font-size: 0.85rem; }
+.q-help { color: var(--muted); font-size: 0.9rem; line-height: 1.5; margin-top: 0.3rem; max-width: 62ch; }
+.q-body { margin-top: 0.8rem; }
+.q input[type=text], .q input[type=url], .q input[type=email], .q input[type=number], .q select, .q textarea {
+  width: 100%; font: inherit; font-size: 1rem; border: 1.5px solid var(--ink); padding: 0.65rem 0.75rem; background: var(--white); color: var(--ink); border-radius: 0; }
+.q textarea { min-height: 140px; line-height: 1.6; resize: vertical; }
+.q input:focus, .q select:focus, .q textarea:focus { outline: 3px solid var(--cyan); outline-offset: 1px; }
+.q .count { font-size: 0.8rem; color: var(--muted); margin-top: 0.35rem; text-align: right; }
+.q .count.over { color: var(--magenta); font-weight: 700; }
+.q.need { box-shadow: inset 6px 0 0 var(--magenta); }
+.sub-q { margin-top: 0.9rem; padding-top: 0.9rem; border-top: var(--rule-thin); }
+.sub-q label.small { display: block; font-size: 0.86rem; font-weight: 700; margin-bottom: 0.4rem; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+@media (max-width: 560px) { .row2 { grid-template-columns: 1fr; } }
+
+.opts { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.opt { position: relative; }
+.opt input { position: absolute; opacity: 0; pointer-events: none; }
+.opt span { display: inline-block; border: 1.5px solid var(--ink); padding: 0.5rem 0.75rem; font-size: 0.9rem; font-weight: 600; cursor: pointer; background: var(--white); line-height: 1.3; }
+.opt input:checked + span { background: var(--ink); color: var(--white); }
+.opt input:focus-visible + span { outline: 3px solid var(--cyan); outline-offset: 2px; }
+.check { display: flex; gap: 0.65rem; align-items: flex-start; cursor: pointer; line-height: 1.45; font-size: 0.95rem; }
+.check input { width: 20px; height: 20px; accent-color: var(--ink); flex: 0 0 auto; margin-top: 1px; }
+.check + .check { margin-top: 0.55rem; }
+
+/* handles table */
+.handles { display: grid; gap: 0.6rem; }
+.hrow { display: grid; grid-template-columns: 170px 1fr 150px 40px; gap: 0.5rem; align-items: center; }
+.hrow .x { height: 44px; border: 1.5px solid var(--ink); background: var(--white); cursor: pointer; font-size: 1.1rem; font-weight: 800; }
+.hrow .x:hover { background: var(--magenta); color: var(--white); }
+.hhead { display: grid; grid-template-columns: 170px 1fr 150px 40px; gap: 0.5rem; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+@media (max-width: 640px) {
+  .hhead { display: none; }
+  .hrow { grid-template-columns: 1fr 44px; border: var(--rule-thin); padding: 0.6rem; }
+  .hrow > :nth-child(2), .hrow > :nth-child(3) { grid-column: 1 / -1; }
+  .hrow .x { grid-row: 1; grid-column: 2; }
+}
+.addrow { margin-top: 0.7rem; font: inherit; font-size: 0.82rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; border: 1.5px dashed var(--ink); background: none; padding: 0.55rem 0.9rem; cursor: pointer; }
+.addrow:hover { background: var(--tint); }
+
+/* section dividers */
+.zone { margin: 2.25rem 0 1rem; padding: 1rem 1.2rem; border: var(--rule); background: var(--porcelain); }
+.zone h3 { font-family: var(--display); text-transform: uppercase; font-weight: 400; font-size: 1.45rem; line-height: 1; display: flex; gap: 0.7rem; align-items: center; flex-wrap: wrap; }
+.zone p { margin-top: 0.5rem; line-height: 1.55; max-width: 64ch; }
+
+/* photo */
+.photo { display: grid; grid-template-columns: 160px 1fr; gap: 1.1rem; align-items: start; }
+.photo .frame { width: 160px; height: 200px; border: var(--rule); background: var(--porcelain) center/cover no-repeat; display: grid; place-items: center; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); text-align: center; padding: 0.5rem; }
+.photo .btns { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+.photo .meta { font-size: 0.85rem; color: var(--muted); margin-top: 0.6rem; line-height: 1.5; }
+.photo .warn { color: var(--magenta); font-weight: 700; }
+@media (max-width: 560px) { .photo { grid-template-columns: 1fr; } }
+
+.nav-btns { display: flex; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; margin-top: 2rem; }
+
+/* review */
+.todo { border: var(--rule); background: var(--white); margin: 1.25rem 0; }
+.todo li { list-style: none; padding: 0.8rem 1rem; border-bottom: var(--rule-thin); display: flex; justify-content: space-between; gap: 1rem; align-items: center; }
+.todo li:last-child { border-bottom: none; }
+.todo button { font: inherit; font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; background: none; border: 1.5px solid var(--ink); padding: 0.35rem 0.6rem; cursor: pointer; }
+.allset { border: var(--rule); background: var(--cyan); padding: 1rem 1.1rem; font-weight: 700; margin: 1.25rem 0; }
+.done-card { border: var(--rule); background: var(--white); box-shadow: 8px 8px 0 var(--ink); padding: clamp(1.5rem,4vw,2.25rem); margin-top: 1.5rem; }
+.done-card h3 { font-family: var(--display); text-transform: uppercase; font-weight: 400; font-size: clamp(1.8rem,4vw,2.5rem); line-height: 1; margin-bottom: 0.8rem; }
+.done-card p { line-height: 1.6; } .done-card p + p { margin-top: 0.7rem; }
+
+/* saved pill */
+.saved { position: fixed; right: 1rem; bottom: 1rem; z-index: 60; background: var(--white); border: 1.5px solid var(--ink); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.4rem 0.65rem; opacity: 0; transition: opacity 0.25s; pointer-events: none; }
+.saved.show { opacity: 1; }
+.saved.err { background: var(--magenta); color: var(--white); opacity: 1; }
+</style>
+</head>
+<body>
+<a href="#main" class="skip-link">Skip to content</a>
+
+<div class="regstrip"><span class="c"></span><span class="m"></span><span class="y"></span><span class="k"></span><span class="o"></span></div>
+
+<nav class="nav" id="mainNav">
+  <div class="nav-inner">
+    <a href="../../index.html" class="nav-logo"><img src="../../project-c_lockup_color.png" alt="Project C home"></a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="mailto:liz@projectc.com" class="nav-cta">Questions? Email Liz</a></li>
+    </ul>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks" onclick="var n=document.getElementById('navLinks');var o=n.classList.toggle('show');this.setAttribute('aria-expanded',o);">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<main id="main">
+<div class="loading" id="loading">Opening your survey&hellip;</div>
+
+<section class="gate" id="gate" hidden>
+  <div class="gate-card">
+    <span class="eyebrow-s" style="color:var(--coral-deep)">The Project C 100 · Honoree survey</span>
+    <h1 id="gateTitle">This link didn't work</h1>
+    <p id="gateBody">Use the personal link from Liz's email. It's the only way in, and it's yours alone.</p>
+    <p>Trouble with your link? Email <a href="mailto:liz@projectc.com">liz@projectc.com</a>.</p>
+  </div>
+</section>
+
+<div id="app" hidden>
+  <div class="preview-bar" id="previewBar" hidden></div>
+  <div class="closed-bar" id="closedBar" hidden>The survey has closed. Your answers are read-only. Need to change something? Email liz@projectc.com.</div>
+
+  <header class="mast">
+    <div class="mast-inner">
+      <div>
+        <span class="eyebrow-s">The Project C 100 · Honoree survey</span>
+        <h1>Congratulations, <span id="firstName">friend</span><span class="dot">.</span></h1>
+      </div>
+      <div class="prog" id="prog"></div>
+    </div>
+  </header>
+
+  <nav class="steps" aria-label="Survey steps"><div class="steps-inner" id="steps"></div></nav>
+
+  <div id="view"></div>
+</div>
+</main>
+
+<div class="saved" id="saved" role="status" aria-live="polite">Saved</div>
+<input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp,image/heic" hidden>
+
+<div class="legal">
+  <span>&copy; 2026 Project C &middot; Independent by design. <a href="../../privacy-policy.html">Privacy Policy</a></span>
+  <span class="cmyk-dots"><i></i><i></i><i></i><i></i></span>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var ENDPOINT = '/.netlify/functions/p100-survey';
+  var STORE_KEY = 'p100_survey_key';
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
+  }
+  var LOCAL = location.protocol === 'file:';
+
+  // —— Key: from the link, remembered on this device ——
+  var params = new URLSearchParams(location.search);
+  var key = params.get('k');
+  try { if (key) localStorage.setItem(STORE_KEY, key); else key = localStorage.getItem(STORE_KEY); } catch (e) {}
+
+  var S = null;      // what the server sent
+  var A = null;      // answers being edited
+  var step = 0;
+  var closed = false;
+  var missingNow = [];
+  var submittedOnce = false;
+
+  var VIS = {
+    pub: '<span class="vis pub">On the list</span>',
+    tot: '<span class="vis tot">Only in totals</span>',
+    us: '<span class="vis us">Just for us</span>',
+  };
+  var STEPS = [
+    { id: 'welcome', label: 'Welcome' },
+    { id: 'you', label: 'About you' },
+    { id: 'work', label: 'Your work' },
+    { id: 'totals', label: 'For the totals' },
+    { id: 'page', label: 'Your list page' },
+    { id: 'review', label: 'Review & send' },
+  ];
+  var NEED_STEP = { embargo: 0, name_on_list: 1, handles: 1, bio: 4, photo: 4, photo_ok: 4, contact_email: 4 };
+  var NEED_LABEL = {
+    embargo: 'Agree to keep the news under wraps until Jan. 29',
+    name_on_list: 'Your name as it should appear',
+    handles: 'At least one link to your work',
+    bio: 'A short bio',
+    photo: 'A headshot (upload, or a link to one)',
+    photo_ok: 'Permission to use your headshot',
+    contact_email: 'The best email to reach you',
+  };
+
+  // —— Answers ——
+  function blankAnswers(prefill) {
+    return {
+      embargo_ok: false,
+      name_on_list: prefill.name_on_list || '', brand: prefill.brand || '', pronouns: '', location: prefill.location || '',
+      primary_link: prefill.primary_link || '',
+      handles: (prefill.handles && prefill.handles.length ? prefill.handles : [{ platform: '', url: '', followers: '' }]).map(function (h) { return { platform: h.platform || '', url: h.url || '', followers: h.followers || '' }; }),
+      paying: '', paying_public: false, launched: '', newsroom: '', newsroom_where: '', team: '', team_size: '',
+      revenue: [], revenue_primary: '', ethics: '', ethics_url: '',
+      income: '', insurance: '', agent: '', agent_contact: '', gender: '', gender_self: '', race: [], race_self: '', lgbtq: '', age: '',
+      bio: '', photo_ok: false, photo_credit: '', photo_link: '', pronunciation: '', contact_email: '', anything: '',
+      photo: null, submitted_at: '',
+    };
+  }
+  function clientMissing(a) {
+    var m = [];
+    if (!a.embargo_ok) m.push('embargo');
+    if (!String(a.name_on_list || '').trim()) m.push('name_on_list');
+    if (!a.handles.some(function (h) { return String(h.url || '').trim(); })) m.push('handles');
+    if (!String(a.bio || '').trim()) m.push('bio');
+    if (!a.photo && !String(a.photo_link || '').trim()) m.push('photo');
+    if ((a.photo || String(a.photo_link || '').trim()) && !a.photo_ok) m.push('photo_ok');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(a.contact_email || '').trim())) m.push('contact_email');
+    return m;
+  }
+
+  // —— Saving ——
+  var saveTimer = null, inflight = false, again = false;
+  function pill(text, err) {
+    var p = $('saved'); p.textContent = text; p.className = 'saved show' + (err ? ' err' : '');
+    if (!err) setTimeout(function () { if (p.textContent === text) p.className = 'saved'; }, 1400);
+  }
+  function queueSave() {
+    if (closed) return;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(save, 800);
+  }
+  function post(body) {
+    body.k = key;
+    return fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { j._status = r.status; return j; }); });
+  }
+  function save() {
+    if (LOCAL) { pill('Preview · not saved'); return Promise.resolve(); }
+    if (inflight) { again = true; return Promise.resolve(); }
+    inflight = true;
+    return post({ action: 'save', answers: A }).then(function (j) {
+      inflight = false;
+      if (j._status !== 200) throw new Error(j.error || 'save failed');
+      A.photo = j.answers.photo; A.submitted_at = j.answers.submitted_at;
+      missingNow = j.missing || [];
+      pill('Saved');
+      renderProg();
+      if (again) { again = false; save(); }
+    }).catch(function (e) {
+      inflight = false;
+      pill(e.message === 'closed' ? 'Survey closed' : 'Not saved · check your connection', true);
+    });
+  }
+  window.addEventListener('beforeunload', function () { if (saveTimer && !LOCAL) { clearTimeout(saveTimer); navigator.sendBeacon && navigator.sendBeacon(ENDPOINT, new Blob([JSON.stringify({ k: key, action: 'save', answers: A })], { type: 'application/json' })); } });
+
+  // —— Building blocks ——
+  function q(opts) {
+    // opts: { id, label, help, vis, optional, body }
+    var need = submittedOnce && opts.need && missingNow.indexOf(opts.need) >= 0;
+    return '<div class="q' + (need ? ' need' : '') + '" id="q-' + opts.id + '">' +
+      '<div class="q-head"><div><div class="q-label">' + opts.label + (opts.optional ? ' <span class="opt-tag">(optional)</span>' : '') + '</div>' +
+      (opts.help ? '<div class="q-help">' + opts.help + '</div>' : '') + '</div>' + VIS[opts.vis] + '</div>' +
+      '<div class="q-body">' + opts.body + '</div></div>';
+  }
+  function text(f, type, ph, extra) {
+    return '<input type="' + (type || 'text') + '" data-f="' + f + '" value="' + esc(A[f]) + '" placeholder="' + esc(ph || '') + '"' + (extra || '') + '>';
+  }
+  function radios(f, list) {
+    return '<div class="opts" role="radiogroup">' + list.map(function (v) {
+      return '<label class="opt"><input type="radio" name="' + f + '" data-f="' + f + '" value="' + esc(v) + '"' + (A[f] === v ? ' checked' : '') + '><span>' + esc(v) + '</span></label>';
+    }).join('') + '</div>';
+  }
+  function checks(f, list) {
+    return '<div class="opts">' + list.map(function (v) {
+      return '<label class="opt"><input type="checkbox" data-multi="' + f + '" value="' + esc(v) + '"' + (A[f].indexOf(v) >= 0 ? ' checked' : '') + '><span>' + esc(v) + '</span></label>';
+    }).join('') + '</div>';
+  }
+  function whoKey() {
+    return '<div class="whokey"><span>' + VIS.pub + ' printed on the public list</span><span>' + VIS.tot + ' never tied to your name</span><span>' + VIS.us + ' only Project C sees it</span></div>';
+  }
+  function navBtns(nextLabel) {
+    return '<div class="nav-btns">' + (step > 0 ? '<button type="button" class="btn" data-go="' + (step - 1) + '">&larr; Back</button>' : '<span></span>') +
+      '<button type="button" class="btn btn-fill" data-go="' + (step + 1) + '">' + (nextLabel || 'Next') + ' &rarr;</button></div>';
+  }
+  function words(s) { s = String(s || '').trim(); return s ? s.split(/\s+/).length : 0; }
+
+  // —— Views ——
+  var VIEWS = {};
+
+  VIEWS.welcome = function () {
+    var me = S.me;
+    var pair = me.pair_with && me.pair_with.length
+      ? '<div class="pairnote">You\'re on the list together with <b>' + esc(me.pair_with.join(' and ')) + '</b>' + (me.brand ? ' as <b>' + esc(me.brand) + '</b>' : '') + '. You each get your own survey, so answer for yourself. The questions about your shared work can have the same answers.</div>'
+      : '';
+    var grid = S.categories.map(function (c, i) {
+      return '<div class="' + (c.name === me.category ? 'mine' : '') + '"><i>' + String(i + 1).padStart(2, '0') + '</i>' + esc(c.name) + '</div>';
+    }).join('');
+    return '<section class="view">' +
+      '<div class="prose"><p>You\'ve been named to the Project C 100, our list of creator journalists to watch.</p></div>' +
+      '<div class="yourcat"><span class="eyebrow-s">Your category</span><div class="cn">' + esc(me.category) + '</div>' +
+      (me.category_blurb ? '<p>' + esc(me.category_blurb) + '</p>' : '') + pair + '</div>' +
+      '<div class="tenby"><h3>Ten lists of ten</h3><p class="sub">The Project C 100 is 10 lists of 10 names, each one a category of creator journalists people should be watching. An advisory panel chose them from public nominations. The list isn\'t ranked.</p><div class="grid10">' + grid + '</div></div>' +
+      '<div class="prose"><p>The list goes public on <b>Jan. 29, 2027</b>, at Columbia University\'s Independent Media Summit, with an exclusive piece in the <i>Columbia Journalism Review</i>.</p>' +
+      '<p>This survey takes about 10 minutes. It gives us what we need for your entry on the list, plus a few numbers we\'ll only report as totals, so the field can finally see what this work looks like. Everything saves as you go, and you can come back to this link and change your answers until <b>' + closeDate() + '</b>.</p></div>' +
+      '<div class="embargo" id="q-embargo"><b>Embargoed until Jan. 29</b><p>Please keep this news to yourself and the people closest to you until the list is public. No posts, no announcements, and nothing to other press before then.</p>' +
+      '<label><input type="checkbox" data-f="embargo_ok"' + (A.embargo_ok ? ' checked' : '') + '> I\'ll keep it under wraps until Jan. 29.</label></div>' +
+      navBtns('Start') + '</section>';
+  };
+
+  VIEWS.you = function () {
+    var opts = ['<option value="">Platform</option>'].concat(S.options.platforms.map(function (p) { return '<option>' + esc(p) + '</option>'; })).join('');
+    var rows = A.handles.map(function (h, i) {
+      return '<div class="hrow" data-h="' + i + '">' +
+        '<select data-hf="platform" aria-label="Platform">' + opts.replace('<option>' + esc(h.platform) + '</option>', '<option selected>' + esc(h.platform) + '</option>') + '</select>' +
+        '<input type="url" data-hf="url" value="' + esc(h.url) + '" placeholder="Link to your page or channel" aria-label="Link">' +
+        '<input type="text" inputmode="numeric" data-hf="followers" value="' + esc(fmtNum(h.followers)) + '" placeholder="Followers" aria-label="Followers or subscribers">' +
+        '<button type="button" class="x" data-del="' + i + '" aria-label="Remove this row">&times;</button></div>';
+    }).join('');
+    var brandHelp = S.me.pair_with && S.me.pair_with.length ? 'You share this with ' + esc(S.me.pair_with.join(' and ')) + '.' : 'Your newsletter, show or channel name. Leave it blank if you publish under your own name.';
+    return '<section class="view"><h2>About you</h2><p class="lede">We filled in what we already had from your nomination. Fix anything that\'s wrong or out of date.</p>' + whoKey() +
+      q({ id: 'name', need: 'name_on_list', label: 'Your name, as it should appear on the list', vis: 'pub', body: text('name_on_list', 'text', 'Full name') }) +
+      q({ id: 'brand', label: 'Brand or project name', help: brandHelp, vis: 'pub', body: text('brand', 'text', 'e.g. Your Local Epidemiologist') }) +
+      q({ id: 'pronouns', label: 'Pronouns', optional: true, vis: 'pub', body: text('pronouns', 'text', 'e.g. she/her') }) +
+      q({ id: 'location', label: 'Where you\'re based', help: 'City and country is plenty.', vis: 'pub', body: text('location', 'text', 'City, country') }) +
+      q({ id: 'primary', label: 'The one link you\'d want people to click', help: 'Usually your newsletter, channel or website.', vis: 'pub', body: text('primary_link', 'url', 'https://') }) +
+      q({ id: 'handles', need: 'handles', label: 'Where you publish, and how many people follow you there', help: 'Add a row for each platform you\'d like linked. Round numbers are fine. We\'ll print them with this month\'s date so nobody thinks they\'re stale.', vis: 'pub',
+        body: '<div class="hhead"><span>Platform</span><span>Link</span><span>Followers</span><span></span></div><div class="handles">' + rows + '</div><button type="button" class="addrow" data-add="1">+ Add a platform</button>' }) +
+      navBtns() + '</section>';
+  };
+
+  VIEWS.work = function () {
+    var primary = A.revenue.length > 1
+      ? '<div class="sub-q"><label class="small">Which one brings in the most?</label>' + radios('revenue_primary', A.revenue) + '</div>' : '';
+    return '<section class="view"><h2>Your work</h2><p class="lede">A few facts about how you got here and how the work is paid for. These help readers understand what it takes to do what you do.</p>' + whoKey() +
+      q({ id: 'launched', label: 'What year did you launch?', help: 'The year you started publishing this work independently.', vis: 'pub', body: '<input type="text" inputmode="numeric" maxlength="4" data-f="launched" value="' + esc(A.launched) + '" placeholder="YYYY" style="max-width:9rem">' }) +
+      q({ id: 'newsroom', label: 'Did you work in a newsroom before this?', vis: 'pub', body: radios('newsroom', ['Yes', 'No']) +
+        (A.newsroom === 'Yes' ? '<div class="sub-q"><label class="small" for="nw">Where?</label><input id="nw" type="text" data-f="newsroom_where" value="' + esc(A.newsroom_where) + '" placeholder="e.g. Reporter at the Arizona Republic"></div>' : '') }) +
+      q({ id: 'team', label: 'Do you work solo, or with a team?', help: 'Count anyone paid to help, even part time.', vis: 'pub', body: radios('team', ['Solo', 'Team']) +
+        (A.team === 'Team' ? '<div class="sub-q"><label class="small" for="ts">How many people, counting you?</label><input id="ts" type="text" inputmode="numeric" data-f="team_size" value="' + esc(A.team_size) + '" style="max-width:9rem"></div>' : '') }) +
+      q({ id: 'revenue', label: 'How does the work make money?', help: 'Pick everything that applies.', vis: 'pub', body: checks('revenue', S.options.revenue) + primary }) +
+      q({ id: 'ethics', label: 'Do you have a posted ethics policy?', help: 'Corrections policy, sponsorship disclosure, a "how I work" page. Anything public counts.', vis: 'pub', body: radios('ethics', ['link', 'none']).replace('>link<', '>Yes, here\'s the link<').replace('>none<', '>Not yet<') +
+        (A.ethics === 'link' ? '<div class="sub-q">' + text('ethics_url', 'url', 'https://') + '</div>' : '') }) +
+      q({ id: 'paying', label: 'How many paying subscribers or members do you have?', optional: true, help: 'Leave it blank if this doesn\'t apply to you. By default we only use it in totals.', vis: 'tot',
+        body: '<input type="text" inputmode="numeric" data-f="paying" value="' + esc(fmtNum(A.paying)) + '" placeholder="e.g. 2,400" style="max-width:14rem">' +
+        '<div class="sub-q"><label class="check"><input type="checkbox" data-f="paying_public"' + (A.paying_public ? ' checked' : '') + '> Go ahead and show this number on my list entry.</label></div>' }) +
+      navBtns() + '</section>';
+  };
+
+  VIEWS.totals = function () {
+    return '<section class="view"><h2>For the totals</h2>' +
+      '<div class="zone"><h3>' + VIS.tot + ' Never tied to your name</h3><p>Nobody in this field has good numbers on what creator journalism pays or who does it. We\'ll only report these answers as totals across the whole list, like "a third of honorees carry liability insurance." They will never appear next to your name, and every question is optional.</p></div>' +
+      q({ id: 'income', label: 'Roughly what does this work bring in each year, before expenses?', optional: true, vis: 'tot', body: radios('income', S.options.income) }) +
+      q({ id: 'insurance', label: 'Do you carry media liability insurance?', optional: true, vis: 'tot', body: radios('insurance', S.options.yesno) }) +
+      q({ id: 'agent', label: 'Do you have an agent or manager?', optional: true, vis: 'tot', body: radios('agent', S.options.yesno) +
+        (A.agent === 'Yes' ? '<div class="sub-q"><label class="small" for="ac">Their name and email ' + VIS.us + '</label><input id="ac" type="text" data-f="agent_contact" value="' + esc(A.agent_contact) + '" placeholder="So we know who to loop in"></div>' : '') }) +
+      '<div class="zone"><h3>About you</h3><p>These help us see whether the list looks like the field. Same rule: totals only, and skip anything you\'d rather not answer.</p></div>' +
+      q({ id: 'gender', label: 'Gender', optional: true, vis: 'tot', body: radios('gender', S.options.gender) +
+        (A.gender === 'Prefer to self-describe' ? '<div class="sub-q">' + text('gender_self', 'text', 'In your words') + '</div>' : '') }) +
+      q({ id: 'race', label: 'Race or ethnicity', optional: true, help: 'Pick any that apply.', vis: 'tot', body: checks('race', S.options.race) +
+        (A.race.indexOf('Prefer to self-describe') >= 0 ? '<div class="sub-q">' + text('race_self', 'text', 'In your words') + '</div>' : '') }) +
+      q({ id: 'lgbtq', label: 'Do you identify as LGBTQIA+?', optional: true, vis: 'tot', body: radios('lgbtq', S.options.lgbtq) }) +
+      q({ id: 'age', label: 'Age', optional: true, vis: 'tot', body: radios('age', S.options.age) }) +
+      navBtns() + '</section>';
+  };
+
+  VIEWS.page = function () {
+    var ph = A.photo;
+    var bg = ph ? (LOCAL ? (A._localPhoto || '') : ENDPOINT + '?k=' + encodeURIComponent(key) + '&photo=1&v=' + encodeURIComponent(ph.at)) : (A._localPhoto || '');
+    var small = ph && ph.w && Math.min(ph.w, ph.h) < 800;
+    var photoBody = '<div class="photo"><div class="frame" id="frame" style="' + (bg ? 'background-image:url(\'' + esc(bg) + '\')' : '') + '">' + (bg ? '' : 'No photo yet') + '</div><div>' +
+      '<div class="btns"><button type="button" class="btn" data-photo="pick">' + (ph ? 'Replace photo' : 'Upload a photo') + '</button>' + (ph ? '<button type="button" class="btn" data-photo="remove">Remove</button>' : '') + '</div>' +
+      '<div class="meta" id="photoMeta">' + (ph ? 'Uploaded' + (ph.w ? ' · ' + ph.w + ' &times; ' + ph.h + ' pixels' : '') + (small ? '<br><span class="warn">This one\'s a little small for print. A bigger version would help, if you have one.</span>' : '') : 'JPG or PNG, at least 1,200 pixels on the short side if you can. Shoulders up works best.') + '</div>' +
+      '<div class="sub-q"><label class="small" for="pl">Or paste a link to a high-res version (Google Drive, Dropbox, your press kit)</label>' + text('photo_link', 'url', 'https://', ' id="pl"') + '</div>' +
+      '<div class="sub-q"><label class="small" for="pc">Photo credit, if any</label>' + text('photo_credit', 'text', 'e.g. Photo by Jane Smith', ' id="pc"') + '</div>' +
+      '<div class="sub-q"><label class="check"><input type="checkbox" data-f="photo_ok"' + (A.photo_ok ? ' checked' : '') + '> Project C can use this photo with the list, in coverage of the list and at the Jan. 29 launch.</label></div>' +
+      '</div></div>';
+    var w = words(A.bio);
+    return '<section class="view"><h2>Your list page</h2><p class="lede">This is what readers will see next to your name, plus a few things only we need.</p>' + whoKey() +
+      q({ id: 'photo', need: (missingNow.indexOf('photo') >= 0 ? 'photo' : 'photo_ok'), label: 'Your headshot', vis: 'pub', body: photoBody }) +
+      q({ id: 'bio', need: 'bio', label: 'A short bio', help: 'About 75 words, written in the third person. What you cover, who it\'s for and what makes it yours.', vis: 'pub',
+        body: '<textarea data-f="bio" placeholder="Jane Smith covers…">' + esc(A.bio) + '</textarea><div class="count' + (w > 100 ? ' over' : '') + '" id="bioCount">' + w + ' words' + (w > 100 ? ' · we may trim this' : '') + '</div>' }) +
+      q({ id: 'pron', label: 'How do you say your name?', optional: true, help: 'For anyone introducing you at the launch or saying your name on air. Spell it out however makes sense, like "KAIR-en LAND-min."', vis: 'us', body: text('pronunciation', 'text', '') }) +
+      q({ id: 'email', need: 'contact_email', label: 'The best email to reach you', help: 'For launch details and anything we need to check before Jan. 29.', vis: 'us', body: text('contact_email', 'email', 'you@example.com') }) +
+      q({ id: 'anything', label: 'Anything else we should know?', optional: true, vis: 'us', body: '<textarea data-f="anything">' + esc(A.anything) + '</textarea>' }) +
+      navBtns('Review') + '</section>';
+  };
+
+  VIEWS.review = function () {
+    var m = clientMissing(A);
+    var body;
+    if (A.submitted_at && !m.length) {
+      body = '<div class="done-card"><h3>You\'re all set</h3><p>Thank you. We have everything we need for your entry.</p>' +
+        '<p>You can come back to this link and change anything until ' + closeDate() + '. Changes save on their own, so there\'s nothing to resend.</p>' +
+        '<p>Remember, it\'s under wraps until Jan. 29. We\'ll be in touch before then with launch details. In the meantime, questions go to <a href="mailto:liz@projectc.com">liz@projectc.com</a>.</p><p>- Liz</p></div>';
+    } else if (m.length) {
+      body = '<p class="lede">Almost there. A few things are still needed before you send it. Everything else is optional.</p><ul class="todo">' +
+        m.map(function (k) { return '<li><span>' + NEED_LABEL[k] + '</span><button type="button" data-go="' + NEED_STEP[k] + '" data-focus="' + k + '">Fix</button></li>'; }).join('') + '</ul>' +
+        '<div class="nav-btns"><button type="button" class="btn" data-go="' + (step - 1) + '">&larr; Back</button></div>';
+    } else {
+      body = '<div class="allset">Everything we need is here.</div><p class="lede">Send it over. You can still come back and change your answers until ' + closeDate() + '.</p>' +
+        '<div class="nav-btns"><button type="button" class="btn" data-go="' + (step - 1) + '">&larr; Back</button><button type="button" class="btn btn-coral" id="submitBtn">Send my answers</button></div>';
+    }
+    return '<section class="view"><h2>Review &amp; send</h2>' + body + '</section>';
+  };
+
+  // —— Render ——
+  function fmtNum(v) { var n = String(v || '').replace(/[^0-9]/g, ''); return n ? Number(n).toLocaleString('en-US') : ''; }
+  function closeDate() {
+    var d = new Date(S.closes_at);
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' }).replace(/^(\w{3}) /, function (m0, mon) { return (mon === 'May' ? mon : mon + '.') + ' '; });
+  }
+  function stepDone(i) {
+    var m = clientMissing(A);
+    if (i === 5) return !!A.submitted_at && !m.length;
+    return !m.some(function (k) { return NEED_STEP[k] === i; });
+  }
+  function renderSteps() {
+    $('steps').innerHTML = STEPS.map(function (s, i) {
+      return '<button type="button" class="step' + (stepDone(i) && i <= maxSeen ? ' done' : '') + '" data-go="' + i + '"' + (i === step ? ' aria-current="step"' : '') + '><span class="n">' + (i + 1) + '</span>' + s.label + (i <= maxSeen ? '<span class="pip"></span>' : '') + '</button>';
+    }).join('');
+  }
+  function renderProg() {
+    var m = clientMissing(A);
+    $('prog').innerHTML = A.submitted_at
+      ? '<b>Sent</b>' + (m.length ? ' · ' + m.length + ' to fix' : '') + '<span class="p2">Edit until ' + closeDate() + '</span>'
+      : (m.length ? '<b>' + m.length + '</b> required item' + (m.length === 1 ? '' : 's') + ' left' : '<b>Ready to send</b>') + '<span class="p2">Due ' + closeDate() + '</span>';
+    renderSteps();
+  }
+  var maxSeen = 0;
+  function render(scroll) {
+    maxSeen = Math.max(maxSeen, step);
+    $('view').innerHTML = VIEWS[STEPS[step].id]();
+    if (closed) Array.prototype.forEach.call(document.querySelectorAll('#view input, #view select, #view textarea, [data-photo], [data-add], [data-del], #submitBtn'), function (el) { el.disabled = true; });
+    renderProg();
+    if (scroll) window.scrollTo({ top: $('steps').offsetTop - 2, behavior: 'smooth' });
+  }
+  function go(i, focus) {
+    if (i < 0 || i >= STEPS.length) return;
+    if (step === 0 && i > 0 && !A.embargo_ok) {
+      var e = $('q-embargo'); e.scrollIntoView({ behavior: 'smooth', block: 'center' }); e.style.outline = '3px solid var(--magenta)';
+      return;
+    }
+    step = i; render(true);
+    if (focus) {
+      var id = { name_on_list: 'q-name', handles: 'q-handles', bio: 'q-bio', photo: 'q-photo', photo_ok: 'q-photo', contact_email: 'q-email', embargo: 'q-embargo' }[focus];
+      setTimeout(function () { var el = $(id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 250);
+    }
+  }
+
+  // —— Events ——
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-go],[data-add],[data-del],[data-photo],#submitBtn');
+    if (!t) return;
+    if (t.id === 'submitBtn') return submit();
+    if (t.hasAttribute('data-go')) return go(+t.getAttribute('data-go'), t.getAttribute('data-focus'));
+    if (closed) return;
+    if (t.hasAttribute('data-add')) { if (A.handles.length < 12) A.handles.push({ platform: '', url: '', followers: '' }); render(false); var rs = document.querySelectorAll('.hrow'); rs[rs.length - 1].querySelector('select').focus(); queueSave(); return; }
+    if (t.hasAttribute('data-del')) { A.handles.splice(+t.getAttribute('data-del'), 1); if (!A.handles.length) A.handles.push({ platform: '', url: '', followers: '' }); render(false); queueSave(); return; }
+    if (t.getAttribute('data-photo') === 'pick') return $('photoInput').click();
+    if (t.getAttribute('data-photo') === 'remove') return removePhoto();
+  });
+  var RERENDER = { newsroom: 1, team: 1, ethics: 1, agent: 1, gender: 1, embargo_ok: 1 };
+  function onField(e) {
+    var t = e.target;
+    if (t.hasAttribute('data-f')) {
+      var f = t.getAttribute('data-f');
+      A[f] = t.type === 'checkbox' ? t.checked : t.value;
+      if (f === 'embargo_ok' && t.checked) { var em = $('q-embargo'); if (em) em.style.outline = ''; }
+      if (f === 'bio') { var w = words(A.bio); var c = $('bioCount'); c.textContent = w + ' words' + (w > 100 ? ' · we may trim this' : ''); c.className = 'count' + (w > 100 ? ' over' : ''); }
+      if (e.type === 'change' && RERENDER[f]) render(false);
+      if (f === 'embargo_ok' || f === 'photo_ok') renderProg();
+      queueSave();
+    } else if (t.hasAttribute('data-multi')) {
+      var g = t.getAttribute('data-multi');
+      var vals = Array.prototype.map.call(document.querySelectorAll('[data-multi="' + g + '"]:checked'), function (x) { return x.value; });
+      A[g] = vals;
+      if (g === 'revenue' && A.revenue.indexOf(A.revenue_primary) < 0) A.revenue_primary = '';
+      render(false); queueSave();
+    } else if (t.hasAttribute('data-hf')) {
+      var row = +t.closest('.hrow').getAttribute('data-h');
+      var hf = t.getAttribute('data-hf');
+      A.handles[row][hf] = hf === 'followers' ? t.value.replace(/[^0-9]/g, '') : t.value;
+      if (hf === 'followers' && e.type === 'change') t.value = fmtNum(t.value);
+      queueSave();
+    }
+  }
+  document.addEventListener('input', onField);
+  document.addEventListener('change', onField);
+
+  // —— Photo: resized in the browser before upload ——
+  $('photoInput').addEventListener('change', function () {
+    var file = this.files && this.files[0]; this.value = '';
+    if (!file) return;
+    var meta = $('photoMeta'); if (meta) meta.textContent = 'Uploading…';
+    readImage(file).then(function (img) {
+      var max = 2400, w = img.naturalWidth, h = img.naturalHeight, s = Math.min(1, max / Math.max(w, h));
+      var c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s);
+      var ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0, c.width, c.height);
+      var q = 0.9, data = c.toDataURL('image/jpeg', q);
+      while (data.length > 5200000 && q > 0.5) { q -= 0.1; data = c.toDataURL('image/jpeg', q); }
+      if (LOCAL) { A.photo = { at: String(Date.now()), w: w, h: h }; A._localPhoto = data; render(false); pill('Preview · not saved'); return; }
+      return post({ action: 'photo', data: data, w: w, h: h }).then(function (j) {
+        if (j._status !== 200) throw new Error(j.error || 'upload failed');
+        A.photo = j.answers.photo; render(false); pill('Photo saved');
+      });
+    }).catch(function () {
+      var m2 = $('photoMeta'); if (m2) m2.innerHTML = '<span class="warn">That photo didn\'t upload. Try a JPG or PNG, or paste a link below instead.</span>';
+    });
+  });
+  function readImage(file) {
+    return new Promise(function (res, rej) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () { res(img); }; img.onerror = rej; img.src = url;
+    });
+  }
+  function removePhoto() {
+    if (LOCAL) { A.photo = null; A._localPhoto = ''; render(false); return; }
+    post({ action: 'photo_remove' }).then(function (j) { if (j._status === 200) { A.photo = null; render(false); pill('Photo removed'); } });
+  }
+
+  // —— Submit ——
+  function submit() {
+    submittedOnce = true;
+    var btn = $('submitBtn'); btn.disabled = true; btn.textContent = 'Sending…';
+    if (LOCAL) { A.submitted_at = new Date().toISOString(); render(true); pill('Preview · not sent'); return; }
+    clearTimeout(saveTimer);
+    post({ action: 'submit', answers: A }).then(function (j) {
+      if (j._status === 200) { A.submitted_at = j.answers.submitted_at; missingNow = []; render(true); return; }
+      if (j.error === 'incomplete') { missingNow = j.missing; render(true); return; }
+      throw new Error(j.error);
+    }).catch(function () { btn.disabled = false; btn.textContent = 'Send my answers'; pill('Didn\'t send · try again', true); });
+  }
+
+  // —— Start ——
+  function show(data) {
+    S = data; closed = !!data.closed;
+    A = blankAnswers(data.prefill || {});
+    if (data.answers) Object.keys(data.answers).forEach(function (k2) { if (k2 in A) A[k2] = data.answers[k2]; });
+    if (!A.handles || !A.handles.length) A.handles = [{ platform: '', url: '', followers: '' }];
+    if (A.submitted_at) submittedOnce = true;
+    missingNow = clientMissing(A);
+    $('firstName').textContent = data.me.first;
+    $('loading').hidden = true; $('app').hidden = false;
+    $('closedBar').hidden = !closed;
+    if (data.me.test) { $('previewBar').hidden = false; $('previewBar').textContent = 'Test link. Answers here save for real, so clear them out before the real links go out.'; }
+    if (A.embargo_ok) maxSeen = 5;
+    step = A.submitted_at ? 5 : 0;
+    render(false);
+  }
+  function gate(title, body) {
+    $('loading').hidden = true; $('gate').hidden = false;
+    if (title) $('gateTitle').textContent = title;
+    if (body) $('gateBody').textContent = body;
+  }
+
+  if (LOCAL) {
+    var pair = /pair/.test(location.search);
+    $('previewBar').hidden = false;
+    $('previewBar').textContent = 'Local preview · invented honoree. Nothing saves.' + (pair ? '' : ' Add ?pair to the address to see a pair.');
+    show({
+      me: { first: 'Avery', name: 'Avery Okafor', category: 'Service Journalism', category_blurb: 'Creators whose work helps people make real decisions about their lives.', brand: 'The Kitchen Table', pair_with: pair ? ['Jordan Lindqvist'] : [], test: false },
+      categories: ['Reaching the Next Generation', 'Never Set Foot in a Newsroom', 'Bigger Without a Newsroom', 'Local, Reinvented', 'The Beat Nobody Had', 'Creators Inside the Newsroom', 'Platform Pioneers', 'Service Journalism', 'Democracy Messengers', 'On the Bubble'].map(function (n) { return { name: n }; }),
+      options: {
+        platforms: ['TikTok', 'YouTube', 'Instagram', 'Substack', 'beehiiv', 'Ghost', 'Other newsletter', 'Podcast', 'X', 'Threads', 'Bluesky', 'LinkedIn', 'Facebook', 'Twitch', 'Website', 'Other'],
+        revenue: ['Reader revenue (subscriptions, memberships, donations)', 'Sponsorships and brand deals', 'Platform payouts (creator funds, revenue share)', 'Ads (programmatic)', 'Grants or philanthropy', 'Speaking and events', 'Teaching, courses or consulting', 'Licensing or syndication', 'Freelance work for other outlets', 'Books', 'Merch or products', 'Other'],
+        income: ['Under $25,000', '$25,000 to $50,000', '$50,000 to $100,000', '$100,000 to $200,000', '$200,000 to $500,000', '$500,000 to $1 million', 'Over $1 million', 'Prefer not to say'],
+        yesno: ['Yes', 'No', 'Not sure', 'Prefer not to say'],
+        gender: ['Woman', 'Man', 'Nonbinary', 'Prefer to self-describe', 'Prefer not to say'],
+        race: ['Asian', 'Black or African American', 'Hispanic or Latino/a/e', 'Middle Eastern or North African', 'Native American or Alaska Native', 'Native Hawaiian or Pacific Islander', 'White', 'Prefer to self-describe', 'Prefer not to say'],
+        lgbtq: ['Yes', 'No', 'Prefer not to say'],
+        age: ['Under 25', '25 to 34', '35 to 44', '45 to 54', '55 to 64', '65 or older', 'Prefer not to say'],
+      },
+      prefill: { name_on_list: 'Avery Okafor', brand: 'The Kitchen Table', location: 'Columbus, Ohio, USA', primary_link: 'https://thekitchentable.example', handles: [{ platform: 'Substack', url: 'https://thekitchentable.example', followers: '' }, { platform: 'TikTok', url: '', followers: '' }] },
+      answers: null, closes_at: '2027-01-10T04:59:59Z', closed: /closed/.test(location.search),
+    });
+    return;
+  }
+  if (!key) return gate();
+  fetch(ENDPOINT + '?k=' + encodeURIComponent(key), { cache: 'no-store' })
+    .then(function (r) { return r.json().then(function (j) { j._status = r.status; return j; }); })
+    .then(function (j) {
+      if (j._status === 404) { try { localStorage.removeItem(STORE_KEY); } catch (e) {} return gate(); }
+      if (j._status === 429) return gate('Too many tries', 'Wait a few minutes, then open the link from Liz\'s email again.');
+      if (j._status !== 200 || !j.me) return gate('We\'re having a moment', 'Something went wrong on our end. Try again in a minute, or email liz@projectc.com.');
+      show(j);
+    })
+    .catch(function () { gate('We\'re having a moment', 'Check your connection and try again, or email liz@projectc.com.'); });
+})();
+</script>
+</body>
+</html>

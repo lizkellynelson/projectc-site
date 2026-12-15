@@ -322,8 +322,10 @@
     return post({ action: 'save', answers: A }).then(function (j) {
       inflight = false;
       if (j._status !== 200) throw new Error(j.error || 'save failed');
-      A.photo = j.answers.photo; A.submitted_at = j.answers.submitted_at;
-      missingNow = j.missing || [];
+      // Reads can lag writes by a moment, so a reply never takes away a photo or a send we already know about.
+      if (j.answers.photo) A.photo = j.answers.photo;
+      if (j.answers.submitted_at) A.submitted_at = j.answers.submitted_at;
+      missingNow = clientMissing(A);
       pill('Saved');
       renderProg();
       if (again) { again = false; save(); }

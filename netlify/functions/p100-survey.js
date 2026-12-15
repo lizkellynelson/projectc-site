@@ -312,9 +312,7 @@ function sanitize(input, prev) {
   out.contact_email = email(s.contact_email);
   out.anything = longStr(s.anything, 3000);
 
-  // Server-owned fields survive any save.
-  out.photo = p.photo || null;
-  out.submitted_at = p.submitted_at || '';
+  // photo and submitted_at are server-owned and live in their own blobs (see load()).
   return out;
 }
 
@@ -355,13 +353,32 @@ function responseRow(h, a, status) {
 }
 
 // —— Blobs ——
+// Three small blobs per honoree, so writes never clobber each other under the
+// store's eventual consistency (a save that reads a stale record can't wipe a
+// photo uploaded a second earlier, or a submit):
+//   a-…  answers typed so far      p-…  the headshot itself
+//   m-…  headshot details          s-…  submitted_at
 async function blobStore(event) {
   const { connectLambda, getStore } = require('@netlify/blobs');
   connectLambda(event);
   return getStore(BLOB_STORE);
 }
-const blobKey = (id) => 'a-' + crypto.createHash('sha256').update(id).digest('hex').slice(0, 32);
-const photoKey = (id) => 'p-' + crypto.createHash('sha256').update(id).digest('hex').slice(0, 32);
+const keyFor = (prefix, id) => prefix + '-' + crypto.createHash('sha256').update(id).digest('hex').slice(0, 32);
+
+async function load(store, id) {
+  const [rec, meta, status] = await Promise.all([
+    store.get(keyFor('a', id), { type: 'json' }),
+    store.get(keyFor('m', id), { type: 'json' }),
+    store.get(keyFor('s', id), { type: 'json' }),
+  ]);
+  if (!rec && !meta && !status) return null;
+  const answers = Object.assign(sanitize(rec ? rec.answers : {}, rec ? rec.answers : null), {
+    photo: meta && meta.at ? meta : null,
+    submitted_at: status && status.submitted_at ? status.submitted_at : '',
+  });
+  if (rec && rec.answers && rec.answers.embargo_at) answers.embargo_at = rec.answers.embargo_at;
+  return { answers, saved_at: rec ? rec.saved_at : (meta && meta.at) || null, started: !!rec };
+}
 
 function imageResponse(buf, type) {
   return {
@@ -386,7 +403,7 @@ function publicView(h, data, rec, closed) {
     categories: CATEGORIES.map(([name, blurb]) => ({ name, blurb })),
     options: OPTIONS,
     prefill: prefillFor(h, data),
-    answers: rec ? rec.answers : null,
+    answers: rec && rec.started ? rec.answers : (rec ? { photo: rec.answers.photo, submitted_at: rec.answers.submitted_at } : null),
     saved_at: rec ? rec.saved_at : null,
     closes_at: new Date(closesAt()).toISOString(),
     closed,
@@ -429,19 +446,19 @@ exports.handler = async (event) => {
     if (q.photo) {
       const h = data.honorees.find((x) => x.id === q.photo);
       if (!h) return json(404, { error: 'not_found' });
-      const img = await store.get(photoKey(h.id), { type: 'arrayBuffer' });
+      const img = await store.get(keyFor('p', h.id), { type: 'arrayBuffer' });
       if (!img) return json(404, { error: 'no_photo' });
-      const meta = await store.get(blobKey(h.id), { type: 'json' });
-      return imageResponse(img, meta && meta.answers && meta.answers.photo && meta.answers.photo.type);
+      const meta = await store.get(keyFor('m', h.id), { type: 'json' });
+      return imageResponse(img, meta && meta.type);
     }
     if (q.view === 'tracker') {
       const rows = await Promise.all(data.honorees.map(async (h) => {
-        const rec = await store.get(blobKey(h.id), { type: 'json' });
+        const rec = await load(store, h.id);
         const a = rec && rec.answers;
         return {
           id: h.id, name: h.name, category: h.category, email: h.email, test: h.status === 'test',
           state: !a ? 'not started' : (a.submitted_at ? 'submitted' : 'in progress'),
-          saved_at: rec ? rec.saved_at : null, submitted_at: a ? a.submitted_at : null,
+          saved_at: rec ? rec.saved_at : null, submitted_at: a ? a.submitted_at || null : null,
           missing: a ? missing(a) : null,
         };
       }));
@@ -450,34 +467,39 @@ exports.handler = async (event) => {
     return json(200, { chair: true, note: 'Add &view=tracker to see who has started and finished.' });
   }
 
-  const rec = await store.get(blobKey(me.id), { type: 'json' });
-
   if (event.httpMethod === 'GET') {
     if (q.photo) {
-      const img = await store.get(photoKey(me.id), { type: 'arrayBuffer' });
+      const img = await store.get(keyFor('p', me.id), { type: 'arrayBuffer' });
       if (!img) return json(404, { error: 'no_photo' });
-      return imageResponse(img, rec && rec.answers && rec.answers.photo && rec.answers.photo.type);
+      const meta = await store.get(keyFor('m', me.id), { type: 'json' });
+      return imageResponse(img, meta && meta.type);
     }
-    return json(200, publicView(me, data, rec, closed));
+    return json(200, publicView(me, data, await load(store, me.id), closed));
   }
 
   if (closed) return json(423, { error: 'closed' });
   const action = String(body.action || '');
-  const prev = rec ? rec.answers : null;
-  const write = async (answers) => {
-    const next = { id: me.id, saved_at: new Date().toISOString(), answers };
-    await store.setJSON(blobKey(me.id), next);
-    return next;
+  const rec = await load(store, me.id);
+  const prev = rec && rec.started ? rec.answers : null;
+  const known = {
+    photo: rec ? rec.answers.photo : null,
+    submitted_at: rec ? rec.answers.submitted_at : '',
   };
+  const reply = (answers, saved_at) => json(200, { ok: true, saved_at, answers, missing: missing(answers) });
 
   if (action === 'save') {
-    const answers = sanitize(body.answers, prev);
-    const next = await write(answers);
+    const typed = sanitize(body.answers, prev);
+    const saved_at = new Date().toISOString();
+    await store.setJSON(keyFor('a', me.id), { id: me.id, saved_at, answers: typed });
+    // A read can lag a write by a few seconds. Trust the page's word that a photo
+    // or a submit happened, as long as it's no newer than ours: it only affects
+    // the "what's missing" list, never what's stored.
+    const answers = Object.assign({}, typed, known);
     // Already submitted: keep the sheet row current too, so Liz never reads stale answers.
     if (answers.submitted_at) {
       try { await upsertResponse(responseRow(me, answers, 'submitted (edited)')); } catch (err) { console.error('p100-survey: sheet update failed', err && err.message); }
     }
-    return json(200, { ok: true, saved_at: next.saved_at, answers, missing: missing(answers) });
+    return reply(answers, saved_at);
   }
 
   if (action === 'photo') {
@@ -487,40 +509,51 @@ exports.handler = async (event) => {
     const type = sniffImage(buf);
     if (!type) return json(400, { error: 'bad_photo' });
     if (buf.length > MAX_PHOTO_BYTES) return json(413, { error: 'photo_too_big' });
-    await store.set(photoKey(me.id), buf);
-    const w = Math.max(0, Math.min(20000, Number(body.w) || 0));
-    const hgt = Math.max(0, Math.min(20000, Number(body.h) || 0));
-    const answers = sanitize(prev || {}, prev);
-    answers.photo = { at: new Date().toISOString(), bytes: buf.length, w, h: hgt, type };
-    const next = await write(answers);
-    return json(200, { ok: true, saved_at: next.saved_at, answers, missing: missing(answers) });
+    const meta = {
+      at: new Date().toISOString(), bytes: buf.length, type,
+      w: Math.max(0, Math.min(20000, Math.round(Number(body.w) || 0))),
+      h: Math.max(0, Math.min(20000, Math.round(Number(body.h) || 0))),
+    };
+    await store.set(keyFor('p', me.id), buf);
+    await store.setJSON(keyFor('m', me.id), meta);
+    const answers = Object.assign(sanitize(prev || {}, prev), known, { photo: meta });
+    if (answers.submitted_at) {
+      try { await upsertResponse(responseRow(me, answers, 'submitted (edited)')); } catch (err) { console.error('p100-survey: sheet update failed', err && err.message); }
+    }
+    return reply(answers, meta.at);
   }
 
   if (action === 'photo_remove') {
-    await store.delete(photoKey(me.id));
-    const answers = sanitize(prev || {}, prev);
-    answers.photo = null;
-    const next = await write(answers);
-    return json(200, { ok: true, saved_at: next.saved_at, answers, missing: missing(answers) });
+    await store.delete(keyFor('p', me.id));
+    await store.delete(keyFor('m', me.id));
+    const answers = Object.assign(sanitize(prev || {}, prev), known, { photo: null });
+    return reply(answers, new Date().toISOString());
   }
 
   if (action === 'submit') {
-    const answers = sanitize(body.answers || prev, prev);
-    const m = missing(answers);
-    if (m.length) {
-      await write(answers);
-      return json(400, { error: 'incomplete', missing: m, answers });
+    const typed = sanitize(body.answers || prev, prev);
+    const saved_at = new Date().toISOString();
+    await store.setJSON(keyFor('a', me.id), { id: me.id, saved_at, answers: typed });
+    let photo = known.photo;
+    // The photo may have landed a moment ago and not be readable yet. Look once more.
+    if (!photo && body.answers && body.answers.photo) {
+      await new Promise((r) => setTimeout(r, 1500));
+      const meta = await store.get(keyFor('m', me.id), { type: 'json' });
+      photo = meta && meta.at ? meta : null;
     }
+    const answers = Object.assign({}, typed, { photo, submitted_at: known.submitted_at });
+    const m = missing(answers);
+    if (m.length) return json(400, { error: 'incomplete', missing: m, answers });
     const first = !answers.submitted_at;
-    answers.submitted_at = answers.submitted_at || new Date().toISOString();
+    answers.submitted_at = answers.submitted_at || saved_at;
     try {
       await upsertResponse(responseRow(me, answers, first ? 'submitted' : 'submitted (edited)'));
     } catch (err) {
       console.error('p100-survey: sheet write failed', err && err.message);
       return json(503, { error: 'unavailable' });
     }
-    const next = await write(answers);
-    return json(200, { ok: true, saved_at: next.saved_at, answers, missing: [] });
+    await store.setJSON(keyFor('s', me.id), { submitted_at: answers.submitted_at, last_at: saved_at });
+    return reply(answers, saved_at);
   }
 
   return json(400, { error: 'bad_action' });

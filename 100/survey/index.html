@@ -99,6 +99,7 @@
 .q-head { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; }
 .q-label { font-weight: 800; font-size: 1.02rem; line-height: 1.35; }
 .q-label .opt-tag { font-weight: 600; color: var(--muted); font-size: 0.85rem; }
+.q-agg { margin-top: 0.5rem; font-size: 0.88rem; line-height: 1.5; max-width: 62ch; padding-left: 0.65rem; border-left: 3px solid var(--yellow); }
 .q-help { color: var(--muted); font-size: 0.9rem; line-height: 1.5; margin-top: 0.3rem; max-width: 62ch; }
 .q-body { margin-top: 0.8rem; }
 .q input[type=text], .q input[type=url], .q input[type=email], .q input[type=number], .q select, .q textarea {
@@ -141,6 +142,7 @@
 /* section dividers */
 .zone { margin: 2.25rem 0 1rem; padding: 1rem 1.2rem; border: var(--rule); background: var(--porcelain); }
 .zone h3 { font-family: var(--display); text-transform: uppercase; font-weight: 400; font-size: 1.45rem; line-height: 1; display: flex; gap: 0.7rem; align-items: center; flex-wrap: wrap; }
+.zone h3 .vis { font-family: var(--sans); font-size: 0.66rem; }
 .zone p { margin-top: 0.5rem; line-height: 1.55; max-width: 64ch; }
 
 /* photo */
@@ -251,14 +253,15 @@
 
   var VIS = {
     pub: '<span class="vis pub">On the list</span>',
-    tot: '<span class="vis tot">Only in totals</span>',
+    tot: '<span class="vis tot">Aggregate only</span>',
     us: '<span class="vis us">Just for us</span>',
   };
+  var AGG_NOTE = 'We\'ll only use this in aggregate, to talk about the creator journalism field as a whole. We won\'t share your specific answer.';
   var STEPS = [
     { id: 'welcome', label: 'Welcome' },
     { id: 'you', label: 'About you' },
     { id: 'work', label: 'Your work' },
-    { id: 'totals', label: 'For the totals' },
+    { id: 'totals', label: 'The big picture' },
     { id: 'page', label: 'Your list page' },
     { id: 'review', label: 'Review & send' },
   ];
@@ -342,7 +345,8 @@
     var need = submittedOnce && opts.need && missingNow.indexOf(opts.need) >= 0;
     return '<div class="q' + (need ? ' need' : '') + '" id="q-' + opts.id + '">' +
       '<div class="q-head"><div><div class="q-label">' + opts.label + (opts.optional ? ' <span class="opt-tag">(optional)</span>' : '') + '</div>' +
-      (opts.help ? '<div class="q-help">' + opts.help + '</div>' : '') + '</div>' + VIS[opts.vis] + '</div>' +
+      (opts.help ? '<div class="q-help">' + opts.help + '</div>' : '') +
+      (opts.vis === 'tot' ? '<div class="q-agg">' + (opts.aggNote || AGG_NOTE) + '</div>' : '') + '</div>' + VIS[opts.vis] + '</div>' +
       '<div class="q-body">' + opts.body + '</div></div>';
   }
   function text(f, type, ph, extra) {
@@ -359,7 +363,7 @@
     }).join('') + '</div>';
   }
   function whoKey() {
-    return '<div class="whokey"><span>' + VIS.pub + ' printed on the public list</span><span>' + VIS.tot + ' never tied to your name</span><span>' + VIS.us + ' only Project C sees it</span></div>';
+    return '<div class="whokey"><span>' + VIS.pub + ' printed on the public list</span><span>' + VIS.tot + ' used only to describe the field as a whole</span><span>' + VIS.us + ' only Project C sees it</span></div>';
   }
   function navBtns(nextLabel) {
     return '<div class="nav-btns">' + (step > 0 ? '<button type="button" class="btn" data-go="' + (step - 1) + '">&larr; Back</button>' : '<span></span>') +
@@ -384,7 +388,7 @@
       (me.category_blurb ? '<p>' + esc(me.category_blurb) + '</p>' : '') + pair + '</div>' +
       '<div class="tenby"><h3>Ten lists of ten</h3><p class="sub">The Project C 100 is 10 lists of 10 names, each one a category of creator journalists people should be watching. An advisory panel chose them from public nominations. The list isn\'t ranked.</p><div class="grid10">' + grid + '</div></div>' +
       '<div class="prose"><p>The list goes public on <b>Jan. 29, 2027</b>, at Columbia University\'s Independent Media Summit, with an exclusive piece in the <i>Columbia Journalism Review</i>.</p>' +
-      '<p>This survey takes about 10 minutes. It gives us what we need for your entry on the list, plus a few numbers we\'ll only report as totals, so the field can finally see what this work looks like. Everything saves as you go, and you can come back to this link and change your answers until <b>' + closeDate() + '</b>.</p></div>' +
+      '<p>This survey takes about 10 minutes. It gives us what we need for your entry on the list, plus a few numbers we\'ll only use in aggregate, so the field can finally see what this work looks like. Everything saves as you go, and you can come back to this link and change your answers until <b>' + closeDate() + '</b>.</p></div>' +
       '<div class="embargo" id="q-embargo"><b>Embargoed until Jan. 29</b><p>Please keep this news to yourself and the people closest to you until the list is public. No posts, no announcements, and nothing to other press before then.</p>' +
       '<label><input type="checkbox" data-f="embargo_ok"' + (A.embargo_ok ? ' checked' : '') + '> I\'ll keep it under wraps until Jan. 29.</label></div>' +
       navBtns('Start') + '</section>';
@@ -423,20 +427,20 @@
       q({ id: 'revenue', label: 'How does the work make money?', help: 'Pick everything that applies.', vis: 'pub', body: checks('revenue', S.options.revenue) + primary }) +
       q({ id: 'ethics', label: 'Do you have a posted ethics policy?', help: 'Corrections policy, sponsorship disclosure, a "how I work" page. Anything public counts.', vis: 'pub', body: radios('ethics', ['link', 'none']).replace('>link<', '>Yes, here\'s the link<').replace('>none<', '>Not yet<') +
         (A.ethics === 'link' ? '<div class="sub-q">' + text('ethics_url', 'url', 'https://') + '</div>' : '') }) +
-      q({ id: 'paying', label: 'How many paying subscribers or members do you have?', optional: true, help: 'Leave it blank if this doesn\'t apply to you. By default we only use it in totals.', vis: 'tot',
+      q({ id: 'paying', label: 'How many paying subscribers or members do you have?', optional: true, help: 'Leave it blank if this doesn\'t apply to you.', vis: 'tot', aggNote: 'We\'ll only use this in aggregate, to talk about the creator journalism field as a whole. We won\'t share your specific number unless you check the box below.',
         body: '<input type="text" inputmode="numeric" data-f="paying" value="' + esc(fmtNum(A.paying)) + '" placeholder="e.g. 2,400" style="max-width:14rem">' +
         '<div class="sub-q"><label class="check"><input type="checkbox" data-f="paying_public"' + (A.paying_public ? ' checked' : '') + '> Go ahead and show this number on my list entry.</label></div>' }) +
       navBtns() + '</section>';
   };
 
   VIEWS.totals = function () {
-    return '<section class="view"><h2>For the totals</h2>' +
-      '<div class="zone"><h3>' + VIS.tot + ' Never tied to your name</h3><p>Nobody in this field has good numbers on what creator journalism pays or who does it. We\'ll only report these answers as totals across the whole list, like "a third of honorees carry liability insurance." They will never appear next to your name, and every question is optional.</p></div>' +
+    return '<section class="view"><h2>The big picture</h2>' +
+      '<div class="zone"><h3>' + VIS.tot + ' The field as a whole</h3><p>Nobody has good numbers on what creator journalism pays or who does it. We\'ll only use these answers in aggregate, to talk about the field as a whole, like "a third of this year\'s honorees carry liability insurance." We won\'t share your specific answers, and every question is optional.</p></div>' +
       q({ id: 'income', label: 'Roughly what does this work bring in each year, before expenses?', optional: true, vis: 'tot', body: radios('income', S.options.income) }) +
       q({ id: 'insurance', label: 'Do you carry media liability insurance?', optional: true, vis: 'tot', body: radios('insurance', S.options.yesno) }) +
       q({ id: 'agent', label: 'Do you have an agent or manager?', optional: true, vis: 'tot', body: radios('agent', S.options.yesno) +
         (A.agent === 'Yes' ? '<div class="sub-q"><label class="small" for="ac">Their name and email ' + VIS.us + '</label><input id="ac" type="text" data-f="agent_contact" value="' + esc(A.agent_contact) + '" placeholder="So we know who to loop in"></div>' : '') }) +
-      '<div class="zone"><h3>About you</h3><p>These help us see whether the list looks like the field. Same rule: totals only, and skip anything you\'d rather not answer.</p></div>' +
+      '<div class="zone"><h3>About you</h3><p>These help us see whether the list looks like the field. Same rule: aggregate only, and skip anything you\'d rather not answer.</p></div>' +
       q({ id: 'gender', label: 'Gender', optional: true, vis: 'tot', body: radios('gender', S.options.gender) +
         (A.gender === 'Prefer to self-describe' ? '<div class="sub-q">' + text('gender_self', 'text', 'In your words') + '</div>' : '') }) +
       q({ id: 'race', label: 'Race or ethnicity', optional: true, help: 'Pick any that apply.', vis: 'tot', body: checks('race', S.options.race) +

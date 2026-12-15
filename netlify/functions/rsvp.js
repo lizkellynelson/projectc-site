@@ -1072,6 +1072,34 @@ exports.handler = async (event) => {
       return json(200, sent ? { ok: true, sent } : { ok: true });
     }
 
+    // Delivery check: reads Resend's recent log for invitation emails and reports
+    // anything that didn't land (bounced, complained, failed, suppressed, delayed).
+    if (action === 'admin_delivery') {
+      const block = needFull(); if (block) return block;
+      const since = Date.parse(body.since || '2026-12-14T00:00:00Z');
+      const counts = {}; const problems = []; let after = null; let pages = 0; let scanned = 0;
+      while (pages < 20) {
+        const url = 'https://api.resend.com/emails?limit=100' + (after ? '&after=' + encodeURIComponent(after) : '');
+        const res = await fetch(url, { headers: { Authorization: `Bearer ${RESEND_API_KEY}` }, signal: AbortSignal.timeout(8000) });
+        if (!res.ok) return json(200, { ok: false, reason: 'resend_' + res.status, detail: (await res.text().catch(() => '')).slice(0, 300) });
+        const d = await res.json();
+        const list = d.data || [];
+        pages += 1;
+        let older = false;
+        for (const e of list) {
+          if (Date.parse(e.created_at) < since) { older = true; continue; }
+          if (!/Covering Washington/i.test(e.subject || '') || /^\[Test/.test(e.subject || '')) continue;
+          scanned += 1;
+          const ev2 = e.last_event || 'unknown';
+          counts[ev2] = (counts[ev2] || 0) + 1;
+          if (!['delivered', 'opened', 'clicked', 'sent'].includes(ev2)) problems.push({ id: e.id, to: (e.to || []).join(', '), event: ev2, at: e.created_at, subject: e.subject });
+        }
+        if (older || !d.has_more || !list.length) break;
+        after = list[list.length - 1].id;
+      }
+      return json(200, { ok: true, scanned, counts, problems });
+    }
+
     if (action === 'admin_invite_one') {
       const block = needFull(); if (block) return block;
       const sent = await inviteOne(String(body.id || ''));

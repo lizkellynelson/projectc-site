@@ -63,6 +63,27 @@ const CARD_FIELDS = [
   'example_1_title', 'example_1_link', 'example_2_title', 'example_2_link',
 ];
 
+// Late extensions, set in Panel HQ Settings as one row:
+//   extensions | email|Category name|2026-12-16T15:00:00Z; email|Category|until; ...
+// Lets a judge vote in one category after the ballot closes, until that time.
+function parseExtensions(raw) {
+  const out = {};
+  String(raw || '').split(/[;\n]/).forEach((part) => {
+    const [pid, cat, until] = part.split('|').map((x) => (x || '').trim());
+    const t = Date.parse(until);
+    if (!pid || !cat || isNaN(t)) return;
+    const id = pid.toLowerCase();
+    (out[id] = out[id] || {})[cat] = t;
+  });
+  return out;
+}
+function activeExtensions(data, pid, now) {
+  const mine = parseExtensions(data.settings.extensions)[pid] || {};
+  const out = {};
+  Object.entries(mine).forEach(([cat, t]) => { if (t > now && data.ballot.byCat[cat]) out[cat] = t; });
+  return out;
+}
+
 function closesAt() {
   const t = Date.parse(process.env.P100_BALLOT_CLOSES_AT || DEFAULT_CLOSE);
   return isNaN(t) ? Date.parse(DEFAULT_CLOSE) : t;
@@ -467,6 +488,8 @@ exports.handler = async (event) => {
   if (!me || (me.status !== 'yes' && me.role !== 'chair')) { recordMiss(ip); return json(404, { error: 'not_found' }); }
   const isChair = me.role === 'chair';
   const closed = Date.now() > closesAt();
+  const ext = closed && !isChair ? activeExtensions(data, me.id, Date.now()) : {};
+  const extCats = Object.keys(ext);
   const isOpen = /^open$/i.test(data.settings.ballot_status || '') || closed;
 
   if (!isChair && !isOpen) return json(200, { not_open: true, me: { first: me.first } });
@@ -496,6 +519,8 @@ exports.handler = async (event) => {
       me: { first: me.first, name: me.name, role: me.role },
       closes_at: new Date(closesAt()).toISOString(),
       closed,
+      open_cats: extCats,
+      open_until: extCats.length ? new Date(Math.min(...Object.values(ext))).toISOString() : null,
       preview: isChair && !isOpen,
       rules: { max_in: MAX_IN, min_in: MIN_IN, max_stars: MAX_STARS, max_writeins: MAX_WRITEINS, flag_reasons: FLAG_REASONS },
       people: ballot.people,
@@ -506,12 +531,22 @@ exports.handler = async (event) => {
   }
 
   // —— Writes ——
-  if (closed) return json(423, { error: 'closed' });
+  if (closed && !extCats.length) return json(423, { error: 'closed' });
   const prev = await loadState(store, me);
   const action = body.action;
+  // After close, a judge with an extension can change only those categories.
+  const late = (next) => {
+    if (!closed) return next;
+    const base = sanitize(prev, prev, ctx);
+    extCats.forEach((cat) => { if (next.cats[cat]) base.cats[cat] = next.cats[cat]; });
+    base.flags = next.flags; base.notes = next.notes;
+    return base;
+  };
+  if (closed && ['submit', 'reopen'].includes(action) && !ext[String(body.category || '')]) return json(423, { error: 'closed' });
+  if (closed && action === 'onehome_done') return json(423, { error: 'closed' });
 
   if (action === 'save') {
-    const state = sanitize(body.state, prev, ctx);
+    const state = late(sanitize(body.state, prev, ctx));
     const saved_at = await saveState(store, me, state);
     return json(200, { ok: true, saved_at, state });
   }
@@ -519,7 +554,7 @@ exports.handler = async (event) => {
   if (action === 'submit') {
     const cat = String(body.category || '');
     if (!ballot.byCat[cat]) return json(400, { error: 'unknown_category' });
-    const state = sanitize(body.state || prev, prev, ctx);
+    const state = late(sanitize(body.state || prev, prev, ctx));
     const c = state.cats[cat];
     const ins = Object.keys(c.votes).filter((cid) => c.votes[cid] === 'in');
     if (ins.length < 1) return json(400, { error: 'none_picked' });
@@ -568,4 +603,4 @@ exports.handler = async (event) => {
 };
 
 // Exposed for local tests only.
-exports._test = { parseBallot, parsePanelists, parseRecusals, sanitize, seededOrder, voteRows, buildResults, FLAG_REASONS, _resetCache: () => { cache = null; }, parseAssignments };
+exports._test = { parseBallot, parsePanelists, parseRecusals, sanitize, seededOrder, voteRows, buildResults, FLAG_REASONS, _resetCache: () => { cache = null; }, parseAssignments, parseExtensions };

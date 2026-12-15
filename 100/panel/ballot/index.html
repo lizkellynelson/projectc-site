@@ -343,7 +343,7 @@ dialog .actions { margin-top: 1.25rem; }
   }
 
   // —— State ——
-  var D, S, R, readOnly = false, current = 'intro', openCards = {}, nudgeFor = null;
+  var D, S, R, readOnly = false, extOnly = null, current = 'intro', openCards = {}, nudgeFor = null;
   var recused = {};
 
   function catState(cat) {
@@ -353,7 +353,8 @@ dialog .actions { margin-top: 1.25rem; }
   }
   function minIn(cat) { var c = D.categories.filter(function (x) { return x.name === cat; })[0]; return (c && c.min_in) || D.rules.min_in; }
   function inCount(cat) { var v = catState(cat).votes; return Object.keys(v).filter(function (k) { return v[k] === 'in'; }).length; }
-  function frozen(cat) { return readOnly || catState(cat).status === 'submitted'; }
+  function frozen(cat) { return readOnly || (extOnly && extOnly.indexOf(cat) < 0) || catState(cat).status === 'submitted'; }
+  function canChange(cat) { return !readOnly && (!extOnly || extOnly.indexOf(cat) > -1); }
   // Assigned categories come first; the rest are optional.
   function mineCats() { return D.categories.filter(function (c) { return c.assigned !== false; }); }
   function isMine(name) { return mineCats().some(function (c) { return c.name === name; }); }
@@ -491,7 +492,7 @@ dialog .actions { margin-top: 1.25rem; }
     var rows = ids.map(function (id) {
       var p = D.people[id], cur = S.onehome[id] || '';
       var opts = p.categories.concat(['either']).map(function (c) {
-        return '<label class="opt"><input type="radio" name="oh-' + esc(id) + '" value="' + esc(c) + '" data-oh="' + esc(id) + '"' + (cur === c ? ' checked' : '') + (readOnly ? ' disabled' : '') + '><span>' + (c === 'either' ? 'Either is fine' : esc(c)) + '</span></label>';
+        return '<label class="opt"><input type="radio" name="oh-' + esc(id) + '" value="' + esc(c) + '" data-oh="' + esc(id) + '"' + (cur === c ? ' checked' : '') + (readOnly || extOnly ? ' disabled' : '') + '><span>' + (c === 'either' ? 'Either is fine' : esc(c)) + '</span></label>';
       }).join('');
       return '<div class="oh-row"><div class="n">' + esc(p.name) + '</div><div class="w">' + esc(p.work) + '</div>' +
         '<div class="oh-q">If they could be in only one category, which would it be?</div><div class="opts">' + opts + '</div></div>';
@@ -499,7 +500,7 @@ dialog .actions { margin-top: 1.25rem; }
     return '<div class="view"><span class="eyebrow-s" style="color:var(--coral-deep)">Step one</span><h2>One home</h2>' +
       '<p class="lede">' + (ids.length === 1 ? 'This person fits' : 'These ' + ids.length + ' people fit') + ' more than one category. This isn\'t a vote for or against them. Liz uses the majority answer to decide which category they count in. You\'ll still see them in every category they\'re eligible for, and you can vote for them in each.</p>' +
       '<div class="oh">' + rows + '</div>' +
-      '<div class="actions">' + (readOnly ? '' : '<button class="btn btn-coral" id="ohDone">' + (S.onehome_done_at ? 'Save changes' : 'Save and go to the first category') + ' &rarr;</button>') + '</div></div>';
+      '<div class="actions">' + (readOnly || extOnly ? '' : '<button class="btn btn-coral" id="ohDone">' + (S.onehome_done_at ? 'Save changes' : 'Save and go to the first category') + ' &rarr;</button>') + '</div></div>';
   }
 
   function factRow(label, html) { return '<dt>' + label + '</dt><dd>' + html + '</dd>'; }
@@ -600,7 +601,7 @@ dialog .actions { margin-top: 1.25rem; }
   function catView(i) {
     var cat = D.categories[i].name, c = catState(cat);
     var banner = '';
-    if (c.status === 'submitted') banner = '<div class="sub-banner"><span>Submitted. Your picks are in.</span>' + (readOnly ? '' : '<button class="btn" data-reopen="' + i + '">Reopen to change</button>') + '</div>';
+    if (c.status === 'submitted') banner = '<div class="sub-banner"><span>Submitted. Your picks are in.</span>' + (!canChange(cat) ? '' : '<button class="btn" data-reopen="' + i + '">Reopen to change</button>') + '</div>';
     else if (c.status === 'reopened') banner = '<div class="sub-banner re"><span>Reopened. Your earlier picks still count until you submit again.</span></div>';
     var cards = D.categories[i].order.map(function (id) { return cardHtml(id, cat); }).join('');
     var wis = [0, 1].map(function (n) {
@@ -625,7 +626,7 @@ dialog .actions { margin-top: 1.25rem; }
       var st = c.status === 'submitted' ? '<span class="st done">Submitted</span>' : c.status === 'reopened' ? '<span class="st re">Reopened</span>' : n ? '<span class="st open">In progress</span>' : '<span class="st none">Not started</span>';
       var ins = Object.keys(c.votes).filter(function (id) { return c.votes[id] === 'in'; }).map(function (id) { return D.people[id].name + (c.stars.indexOf(id) > -1 ? ' (starred)' : ''); });
       var flagged = cobj.order.filter(function (id) { return S.flags[id]; }).map(function (id) { return D.people[id].name; });
-      var btn = readOnly ? '' : c.status === 'submitted' ? '<button class="btn btn-ghost" data-reopen="' + i + '">Reopen</button>' : '<button class="btn btn-ghost" data-go="cat' + i + '">' + (n ? 'Finish' : 'Start') + '</button>';
+      var btn = !canChange(cat) ? '' : c.status === 'submitted' ? '<button class="btn btn-ghost" data-reopen="' + i + '">Reopen</button>' : '<button class="btn btn-ghost" data-go="cat' + i + '">' + (n ? 'Finish' : 'Start') + '</button>';
       return '<div class="rv-row"><div><h3>' + esc(cat) + '</h3></div><div style="display:flex;gap:0.5rem;align-items:center">' + st + btn + '</div>' +
         '<div class="picks"><b>' + n + ' of ' + D.rules.max_in + ' In:</b> ' + (ins.length ? esc(ins.join(', ')) : 'none yet') +
         (flagged.length ? '<br><b>You flagged:</b> ' + esc(flagged.join(', ')) : '') +
@@ -802,8 +803,14 @@ dialog .actions { margin-top: 1.25rem; }
     $('closeLine').textContent = CLOSE_FMT(data.closes_at);
     if (data.preview) $('previewBar').hidden = false;
     if (data.closed) $('closedBar').hidden = false;
+    if (data.closed && data.open_cats && data.open_cats.length) {
+      readOnly = false; extOnly = data.open_cats;
+      var until = new Date(data.open_until).toLocaleString('en-US', { weekday: 'long', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' });
+      $('closedBar').textContent = 'Voting has closed, but ' + extOnly.join(' and ') + (extOnly.length > 1 ? ' are' : ' is') + ' open for you until ' + until + ' ET.';
+    }
     var anyStarted = Object.keys(S.cats).some(function (c) { return Object.keys((S.cats[c] || {}).votes || {}).length; });
     current = anyStarted ? 'review' : 'intro';
+    if (extOnly) D.categories.forEach(function (c, i) { if (c.name === extOnly[0]) current = 'cat' + i; });
     $('loading').hidden = true; $('gate').hidden = true; $('app').hidden = false;
     render();
   }

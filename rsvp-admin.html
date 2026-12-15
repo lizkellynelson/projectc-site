@@ -264,8 +264,9 @@ video.cam { width: 100%; max-height: 300px; border: var(--rule); background: var
         var o = c.sess[s.key] || (c.sess[s.key] = { yes: 0, wait: 0 });
         if (s.status === 'yes' || s.status === 'offered') o.yes += 1; else o.wait += 1;
       });
-      if (g.wave != null && g.source !== 'crew' && g.source !== 'staff') {
-        var w = c.waves[g.wave] || (c.waves[g.wave] = { sent: 0, opened: 0, yes: 0, no: 0, wait: 0, pending: 0 });
+      var wk = g.wave != null ? g.wave : (g.invitedAt ? 'one-off' : null);
+      if (wk != null && g.source !== 'crew' && g.source !== 'staff') {
+        var w = c.waves[wk] || (c.waves[wk] = { sent: 0, opened: 0, yes: 0, no: 0, wait: 0, pending: 0 });
         if (g.invitedAt) w.sent += 1;
         if (g.openedAt) w.opened += 1;
         if (g.status === 'yes' || g.status === 'offered') w.yes += 1;
@@ -323,12 +324,12 @@ video.cam { width: 100%; max-height: 300px; border: var(--rule); background: var
       h += '<div class="bar"><span>' + esc(s.name) + (s.enabled ? '' : ' <em style="color:var(--muted)">(hidden)</em>') + '</span><span class="track">' + (cap ? '<i style="width:' + Math.min(100, Math.round(x.yes / cap * 100)) + '%"></i>' : '') + '</span><span class="n">' + x.yes + ' <small>/ ' + (cap == null ? 'no cap' : cap) + '</small>' + (x.wait ? '<br><small>+' + x.wait + ' wait</small>' : '') + '</span></div>';
     });
     h += '</div></div></div>';
-    var waves = Object.keys(c.waves).sort(function (a, b) { return a - b; });
+    var waves = Object.keys(c.waves).sort(function (a, b) { return a === 'one-off' ? 1 : b === 'one-off' ? -1 : a - b; });
     h += '<div class="panel"><h2>Waves <small>how each wave is answering</small></h2><div class="tbl-wrap"><table><thead><tr><th>Wave</th><th>Sent</th><th>Opened</th><th>Yes</th><th>Waitlist</th><th>No</th><th>No answer yet</th><th>Yes rate</th></tr></thead><tbody>';
     if (!waves.length) h += '<tr><td colspan="8" class="help">No waves yet. Add people with a wave number, then send from the Send a wave tab.</td></tr>';
     waves.forEach(function (w) {
       var x = c.waves[w]; var answered = x.yes + x.no + x.wait;
-      h += '<tr><td><b>Wave ' + esc(w) + '</b></td><td>' + x.sent + '</td><td>' + x.opened + '</td><td>' + x.yes + '</td><td>' + x.wait + '</td><td>' + x.no + '</td><td>' + x.pending + '</td><td>' + (answered ? Math.round(x.yes / answered * 100) + '%' : '') + '</td></tr>';
+      h += '<tr><td><b>' + (w === 'one-off' ? 'One-off invitations' : 'Wave ' + esc(w)) + '</b></td><td>' + x.sent + '</td><td>' + x.opened + '</td><td>' + x.yes + '</td><td>' + x.wait + '</td><td>' + x.no + '</td><td>' + x.pending + '</td><td>' + (answered ? Math.round(x.yes / answered * 100) + '%' : '') + '</td></tr>';
     });
     var left = D.event.totalCap - c.total;
     h += '</tbody></table></div><div class="pad help" style="border-top:var(--rule)"><b style="color:var(--ink)">' + Math.max(0, (D.pools.filter(function (p) { return p.key === 'guests'; })[0] || {}).cap - (c.pools.guests || {}).yes) + ' guest seats left</b> (' + left + ' across the whole room). Size the next wave against your yes rate: at 60%, every 10 invitations fill about 6 seats.</div></div>';
@@ -398,7 +399,7 @@ video.cam { width: 100%; max-height: 300px; border: var(--rule); background: var
       $('#tb').innerHTML = rows.map(function (g) {
         return '<tr class="click" data-id="' + g.id + '">' + (full() ? '<td><input type="checkbox" class="pick" data-id="' + g.id + '"' + (sel[g.id] ? ' checked' : '') + ' aria-label="Select ' + esc(g.name) + '"></td>' : '') +
           '<td class="nm"><b>' + esc(g.name || '(no name yet)') + '</b><span>' + esc([g.title, g.organization].filter(Boolean).join(', ') || g.email) + '</span></td>' +
-          '<td>' + esc(D.categories[g.category] || '') + '</td><td>' + esc(POOL_LABEL[g.pool] || g.pool) + '</td><td>' + (g.wave != null ? g.wave : '') + '</td>' +
+          '<td>' + esc(D.categories[g.category] || '') + '</td><td>' + esc(POOL_LABEL[g.pool] || g.pool) + '</td><td>' + (g.wave != null ? g.wave : g.invitedAt ? 'One-off' : '') + '</td>' +
           '<td>' + statusCell(g) + '</td>' +
           '<td>' + g.sessions.map(function (s) { var x = D.sessions.filter(function (y) { return y.key === s.key; })[0]; return '<span class="pill' + (s.status === 'yes' ? '' : ' w') + '">' + esc(SHORT[s.key] || (x ? x.name : s.key)) + (s.status === 'yes' ? '' : ' (' + s.status + ')') + '</span>'; }).join('') + '</td>' +
           '<td>' + esc(g.nominatedBy || '') + '</td><td style="white-space:nowrap">' + fmt(g.updatedAt) + '</td></tr>';
@@ -520,6 +521,7 @@ video.cam { width: 100%; max-height: 300px; border: var(--rule); background: var
           var who = q.querySelector('h3').textContent.replace(/^(Asked to come|Press|Nominated)/, '');
           if (!confirmSend(b.getAttribute('data-resend') ? 'Resend ' + who + '\u2019s invitation now?' : 'Approve ' + who + ' and email their invitation now?')) return;
           payload.sendNow = true;
+          payload.wave = ''; // one-off invitations don't get a wave number
         }
         if (payload.status === 'duplicate' && !payload.note) payload.note = 'Already invited';
         var e = q.querySelector('.qe'); if (e && payload.status === 'approved') payload.email = e.value;

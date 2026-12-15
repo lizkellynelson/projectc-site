@@ -1063,7 +1063,7 @@ exports.handler = async (event) => {
         const kindLabel = n.kind === 'request' ? 'Asked to come' : n.kind === 'press' ? 'Press request' : 'Nominated';
         await logApprovalToSheet([
           newGuest.name || n.name || '', n.org || '', newGuest.email, kindLabel, suggestedBy, n.reason || '',
-          admin.email, etDay(), newGuest.wave != null ? newGuest.wave : '',
+          admin.email, etDay(), newGuest.wave != null ? newGuest.wave : (sent ? 'One-off' : ''),
           sent ? `Invited ${etDay()}` : `Approved for wave ${newGuest.wave != null ? newGuest.wave : '?'}`, row.note || '',
         ]);
       }

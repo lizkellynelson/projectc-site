@@ -40,16 +40,16 @@ const DEFAULT_CLOSE = '2027-01-10T04:59:59Z';
 const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
 
 const CATEGORIES = [
-  ['Reaching the Next Generation', 'Creators bringing news to audiences who never picked up a paper or turned on cable news.'],
-  ['Never Set Foot in a Newsroom', 'Journalists who built their audience and their practice entirely outside traditional media.'],
-  ['Bigger Without a Newsroom', 'Journalists who left a newsroom and built something bigger on their own.'],
-  ['Local, Reinvented', 'Creators doing the work local newspapers used to do, in new forms.'],
-  ['The Beat Nobody Had', 'Creators who found a beat legacy media ignored and made it essential.'],
-  ['Creators Inside the Newsroom', 'Journalists who brought creator-style work inside a newsroom.'],
-  ['Platform Pioneers', 'Creators who figured out a platform before anyone else in news did.'],
+  ['Reaching the Next Generation', 'Creators bringing news to Gen Z and Gen Alpha, on the platforms where they already are.'],
+  ['Never Set Foot in a Newsroom', 'Journalists who built their audiences without ever working on staff in a newsroom.'],
+  ['Bigger Without a Newsroom', 'Journalists who left a newsroom and built something bigger on their own: a larger audience, more money than their staff job paid, or more impact.'],
+  ['Local, Reinvented', 'Creators covering their cities and towns in new ways, often where local news has thinned out.'],
+  ['The Beat Nobody Had', 'Creators who built a beat no newsroom was covering, for an audience nobody was serving.'],
+  ['Creators Inside the Newsroom', 'Journalists bringing creator-style work, and a following of their own, inside news organizations.'],
+  ['Platform Pioneers', "Creators inventing new ways to deliver information, on platforms and in formats news hasn't tried."],
   ['The Equippers', 'Creators who help people understand something deeply enough to act on it.'],
-  ['Democracy Messengers', 'Creators explaining how government and elections actually work.'],
-  ['On the Bubble', 'Creators doing important work who stretch the definition of journalism.'],
+  ['Democracy Messengers', 'Creators helping their communities understand how democracy, politics and government actually work.'],
+  ['On the Bubble', "Creators on the cusp. They've grown past solo work and are building media businesses of their own."],
 ];
 const CAT_NAMES = CATEGORIES.map((c) => c[0]);
 

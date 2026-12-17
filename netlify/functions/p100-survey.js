@@ -47,7 +47,7 @@ const CATEGORIES = [
   ['The Beat Nobody Had', 'Creators who found a beat legacy media ignored and made it essential.'],
   ['Creators Inside the Newsroom', 'Journalists who brought creator-style work inside a newsroom.'],
   ['Platform Pioneers', 'Creators who figured out a platform before anyone else in news did.'],
-  ['Service Journalism', 'Creators whose work helps people make real decisions about their lives.'],
+  ['The Equippers', 'Creators who help people understand something deeply enough to act on it.'],
   ['Democracy Messengers', 'Creators explaining how government and elections actually work.'],
   ['On the Bubble', 'Creators doing important work who stretch the definition of journalism.'],
 ];

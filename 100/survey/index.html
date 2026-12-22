@@ -271,7 +271,7 @@
   ];
   var NEED_STEP = { embargo: 0, name_on_list: 1, handles: 1, bio: 2, photo: 5, photo_ok: 5, contact_email: 5 };
   var NEED_LABEL = {
-    embargo: 'Agree to keep the news under wraps until Jan. 29',
+    embargo: 'Agree to keep the news under wraps until Jan. 28',
     name_on_list: 'Your name as it should appear',
     handles: 'At least one link to your work',
     bio: 'What your work is about',
@@ -391,10 +391,10 @@
       '<div class="yourcat"><span class="eyebrow-s">Your category</span><div class="cn">' + esc(me.category) + '</div>' +
       (me.category_blurb ? '<p>' + esc(me.category_blurb) + '</p>' : '') + pair + '</div>' +
       '<div class="tenby"><h3>Ten lists of ten</h3><p class="sub">The Project C 100 is 10 lists of 10 names, each one a category of creator journalists people should be watching. An advisory panel chose them from public nominations. The list isn\'t ranked.</p><div class="grid10">' + grid + '</div></div>' +
-      '<div class="prose"><p>The list goes public on <b>Jan. 29, 2027</b>, at Columbia University\'s Independent Media Summit, with an exclusive piece in the <i>Columbia Journalism Review</i>.</p>' +
+      '<div class="prose"><p>The list goes public on <b>Jan. 28, 2027</b>.</p>' +
       '<p>This survey takes about 10 minutes. It gives us what we need for your entry on the list, plus a few numbers we\'ll only use in aggregate, so the field can finally see what this work looks like. Everything saves as you go, and you can come back to this link and change your answers until <b>' + closeDate() + '</b>.</p></div>' +
-      '<div class="embargo" id="q-embargo"><b>Embargoed until Jan. 29</b><p>Please keep this news to yourself and the people closest to you until the list is public. No posts, no announcements, and nothing to other press before then.</p>' +
-      '<label><input type="checkbox" data-f="embargo_ok"' + (A.embargo_ok ? ' checked' : '') + '> I\'ll keep it under wraps until Jan. 29.</label></div>' +
+      '<div class="embargo" id="q-embargo"><b>Embargoed until Jan. 28</b><p>Please keep this news to yourself and the people closest to you until the list is public. No posts, no announcements, and nothing to other press before then.</p>' +
+      '<label><input type="checkbox" data-f="embargo_ok"' + (A.embargo_ok ? ' checked' : '') + '> I\'ll keep it under wraps until Jan. 28.</label></div>' +
       navBtns('Start') + '</section>';
   };
 
@@ -476,12 +476,12 @@
       '<div class="meta" id="photoMeta">' + (ph ? 'Uploaded' + (ph.w ? ' · ' + ph.w + ' &times; ' + ph.h + ' pixels' : '') + (small ? '<br><span class="warn">This one\'s a little small for print. A bigger version would help, if you have one.</span>' : '') : 'JPG or PNG, at least 1,200 pixels on the short side if you can. Shoulders up works best.') + '</div>' +
       '<div class="sub-q"><label class="small" for="pl">Or paste a link to a high-res version (Google Drive, Dropbox, your press kit)</label>' + text('photo_link', 'url', 'https://', ' id="pl"') + '</div>' +
       '<div class="sub-q"><label class="small" for="pc">Photo credit, if any</label>' + text('photo_credit', 'text', 'e.g. Photo by Jane Smith', ' id="pc"') + '</div>' +
-      '<div class="sub-q"><label class="check"><input type="checkbox" data-f="photo_ok"' + (A.photo_ok ? ' checked' : '') + '> Project C can use this photo with the list, in coverage of the list and at the Jan. 29 launch.</label></div>' +
+      '<div class="sub-q"><label class="check"><input type="checkbox" data-f="photo_ok"' + (A.photo_ok ? ' checked' : '') + '> Project C can use this photo with the list, in coverage of the list and at the Jan. 28 launch.</label></div>' +
       '</div></div>';
     return '<section class="view"><h2>Your list page</h2><p class="lede">Your photo, plus a few things only we need.</p>' + whoKey() +
       q({ id: 'photo', need: (missingNow.indexOf('photo') >= 0 ? 'photo' : 'photo_ok'), label: 'Your headshot', vis: 'pub', body: photoBody }) +
       q({ id: 'pron', label: 'How do you say your name?', optional: true, help: 'For anyone introducing you at the launch or saying your name on air. Spell it out however makes sense, like "KAIR-en LAND-min."', vis: 'us', body: text('pronunciation', 'text', '') }) +
-      q({ id: 'email', need: 'contact_email', label: 'The best email to reach you', help: 'For launch details and anything we need to check before Jan. 29.', vis: 'us', body: text('contact_email', 'email', 'you@example.com') }) +
+      q({ id: 'email', need: 'contact_email', label: 'The best email to reach you', help: 'For launch details and anything we need to check before Jan. 28.', vis: 'us', body: text('contact_email', 'email', 'you@example.com') }) +
       q({ id: 'anything', label: 'Anything else we should know?', optional: true, vis: 'us', body: '<textarea data-f="anything">' + esc(A.anything) + '</textarea>' }) +
       navBtns('Review') + '</section>';
   };
@@ -492,7 +492,7 @@
     if (A.submitted_at && !m.length) {
       body = '<div class="done-card"><h3>You\'re all set</h3><p>Thank you. We have everything we need for your entry.</p>' +
         '<p>You can come back to this link and change anything until ' + closeDate() + '. Changes save on their own, so there\'s nothing to resend.</p>' +
-        '<p>Remember, it\'s under wraps until Jan. 29. We\'ll be in touch before then with launch details. In the meantime, questions go to <a href="mailto:liz@projectc.com">liz@projectc.com</a>.</p><p>- Liz</p></div>';
+        '<p>Remember, it\'s under wraps until Jan. 28. We\'ll be in touch before then with launch details. In the meantime, questions go to <a href="mailto:liz@projectc.com">liz@projectc.com</a>.</p><p>- Liz</p></div>';
     } else if (m.length) {
       body = '<p class="lede">Almost there. A few things are still needed before you send it. Everything else is optional.</p><ul class="todo">' +
         m.map(function (k) { return '<li><span>' + NEED_LABEL[k] + '</span><button type="button" data-go="' + NEED_STEP[k] + '" data-focus="' + k + '">Fix</button></li>'; }).join('') + '</ul>' +

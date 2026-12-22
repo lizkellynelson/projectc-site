@@ -105,6 +105,7 @@
 .q input[type=text], .q input[type=url], .q input[type=email], .q input[type=number], .q select, .q textarea {
   width: 100%; font: inherit; font-size: 1rem; border: 1.5px solid var(--ink); padding: 0.65rem 0.75rem; background: var(--white); color: var(--ink); border-radius: 0; }
 .q textarea { min-height: 140px; line-height: 1.6; resize: vertical; }
+.q textarea.short { min-height: 90px; }
 .q input:focus, .q select:focus, .q textarea:focus { outline: 3px solid var(--cyan); outline-offset: 1px; }
 .q .count { font-size: 0.8rem; color: var(--muted); margin-top: 0.35rem; text-align: right; }
 .q .count.over { color: var(--magenta); font-weight: 700; }
@@ -262,17 +263,18 @@
   var STEPS = [
     { id: 'welcome', label: 'Welcome' },
     { id: 'you', label: 'About you' },
+    { id: 'what', label: 'What you do' },
     { id: 'work', label: 'Your work' },
     { id: 'totals', label: 'The big picture' },
     { id: 'page', label: 'Your list page' },
     { id: 'review', label: 'Review & send' },
   ];
-  var NEED_STEP = { embargo: 0, name_on_list: 1, handles: 1, bio: 4, photo: 4, photo_ok: 4, contact_email: 4 };
+  var NEED_STEP = { embargo: 0, name_on_list: 1, handles: 1, bio: 2, photo: 5, photo_ok: 5, contact_email: 5 };
   var NEED_LABEL = {
     embargo: 'Agree to keep the news under wraps until Jan. 29',
     name_on_list: 'Your name as it should appear',
     handles: 'At least one link to your work',
-    bio: 'A short bio',
+    bio: 'What your work is about',
     photo: 'A headshot (upload, or a link to one)',
     photo_ok: 'Permission to use your headshot',
     contact_email: 'The best email to reach you',
@@ -288,7 +290,7 @@
       paying: '', paying_public: false, launched: '', newsroom: '', newsroom_where: '', team: '', team_size: '',
       revenue: [], revenue_primary: '', ethics: '', ethics_url: '',
       income: '', insurance: '', agent: '', agent_contact: '', gender: '', gender_self: '', race: [], race_self: '', lgbtq: '', age: '',
-      bio: '', photo_ok: false, photo_credit: '', photo_link: '', pronunciation: '', contact_email: '', anything: '',
+      bio: '', audience: '', impact: '', goal: '', goal_quote_ok: false, photo_ok: false, photo_credit: '', photo_link: '', pronunciation: '', contact_email: '', anything: '',
       photo: null, submitted_at: '',
     };
   }
@@ -412,8 +414,21 @@
       q({ id: 'pronouns', label: 'Pronouns', optional: true, vis: 'pub', body: text('pronouns', 'text', 'e.g. she/her') }) +
       q({ id: 'location', label: 'Where you\'re based', help: 'City and country is plenty.', vis: 'pub', body: text('location', 'text', 'City, country') }) +
       q({ id: 'primary', label: 'The one link you\'d want people to click', help: 'Usually your newsletter, channel or website.', vis: 'pub', body: text('primary_link', 'url', 'https://') }) +
-      q({ id: 'handles', need: 'handles', label: 'Where you publish, and how many people follow you there', help: 'Add a row for each platform you\'d like linked. Round numbers are fine. We\'ll print them with this month\'s date so nobody thinks they\'re stale.', vis: 'pub',
+      q({ id: 'handles', need: 'handles', label: 'Where you publish, and how many people follow you there', help: 'Add a row for each platform you\'d like linked. Round numbers are fine. We\'ll print them as of January 2027 so nobody thinks they\'re stale.', vis: 'pub',
         body: '<div class="hhead"><span>Platform</span><span>Link</span><span>Followers</span><span></span></div><div class="handles">' + rows + '</div><button type="button" class="addrow" data-add="1">+ Add a platform</button>' }) +
+      navBtns() + '</section>';
+  };
+
+  VIEWS.what = function () {
+    var w = words(A.bio);
+    return '<section class="view"><h2>What you do</h2><p class="lede">This is the heart of your list page: what your work is and who it\'s for, in your own words.</p>' + whoKey() +
+      q({ id: 'bio', need: 'bio', label: 'What your work is about', help: 'About 75 words, written in the third person. What you cover and what makes it yours.', vis: 'pub',
+        body: '<textarea data-f="bio" placeholder="Jane Smith covers…">' + esc(A.bio) + '</textarea><div class="count' + (w > 100 ? ' over' : '') + '" id="bioCount">' + w + ' words' + (w > 100 ? ' · we may trim this' : '') + '</div>' }) +
+      q({ id: 'audience', label: 'Who is your work for, and why do they turn to you?', optional: true, help: 'What do you offer them that nobody else does? A sentence or two is plenty.', vis: 'pub', body: '<textarea data-f="audience" class="short">' + esc(A.audience) + '</textarea>' }) +
+      '<div class="zone"><h3>' + VIS.us + ' Two more, if you have a minute</h3><p>Our selection panel suggested these. Both are optional, so skip either one.</p></div>' +
+      q({ id: 'impact', label: 'How do you define impact for your work, and how do you measure it?', optional: true, vis: 'us', body: '<textarea data-f="impact" class="short">' + esc(A.impact) + '</textarea>' }) +
+      q({ id: 'goal', label: 'What\'s one goal you\'ve set for your business in the new year?', optional: true, vis: 'us', body: '<textarea data-f="goal" class="short">' + esc(A.goal) + '</textarea>' +
+        '<div class="sub-q"><label class="check"><input type="checkbox" data-f="goal_quote_ok"' + (A.goal_quote_ok ? ' checked' : '') + '> It\'s fine to quote this in coverage of the list.</label></div>' }) +
       navBtns() + '</section>';
   };
 
@@ -463,11 +478,8 @@
       '<div class="sub-q"><label class="small" for="pc">Photo credit, if any</label>' + text('photo_credit', 'text', 'e.g. Photo by Jane Smith', ' id="pc"') + '</div>' +
       '<div class="sub-q"><label class="check"><input type="checkbox" data-f="photo_ok"' + (A.photo_ok ? ' checked' : '') + '> Project C can use this photo with the list, in coverage of the list and at the Jan. 29 launch.</label></div>' +
       '</div></div>';
-    var w = words(A.bio);
-    return '<section class="view"><h2>Your list page</h2><p class="lede">This is what readers will see next to your name, plus a few things only we need.</p>' + whoKey() +
+    return '<section class="view"><h2>Your list page</h2><p class="lede">Your photo, plus a few things only we need.</p>' + whoKey() +
       q({ id: 'photo', need: (missingNow.indexOf('photo') >= 0 ? 'photo' : 'photo_ok'), label: 'Your headshot', vis: 'pub', body: photoBody }) +
-      q({ id: 'bio', need: 'bio', label: 'A short bio', help: 'About 75 words, written in the third person. What you cover, who it\'s for and what makes it yours.', vis: 'pub',
-        body: '<textarea data-f="bio" placeholder="Jane Smith covers…">' + esc(A.bio) + '</textarea><div class="count' + (w > 100 ? ' over' : '') + '" id="bioCount">' + w + ' words' + (w > 100 ? ' · we may trim this' : '') + '</div>' }) +
       q({ id: 'pron', label: 'How do you say your name?', optional: true, help: 'For anyone introducing you at the launch or saying your name on air. Spell it out however makes sense, like "KAIR-en LAND-min."', vis: 'us', body: text('pronunciation', 'text', '') }) +
       q({ id: 'email', need: 'contact_email', label: 'The best email to reach you', help: 'For launch details and anything we need to check before Jan. 29.', vis: 'us', body: text('contact_email', 'email', 'you@example.com') }) +
       q({ id: 'anything', label: 'Anything else we should know?', optional: true, vis: 'us', body: '<textarea data-f="anything">' + esc(A.anything) + '</textarea>' }) +
@@ -500,7 +512,7 @@
   }
   function stepDone(i) {
     var m = clientMissing(A);
-    if (i === 5) return !!A.submitted_at && !m.length;
+    if (i === STEPS.length - 1) return !!A.submitted_at && !m.length;
     return !m.some(function (k) { return NEED_STEP[k] === i; });
   }
   function renderSteps() {
@@ -632,7 +644,7 @@
     $('loading').hidden = true; $('app').hidden = false;
     $('closedBar').hidden = !closed;
     if (data.me.test) { $('previewBar').hidden = false; $('previewBar').textContent = 'Test link. Answers here save for real, so clear them out before the real links go out.'; }
-    if (A.embargo_ok) maxSeen = 5;
+    if (A.embargo_ok) maxSeen = STEPS.length - 1;
     step = A.submitted_at ? 5 : 0;
     render(false);
   }

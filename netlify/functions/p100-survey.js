@@ -74,7 +74,7 @@ const RESP_COLS = [
   'brand', 'pronouns', 'location', 'primary_link', 'handles', 'followers_total', 'followers_as_of',
   'paying_subscribers', 'show_paying_on_list', 'year_launched', 'newsroom_background', 'newsroom_where',
   'solo_or_team', 'team_size', 'revenue_sources', 'revenue_primary', 'ethics_policy',
-  'bio', 'headshot', 'headshot_permission', 'photo_credit', 'hires_photo_link',
+  'bio', 'audience', 'impact', 'new_year_goal', 'goal_quote_ok', 'headshot', 'headshot_permission', 'photo_credit', 'hires_photo_link',
   'pronunciation', 'contact_email', 'agent_contact', 'anything_else',
   'TOTALS ONLY >', 'income_band', 'liability_insurance', 'has_agent_or_manager',
   'gender', 'race_ethnicity', 'lgbtqia', 'age_range',
@@ -305,6 +305,10 @@ function sanitize(input, prev) {
   out.age = pick(s.age, AGE);
 
   out.bio = longStr(s.bio, 900);
+  out.audience = longStr(s.audience, 900);
+  out.impact = longStr(s.impact, 2000);
+  out.goal = longStr(s.goal, 900);
+  out.goal_quote_ok = !!s.goal_quote_ok;
   out.photo_ok = !!s.photo_ok;
   out.photo_credit = str(s.photo_credit, 120);
   out.photo_link = url(s.photo_link);
@@ -342,7 +346,7 @@ function responseRow(h, a, status) {
     year_launched: a.launched, newsroom_background: a.newsroom, newsroom_where: a.newsroom_where,
     solo_or_team: a.team, team_size: a.team_size, revenue_sources: a.revenue.join('; '), revenue_primary: a.revenue_primary,
     ethics_policy: a.ethics === 'link' ? a.ethics_url : (a.ethics === 'none' ? 'none posted' : ''),
-    bio: a.bio, headshot: a.photo ? `uploaded ${a.photo.w && a.photo.h ? a.photo.w + 'x' + a.photo.h : ''}`.trim() : '',
+    bio: a.bio, audience: a.audience, impact: a.impact, new_year_goal: a.goal, goal_quote_ok: a.goal ? (a.goal_quote_ok ? 'yes' : 'no') : '', headshot: a.photo ? `uploaded ${a.photo.w && a.photo.h ? a.photo.w + 'x' + a.photo.h : ''}`.trim() : '',
     headshot_permission: a.photo_ok ? 'yes' : 'no', photo_credit: a.photo_credit, hires_photo_link: a.photo_link,
     pronunciation: a.pronunciation, contact_email: a.contact_email, agent_contact: a.agent_contact, anything_else: a.anything,
     'TOTALS ONLY >': '', income_band: a.income, liability_insurance: a.insurance, has_agent_or_manager: a.agent,

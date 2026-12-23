@@ -263,13 +263,13 @@
   var STEPS = [
     { id: 'welcome', label: 'Welcome' },
     { id: 'you', label: 'About you' },
-    { id: 'what', label: 'What you do' },
+    { id: 'what', label: 'Your list page' },
     { id: 'work', label: 'Your work' },
     { id: 'totals', label: 'The big picture' },
-    { id: 'page', label: 'Your list page' },
+    { id: 'page', label: 'Last details' },
     { id: 'review', label: 'Review & send' },
   ];
-  var NEED_STEP = { embargo: 0, name_on_list: 1, handles: 1, bio: 2, photo: 5, photo_ok: 5, contact_email: 5 };
+  var NEED_STEP = { embargo: 0, name_on_list: 1, handles: 1, bio: 2, photo: 2, photo_ok: 2, contact_email: 1 };
   var NEED_LABEL = {
     embargo: 'Agree to keep the news under wraps until Jan. 28',
     name_on_list: 'Your name as it should appear',
@@ -414,6 +414,7 @@
       q({ id: 'pronouns', label: 'Pronouns', optional: true, vis: 'pub', body: text('pronouns', 'text', 'e.g. she/her') }) +
       q({ id: 'location', label: 'Where you\'re based', help: 'City and country is plenty.', vis: 'pub', body: text('location', 'text', 'City, country') }) +
       q({ id: 'primary', label: 'The one link you\'d want people to click', help: 'Usually your newsletter, channel or website.', vis: 'pub', body: text('primary_link', 'url', 'https://') }) +
+      q({ id: 'email', need: 'contact_email', label: 'The best email to reach you', help: 'For launch details and anything we need to check before Jan. 28.', vis: 'us', body: text('contact_email', 'email', 'you@example.com') }) +
       q({ id: 'handles', need: 'handles', label: 'Where you publish, and how many people follow you there', help: 'Add a row for each platform you\'d like linked. Round numbers are fine. We\'ll print them as of January 2027 so nobody thinks they\'re stale.', vis: 'pub',
         body: '<div class="hhead"><span>Platform</span><span>Link</span><span>Followers</span><span></span></div><div class="handles">' + rows + '</div><button type="button" class="addrow" data-add="1">+ Add a platform</button>' }) +
       navBtns() + '</section>';
@@ -421,9 +422,20 @@
 
   VIEWS.what = function () {
     var w = words(A.bio);
-    return '<section class="view"><h2>What you do</h2><p class="lede">This is the heart of your list page: what your work is and who it\'s for, in your own words.</p>' + whoKey() +
+    var ph = A.photo;
+    var bg = ph ? (LOCAL ? (A._localPhoto || '') : ENDPOINT + '?k=' + encodeURIComponent(key) + '&photo=1&v=' + encodeURIComponent(ph.at)) : (A._localPhoto || '');
+    var small = ph && ph.w && Math.min(ph.w, ph.h) < 800;
+    var photoBody = '<div class="photo"><div class="frame" id="frame" style="' + (bg ? 'background-image:url(\'' + esc(bg) + '\')' : '') + '">' + (bg ? '' : 'No photo yet') + '</div><div>' +
+      '<div class="btns"><button type="button" class="btn" data-photo="pick">' + (ph ? 'Replace photo' : 'Upload a photo') + '</button>' + (ph ? '<button type="button" class="btn" data-photo="remove">Remove</button>' : '') + '</div>' +
+      '<div class="meta" id="photoMeta">' + (ph ? 'Uploaded' + (ph.w ? ' · ' + ph.w + ' &times; ' + ph.h + ' pixels' : '') + (small ? '<br><span class="warn">This one\'s a little small for print. A bigger version would help, if you have one.</span>' : '') : 'JPG or PNG, at least 1,200 pixels on the short side if you can. Shoulders up works best.') + '</div>' +
+      '<div class="sub-q"><label class="small" for="pl">Or paste a link to a high-res version (Google Drive, Dropbox, your press kit)</label>' + text('photo_link', 'url', 'https://', ' id="pl"') + '</div>' +
+      '<div class="sub-q"><label class="small" for="pc">Photo credit, if any</label>' + text('photo_credit', 'text', 'e.g. Photo by Jane Smith', ' id="pc"') + '</div>' +
+      '<div class="sub-q"><label class="check"><input type="checkbox" data-f="photo_ok"' + (A.photo_ok ? ' checked' : '') + '> Project C can use this photo with the list, in coverage of the list and at the Jan. 28 launch.</label></div>' +
+      '</div></div>';
+    return '<section class="view"><h2>Your list page</h2><p class="lede">This is the heart of your entry on the list: your photo, and what your work is about in your own words.</p>' + whoKey() +
       q({ id: 'bio', need: 'bio', label: 'What your work is about', help: 'About 75 words, written in the third person. What you cover and what makes it yours.', vis: 'pub',
         body: '<textarea data-f="bio" placeholder="Jane Smith covers…">' + esc(A.bio) + '</textarea><div class="count' + (w > 100 ? ' over' : '') + '" id="bioCount">' + w + ' words' + (w > 100 ? ' · we may trim this' : '') + '</div>' }) +
+      q({ id: 'photo', need: (missingNow.indexOf('photo') >= 0 ? 'photo' : 'photo_ok'), label: 'Your headshot', vis: 'pub', body: photoBody }) +
       q({ id: 'audience', label: 'Who is your work for, and why do they turn to you?', optional: true, help: 'What do you offer them that nobody else does? A sentence or two is plenty.', vis: 'pub', body: '<textarea data-f="audience" class="short">' + esc(A.audience) + '</textarea>' }) +
       '<div class="zone"><h3>' + VIS.us + ' Two more, if you have a minute</h3><p>Our selection panel suggested these. Both are optional, so skip either one.</p></div>' +
       q({ id: 'impact', label: 'How do you define impact for your work, and how do you measure it?', optional: true, vis: 'us', body: '<textarea data-f="impact" class="short">' + esc(A.impact) + '</textarea>' }) +
@@ -468,20 +480,8 @@
   };
 
   VIEWS.page = function () {
-    var ph = A.photo;
-    var bg = ph ? (LOCAL ? (A._localPhoto || '') : ENDPOINT + '?k=' + encodeURIComponent(key) + '&photo=1&v=' + encodeURIComponent(ph.at)) : (A._localPhoto || '');
-    var small = ph && ph.w && Math.min(ph.w, ph.h) < 800;
-    var photoBody = '<div class="photo"><div class="frame" id="frame" style="' + (bg ? 'background-image:url(\'' + esc(bg) + '\')' : '') + '">' + (bg ? '' : 'No photo yet') + '</div><div>' +
-      '<div class="btns"><button type="button" class="btn" data-photo="pick">' + (ph ? 'Replace photo' : 'Upload a photo') + '</button>' + (ph ? '<button type="button" class="btn" data-photo="remove">Remove</button>' : '') + '</div>' +
-      '<div class="meta" id="photoMeta">' + (ph ? 'Uploaded' + (ph.w ? ' · ' + ph.w + ' &times; ' + ph.h + ' pixels' : '') + (small ? '<br><span class="warn">This one\'s a little small for print. A bigger version would help, if you have one.</span>' : '') : 'JPG or PNG, at least 1,200 pixels on the short side if you can. Shoulders up works best.') + '</div>' +
-      '<div class="sub-q"><label class="small" for="pl">Or paste a link to a high-res version (Google Drive, Dropbox, your press kit)</label>' + text('photo_link', 'url', 'https://', ' id="pl"') + '</div>' +
-      '<div class="sub-q"><label class="small" for="pc">Photo credit, if any</label>' + text('photo_credit', 'text', 'e.g. Photo by Jane Smith', ' id="pc"') + '</div>' +
-      '<div class="sub-q"><label class="check"><input type="checkbox" data-f="photo_ok"' + (A.photo_ok ? ' checked' : '') + '> Project C can use this photo with the list, in coverage of the list and at the Jan. 28 launch.</label></div>' +
-      '</div></div>';
-    return '<section class="view"><h2>Your list page</h2><p class="lede">Your photo, plus a few things only we need.</p>' + whoKey() +
-      q({ id: 'photo', need: (missingNow.indexOf('photo') >= 0 ? 'photo' : 'photo_ok'), label: 'Your headshot', vis: 'pub', body: photoBody }) +
+    return '<section class="view"><h2>Last details</h2><p class="lede">A couple of things only we need. Both are optional.</p>' + whoKey() +
       q({ id: 'pron', label: 'How do you say your name?', optional: true, help: 'For anyone introducing you at the launch or saying your name on air. Spell it out however makes sense, like "KAIR-en LAND-min."', vis: 'us', body: text('pronunciation', 'text', '') }) +
-      q({ id: 'email', need: 'contact_email', label: 'The best email to reach you', help: 'For launch details and anything we need to check before Jan. 28.', vis: 'us', body: text('contact_email', 'email', 'you@example.com') }) +
       q({ id: 'anything', label: 'Anything else we should know?', optional: true, vis: 'us', body: '<textarea data-f="anything">' + esc(A.anything) + '</textarea>' }) +
       navBtns('Review') + '</section>';
   };

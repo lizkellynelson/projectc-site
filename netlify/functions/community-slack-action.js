@@ -18,6 +18,8 @@
 //   - Inserts a membership row in Supabase
 //   - Sends a welcome email via Resend
 //   - Updates the Slack message to replace the buttons with a status line
+//   - Adds the member to the newsletter (beehiiv) and tags them
+//     "project c member", which feeds the Project C Members segment
 //
 // The rejection flow:
 //   - Updates the application row with reason + reviewer
@@ -40,6 +42,13 @@ const SUPABASE_URL           = process.env.SUPABASE_COMMUNITY_URL;
 const SUPABASE_SECRET_KEY    = process.env.SUPABASE_COMMUNITY_SECRET_KEY;
 const RESEND_API_KEY         = process.env.RESEND_API_KEY;
 const SLACK_COMMUNITY_INVITE_LINK = process.env.SLACK_COMMUNITY_INVITE_LINK;
+
+// Newsletter (beehiiv). BEEHIIV_API_KEY is already set on Netlify for the
+// other signup functions. The tag feeds the "Project C Members" segment
+// (seg_85e6d809-0c66-49c1-94fe-7d21303f16e8).
+const BEEHIIV_API_KEY  = process.env.BEEHIIV_API_KEY;
+const BEEHIIV_SUBS_URL = 'https://api.beehiiv.com/v2/publications/pub_e067ba51-b52d-4f16-9459-58681134dfb6/subscriptions';
+const MEMBER_TAG       = 'project c member';
 
 // Stripe test-mode Price IDs — stored as a JSON env var so they can be
 // swapped to live-mode IDs without a code change.
@@ -100,6 +109,73 @@ async function sendEmail({ to, subject, html }) {
   const data = await res.json();
   if (data.error) console.error('Resend error:', data.error);
   return data;
+}
+
+// Put a newly approved member on the newsletter and in the member segment.
+// Looks them up first and never re-subscribes someone who unsubscribed.
+// Never throws: returns { newsletter, tagged } so the caller can report it.
+//   newsletter: subscribed | already_subscribed | previously_unsubscribed | failed
+async function addMemberToNewsletter(email) {
+  const result = { newsletter: 'failed', tagged: false };
+  if (!BEEHIIV_API_KEY) {
+    console.error('Newsletter opt-in: BEEHIIV_API_KEY not set');
+    return result;
+  }
+  const headers = {
+    Authorization: `Bearer ${BEEHIIV_API_KEY}`,
+    'Content-Type': 'application/json',
+  };
+  try {
+    let sub = null;
+    const look = await fetch(`${BEEHIIV_SUBS_URL}/by_email/${encodeURIComponent(email)}`, {
+      headers,
+      signal: AbortSignal.timeout(3000),
+    });
+    if (look.ok) {
+      sub = (await look.json()).data || null;
+    } else if (look.status !== 404) {
+      console.warn('Newsletter opt-in: beehiiv lookup returned', look.status);
+    }
+
+    if (sub && sub.id) {
+      result.newsletter =
+        sub.status === 'inactive' ? 'previously_unsubscribed' : 'already_subscribed';
+    } else {
+      const res = await fetch(BEEHIIV_SUBS_URL, {
+        method: 'POST',
+        headers,
+        signal: AbortSignal.timeout(3000),
+        body: JSON.stringify({
+          email,
+          reactivate_existing: false,
+          send_welcome_email: false, // they already get the community welcome email
+          utm_source: 'projectc.com',
+          utm_medium: 'website',
+          utm_campaign: 'community-membership',
+        }),
+      });
+      if (!res.ok) {
+        console.error('Newsletter opt-in: beehiiv create failed', res.status);
+        return result;
+      }
+      sub = (await res.json()).data || null;
+      if (!sub || !sub.id) return result;
+      result.newsletter =
+        sub.status === 'inactive' ? 'previously_unsubscribed' : 'subscribed';
+    }
+
+    const tag = await fetch(`${BEEHIIV_SUBS_URL}/${sub.id}/tags`, {
+      method: 'POST',
+      headers,
+      signal: AbortSignal.timeout(3000),
+      body: JSON.stringify({ tags: [MEMBER_TAG] }),
+    });
+    result.tagged = tag.ok;
+    if (!tag.ok) console.error('Newsletter opt-in: member tag failed', tag.status);
+  } catch (err) {
+    console.error('Newsletter opt-in error:', err && err.message);
+  }
+  return result;
 }
 
 function escapeSlackText(s) {
@@ -477,6 +553,26 @@ async function handleApproval({
     text: `Application from ${app.name} approved by ${reviewerName}`,
     blocks: buildResolvedMessageBlocks(app, statusLine),
   });
+
+  // 7. Newsletter + member segment. Last on purpose, so a slow or failed
+  // beehiiv call can never hold up an approval. Only speaks up in the Slack
+  // thread when someone needs to do something.
+  const optIn = await addMemberToNewsletter(app.email);
+  let optInNote = null;
+  if (optIn.newsletter === 'failed') {
+    optInNote = `Approved, but I couldn't add ${escapeSlackText(app.email)} to the newsletter. Please add them in beehiiv and tag them "${MEMBER_TAG}".`;
+  } else if (optIn.newsletter === 'previously_unsubscribed') {
+    optInNote = `${escapeSlackText(app.email)} unsubscribed from the newsletter in the past, so I left them off. If they want it, they can sign up again.`;
+  } else if (!optIn.tagged) {
+    optInNote = `${escapeSlackText(app.email)} is on the newsletter, but the "${MEMBER_TAG}" tag didn't go through. Please add it in beehiiv.`;
+  }
+  if (optInNote) {
+    await slackApi('chat.postMessage', {
+      channel: channelId,
+      thread_ts: messageTs,
+      text: optInNote,
+    });
+  }
 }
 
 // ======================================================================

@@ -644,6 +644,7 @@ section[id] { scroll-margin-top: 56px; }
       </div>
       <div class="cw-req-f"><label for="rqOrg">Organization, outlet or handle</label><input id="rqOrg" type="text" autocomplete="organization"></div>
       <div class="cw-req-f"><label for="rqWhy">Why do you want to be in the room? <span>(a line or two)</span></label><textarea id="rqWhy" maxlength="600"></textarea></div>
+      <div class="cw-req-f"><label for="rqHeard">How did you hear about this? <span>(optional)</span></label><input id="rqHeard" type="text" maxlength="300" placeholder="If someone shared it, tell us who" autocomplete="off"></div>
       <div class="cw-hp" aria-hidden="true"><label for="rqWebsite">Leave this empty</label><input id="rqWebsite" type="text" tabindex="-1" autocomplete="off"></div>
       <p class="cw-sign-msg" id="rqMsg" role="status" aria-live="polite"></p>
       <button type="submit" class="btn btn-fill" id="rqBtn">Request an invitation <svg viewBox="0 0 18 12" aria-hidden="true" style="width:18px;height:12px"><path d="M0 6h16M11 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
@@ -765,6 +766,26 @@ section[id] { scroll-margin-top: 56px; }
   var msg = document.getElementById('rqMsg');
   var btn = document.getElementById('rqBtn');
   function v(id) { return (document.getElementById(id).value || '').trim(); }
+
+  // How this visit started: the site or app that linked here and any utm tags.
+  // Kept for this tab only, so wandering to another page and back doesn't lose it.
+  function arrival() {
+    var q = new URLSearchParams(location.search), a = {}, saved = null;
+    ['utm_source', 'utm_medium', 'utm_campaign'].forEach(function (k) { if (q.get(k)) a[k] = q.get(k); });
+    if (document.referrer) a.referrer = document.referrer;
+    // Apps often hide the referrer, but their built-in browsers name themselves.
+    var apps = [['Threads', /Barcelona/], ['Instagram', /Instagram/], ['Facebook', /FBAN|FBAV/], ['TikTok', /TikTok|musical_ly|BytedanceWebview/i], ['LinkedIn', /LinkedInApp/], ['X', /Twitter for/], ['Snapchat', /Snapchat/]];
+    apps.some(function (x) { if (x[1].test(navigator.userAgent)) { a.app = x[0]; return true; } });
+    var fromOutside = a.utm_source || (a.referrer && !/^https?:\/\/(www\.)?projectc\.(com|biz)(\/|$)/i.test(a.referrer));
+    try {
+      saved = JSON.parse(sessionStorage.getItem('cwArrival') || 'null');
+      if (saved && !fromOutside) return saved;
+      sessionStorage.setItem('cwArrival', JSON.stringify(a));
+    } catch (_) {}
+    return a;
+  }
+  var cameFrom = arrival();
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     msg.textContent = '';
@@ -773,7 +794,7 @@ section[id] { scroll-margin-top: 56px; }
     btn.disabled = true;
     fetch('https://projectc.com/.netlify/functions/rsvp', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'request_invite', path: 'covering-washington', name: v('rqName'), email: v('rqEmail'), org: v('rqOrg'), reason: v('rqWhy'), website: v('rqWebsite'), elapsed: Date.now() - started })
+      body: JSON.stringify({ action: 'request_invite', path: 'covering-washington', name: v('rqName'), email: v('rqEmail'), org: v('rqOrg'), reason: v('rqWhy'), heard: v('rqHeard'), cameFrom: cameFrom, website: v('rqWebsite'), elapsed: Date.now() - started })
     }).then(function (r) { if (r.status === 429) throw new Error('Too many tries from this network. Wait a few minutes, or email coveringwashington@projectc.com.'); return r.json(); }).then(function (d) {
       if (!d.ok) throw new Error(d.reason === 'invalid_email' ? 'Please enter a valid email address.' : (d.error || 'Something went wrong.'));
       form.hidden = true; document.getElementById('rqDone').hidden = false;

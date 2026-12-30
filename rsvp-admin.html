@@ -477,6 +477,21 @@ video.cam { width: 100%; max-height: 300px; border: var(--rule); background: var
   }
 
   // ---------------- queue ----------------
+  // Plain-English version of how a public request reached the page.
+  function cameFromText(c) {
+    var names = [[/(^|\.)instagram\.com$/, 'Instagram'], [/(^|\.)threads\.(net|com)$/, 'Threads'], [/(^|\.)facebook\.com$/, 'Facebook'], [/(^|\.)tiktok\.com$/, 'TikTok'], [/(^|\.)(linkedin\.com|lnkd\.in)$/, 'LinkedIn'], [/^(t\.co|(.+\.)?(x|twitter)\.com)$/, 'X'], [/(^|\.)bsky\.app$/, 'Bluesky'], [/(^|\.)youtube\.com$/, 'YouTube'], [/(^|\.)reddit\.com$/, 'Reddit'], [/(^|\.)substack\.com$/, 'Substack'], [/^mail\.|(^|\.)outlook\./, 'an email'], [/(^|\.)slack\.com$/, 'Slack'], [/^(www\.)?google\./, 'a Google search'], [/(^|\.)bing\.com$/, 'a Bing search'], [/^(www\.)?projectc\.(com|biz)$/, 'another page on projectc.com']];
+    var site = '';
+    if (c.referrer) {
+      var m = /^https?:\/\/([^\/:]+)(?::\d+)?(\/.*)?$/i.exec(c.referrer) || [];
+      var host = (m[1] || '').toLowerCase();
+      names.some(function (n) { if (n[0].test(host)) { site = n[1]; return true; } });
+      if (!site) site = host.replace(/^www\./, '') + (m[2] && m[2] !== '/' ? m[2] : '');
+    }
+    if (c.app) site = 'the ' + c.app + ' app';
+    var tag = c.utm_source ? 'a link tagged \u201c' + [c.utm_source, c.utm_medium, c.utm_campaign].filter(Boolean).join(' / ') + '\u201d' : '';
+    if (tag) return tag + (site ? ', opened from ' + site : '');
+    return site || 'no trail (often a link in a text or DM, or typed in)';
+  }
   function tQueue(body) {
     var groups = [['pending', 'Waiting on you'], ['hold', 'On hold'], ['approved', 'Approved'], ['duplicate', 'Already invited'], ['declined', 'Declined']];
     var nextWave = Math.max(0, Math.max.apply(null, [0].concat(D.guests.map(function (g) { return g.wave || 0; })))) + 1;
@@ -499,6 +514,8 @@ video.cam { width: 100%; max-height: 300px; border: var(--rule); background: var
         h += '<div class="q" data-id="' + n.id + '"><div><h3><span class="kind ' + n.kind + '">' + (n.kind === 'request' ? 'Asked to come' : n.kind === 'press' ? 'Press' : 'Nominated') + '</span>' + esc(n.name) + '</h3>' +
           '<div class="meta">' + esc([n.email, n.org].filter(Boolean).join(' · ')) + (n.nominatedByName ? ' &middot; suggested by <b>' + esc(n.nominatedByName) + '</b>' : '') + ' &middot; ' + fmt(n.created_at) + '</div>' +
           (n.reason ? '<div class="why">&ldquo;' + esc(n.reason) + '&rdquo;</div>' : '') +
+          (n.heard ? '<div class="meta" style="margin-top:0.5rem">How they heard: <b>' + esc(n.heard) + '</b></div>' : '') +
+          (n.came_from ? '<div class="meta">Came from: <b>' + esc(cameFromText(n.came_from)) + '</b></div>' : '') +
           (n.kind === 'press' ? '<div class="why" style="font-family:var(--sans);font-size:0.9rem">' + esc(p.title || '') + (p.assignment ? ': ' + esc(p.assignment) : '') + ' &middot; crew of ' + esc(p.crew || 1) + '</div>' : '') +
           exLine + (n.note ? '<div class="meta" style="margin-top:0.5rem">Note: ' + esc(n.note) + (n.decided_by ? ' (' + esc(n.decided_by) + ')' : '') + '</div>' : '') + '</div>' +
           (full() && n.status !== 'approved' && n.status !== 'duplicate' && ex ? '<div class="acts"><input type="hidden" class="qw" value=""><input type="hidden" class="qn" value="Already on the guest list">' +
@@ -803,7 +820,9 @@ video.cam { width: 100%; max-height: 300px; border: var(--rule); background: var
     }
     var noms = [
       { id: 'n1', kind: 'nomination', name: 'Rina Patel', email: 'rina@example.com', org: '@rinareports', reason: 'Covers the House Rules Committee on TikTok better than anyone.', status: 'pending', nominatedByName: 'Ana Abbott', created_at: new Date(t0 - 7200000).toISOString() },
-      { id: 'n2', kind: 'request', name: 'Tom Hale', email: 'tom@example.com', org: 'Senate office, comms', reason: 'I run creator outreach for my boss and would love to hear the other side.', status: 'pending', created_at: new Date(t0 - 86400000).toISOString() },
+      { id: 'n2', kind: 'request', name: 'Tom Hale', email: 'tom@example.com', org: 'Senate office, comms', reason: 'I run creator outreach for my boss and would love to hear the other side.', heard: 'A friend posted it in our group chat', came_from: {}, status: 'pending', created_at: new Date(t0 - 86400000).toISOString() },
+      { id: 'n6', kind: 'request', name: 'Priya Shah', email: 'priya@example.com', org: '@priyaexplains', reason: 'I make daily videos about Congress.', heard: 'Saw it in another creator\u2019s Stories', came_from: { app: 'Instagram', referrer: 'https://l.instagram.com/' }, status: 'pending', created_at: new Date(t0 - 3600000 * 3).toISOString() },
+      { id: 'n7', kind: 'request', name: 'Sam Ortiz', email: 'sam@example.com', org: 'Independent', reason: 'I write a newsletter about federal agencies.', came_from: { utm_source: 'newsletter.projectc.com', utm_medium: 'newsletter', utm_campaign: 'sample-issue' }, status: 'pending', created_at: new Date(t0 - 3600000 * 4).toISOString() },
       { id: 'n3', kind: 'press', name: 'Lee Park', email: 'lee@example.com', org: 'Nieman Lab', press: { outlet: 'Nieman Lab', title: 'Staff writer', assignment: 'A piece on the summit and the field report', crew: 1 }, status: 'pending', created_at: new Date(t0 - 3600000 * 5).toISOString() },
       { id: 'n4', kind: 'nomination', name: 'Max Ruiz', email: '', org: 'Podcast host', reason: 'Big audience among Latino voters.', status: 'hold', note: 'Ask Matt', nominatedByName: 'Dev Chen', created_at: new Date(t0 - 86400000 * 2).toISOString() },
     ];

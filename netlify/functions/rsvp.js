@@ -572,6 +572,22 @@ function etDay(d) {
   return new Date(d || Date.now()).toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' });
 }
 
+// How a public invite request reached the page. Only known keys are kept, and a
+// referrer loses its query string so no one's personal link details are stored.
+function cleanCameFrom(v) {
+  const src = v && typeof v === 'object' ? v : {};
+  const out = {};
+  for (const k of ['app', 'utm_source', 'utm_medium', 'utm_campaign']) {
+    const s = typeof src[k] === 'string' ? str(src[k], 120) : '';
+    if (s) out[k] = s;
+  }
+  try {
+    const u = new URL(src.referrer);
+    if (/^https?:$/.test(u.protocol)) out.referrer = (u.origin + u.pathname).slice(0, 300);
+  } catch (_) { /* no referrer, or not a URL */ }
+  return out;
+}
+
 async function createGuest(supabase, ev, row) {
   const email = cleanEmail(row.email);
   const { data: existing } = await supabase.from('rsvp_guests').select('*').eq('event_id', ev.id).eq('email', email).maybeSingle();
@@ -735,8 +751,12 @@ exports.handler = async (event) => {
         row.org = str(body.outlet, 200) || null;
         row.press = { outlet: str(body.outlet, 200), assignment: str(body.assignment, 600), crew: Math.max(0, Math.min(20, parseInt(body.crew, 10) || 0)), title: str(body.title, 200) };
         if (!row.press.outlet) return json(200, { ok: false, reason: 'outlet' });
+      } else {
+        row.heard = str(body.heard, 300) || null;
+        row.came_from = cleanCameFrom(body.cameFrom);
       }
-      await supabase.from('rsvp_nominations').insert(row);
+      const { error: insErr } = await supabase.from('rsvp_nominations').insert(row);
+      if (insErr) throw insErr; // never tell someone we got a request we didn't save
       return json(200, { ok: true });
     }
 
